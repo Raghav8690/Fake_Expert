@@ -1,0 +1,273 @@
+[
+  {
+    "id": "shopping_cart",
+    "category": "Everyday chaos",
+    "label": "Shopping cart",
+    "aliases": [
+      "shopping trolley"
+    ],
+    "questions": [
+      {
+        "id": "shopping_cart_1",
+        "text": "What habit makes sharing it awkward?"
+      },
+      {
+        "id": "shopping_cart_2",
+        "text": "Write a one-star review after it refuses to cooperate."
+      }
+    ]
+  },
+  {
+    "id": "toast",
+    "category": "Food",
+    "label": "Toast",
+    "aliases": [
+      "toasted bread"
+    ],
+    "questions": [
+      {
+        "id": "toast_1",
+        "text": "When is an extra minute a terrible idea?"
+      },
+      {
+        "id": "toast_2",
+        "text": "What is the worst advice for making it look fancy?"
+      }
+    ]
+  },
+  {
+    "id": "boarding_pass",
+    "category": "Travel",
+    "label": "Boarding pass",
+    "aliases": [
+      "boarding card"
+    ],
+    "questions": [
+      {
+        "id": "boarding_pass_1",
+        "text": "When would you most regret misplacing it?"
+      },
+      {
+        "id": "boarding_pass_2",
+        "text": "Review the experience of trying to read it in a hurry."
+      }
+    ]
+  },
+  {
+    "id": "doorbell",
+    "category": "Everyday chaos",
+    "label": "Doorbell",
+    "aliases": [
+      "door bell"
+    ],
+    "questions": [
+      {
+        "id": "doorbell_1",
+        "text": "When could it cause a house-wide panic?"
+      },
+      {
+        "id": "doorbell_2",
+        "text": "Give terrible advice to someone using it for the first time."
+      }
+    ]
+  },
+  {
+    "id": "headphones",
+    "category": "Technology",
+    "label": "Headphones",
+    "aliases": [
+      "earphones"
+    ],
+    "questions": [
+      {
+        "id": "headphones_1",
+        "text": "What would make you pretend yours still work?"
+      },
+      {
+        "id": "headphones_2",
+        "text": "Write a review after only half the experience delivers."
+      }
+    ]
+  },
+  {
+    "id": "birthday_cake",
+    "category": "Food",
+    "label": "Birthday cake",
+    "aliases": [
+      "bday cake"
+    ],
+    "questions": [
+      {
+        "id": "birthday_cake_1",
+        "text": "Which mistake would everyone notice at once?"
+      },
+      {
+        "id": "birthday_cake_2",
+        "text": "Give terrible advice about dividing it fairly."
+      }
+    ]
+  },
+  {
+    "id": "window_seat",
+    "category": "Travel",
+    "label": "Window seat",
+    "aliases": [
+      "windowseat"
+    ],
+    "questions": [
+      {
+        "id": "window_seat_1",
+        "text": "What would make you trade it away?"
+      },
+      {
+        "id": "window_seat_2",
+        "text": "Write a review as someone who got exactly what they requested."
+      }
+    ]
+  },
+  {
+    "id": "group_project",
+    "category": "College life",
+    "label": "Group project",
+    "aliases": [
+      "group assignment"
+    ],
+    "questions": [
+      {
+        "id": "group_project_1",
+        "text": "What is the most suspicious thing a friend could say about it?"
+      },
+      {
+        "id": "group_project_2",
+        "text": "Give terrible advice for getting everyone involved."
+      }
+    ]
+  },
+  {
+    "id": "laundry_basket",
+    "category": "Everyday chaos",
+    "label": "Laundry basket",
+    "aliases": [
+      "laundry hamper"
+    ],
+    "questions": [
+      {
+        "id": "laundry_basket_1",
+        "text": "At what point does ignoring it become embarrassing?"
+      },
+      {
+        "id": "laundry_basket_2",
+        "text": "Write a review blaming it for something you did."
+      }
+    ]
+  },
+  {
+    "id": "video_call",
+    "category": "Technology",
+    "label": "Video call",
+    "aliases": [
+      "video chat"
+    ],
+    "questions": [
+      {
+        "id": "video_call_1",
+        "text": "When might you wish you could disappear?"
+      },
+      {
+        "id": "video_call_2",
+        "text": "Give terrible advice for making a good first impression."
+      }
+    ]
+  },
+  {
+    "id": "soup",
+    "category": "Food",
+    "label": "Soup",
+    "aliases": [
+      "broth"
+    ],
+    "questions": [
+      {
+        "id": "soup_1",
+        "text": "What makes it risky to handle in a hurry?"
+      },
+      {
+        "id": "soup_2",
+        "text": "Write a one-star review about trying to take it on a walk."
+      }
+    ]
+  },
+  {
+    "id": "hotel_key",
+    "category": "Travel",
+    "label": "Hotel key",
+    "aliases": [
+      "hotel keycard"
+    ],
+    "questions": [
+      {
+        "id": "hotel_key_1",
+        "text": "What would make you go back downstairs?"
+      },
+      {
+        "id": "hotel_key_2",
+        "text": "Give the worst possible advice about keeping it safe."
+      }
+    ]
+  },
+  {
+    "id": "gift_wrap",
+    "category": "Everyday chaos",
+    "label": "Gift wrap",
+    "aliases": [
+      "wrapping paper"
+    ],
+    "questions": [
+      {
+        "id": "gift_wrap_1",
+        "text": "What part would you most like a friend to do?"
+      },
+      {
+        "id": "gift_wrap_2",
+        "text": "Write a review after one tiny mistake spoils the result."
+      }
+    ]
+  },
+  {
+    "id": "auto_rickshaw",
+    "category": "Indian life",
+    "label": "Auto-rickshaw",
+    "aliases": [
+      "autorickshaw",
+      "auto rickshaw"
+    ],
+    "questions": [
+      {
+        "id": "auto_rickshaw_1",
+        "text": "What detail would you check before getting in?"
+      },
+      {
+        "id": "auto_rickshaw_2",
+        "text": "Give terrible advice for negotiating with a stranger."
+      }
+    ]
+  },
+  {
+    "id": "wedding_buffet",
+    "category": "Indian life",
+    "label": "Wedding buffet",
+    "aliases": [
+      "shaadi buffet"
+    ],
+    "questions": [
+      {
+        "id": "wedding_buffet_1",
+        "text": "What would make someone quietly switch lines?"
+      },
+      {
+        "id": "wedding_buffet_2",
+        "text": "Write a review after arriving too late for your favourite part."
+      }
+    ]
+  }
+]
