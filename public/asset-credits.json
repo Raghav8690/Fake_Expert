@@ -1,0 +1,21 @@
+{
+  "assets": [
+    {
+      "name": "Fake Expert app logo",
+      "source": "public/logo.png",
+      "provenance": "Game logo supplied by the project owner"
+    },
+    {
+      "name": "Eight cast portraits, expression overlays and case-board artwork",
+      "source": "src/characters.tsx and src/styles.css",
+      "creator": "Original artwork created for Fake Expert",
+      "provenance": "Authored directly as local SVG geometry and CSS. No external source media.",
+      "attribution": "No third-party attribution required"
+    },
+    {
+      "name": "Reaction and fallback emoji",
+      "source": "Unicode text rendered by the device's emoji font",
+      "provenance": "No emoji image or font file redistributed"
+    }
+  ]
+}
