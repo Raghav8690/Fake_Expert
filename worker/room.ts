@@ -1,8 +1,8 @@
-import { act, expirePhase, room, view } from './game/private-match'
+import { act, admit, depart, expirePhase, occupants, room, view } from './game/private-match'
 import type { Room } from './game/private-match'
 
 const avatars=['chintu','bunty','uncle','pappu','aunty','golu','jatin','billi']
-type Attachment={id:string; last?:number; turn?:number; draft?:string}
+type Attachment={id:string; lease?:string; last?:number; turn?:number; draft?:string}
 async function digest(text:string) {
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
   return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
@@ -21,37 +21,55 @@ export class PrivateRoom {
         if(req.headers.get('Upgrade')?.toLowerCase()!=='websocket') return new Response('WebSocket required.',{status:426})
         const token=req.headers.get('Cookie')?.match(/(?:^|;\s*)fe_session=([a-f0-9]{64})(?:;|$)/)?.[1]
         const hash=token?await digest(token):''
-        const p=r.players.find(p=>p.credential===hash)
+        const p=token && occupants(r).find(p=>p.credential===hash)
         if(!p) return new Response('Session expired. Rejoin the room.',{status:403})
         const [client,socket]=Object.values(new WebSocketPair())
         for(const old of this.ctx.getWebSockets(p.id)) old.close(4001,'Session opened elsewhere')
         this.ctx.acceptWebSocket(socket,[p.id])
         const entry=r.phase==='write'?r.board.at(-1)?.entries.find(e=>e.id===p.id):undefined
-        socket.serializeAttachment(entry?{id:p.id,turn:r.turn,last:entry.edited,draft:entry.text}:{id:p.id})
+        socket.serializeAttachment({id:p.id,lease:p.credential,...(entry?{turn:r.turn,last:entry.edited,draft:entry.text}:{})})
         if(p.offlineUntil){delete p.offlineUntil;await this.save(r)}
         socket.send(JSON.stringify({...view(r,p.id),serverTime:now}))
         return new Response(null,{status:101,webSocket:client})
       }
-      if(r.phase!=='lobby' || r.players.length>=8) return new Response('Match in progress or room full.',{status:409})
       const body=await req.text()
       if(body.length>4096) return new Response('Request too large.',{status:413})
       let data
       try {data=JSON.parse(body)} catch {return new Response('Invalid identity.',{status:400})}
-      const name=typeof data?.name==='string'?data.name.trim():''
-      if(name.length<2 || name.length>20 || !avatars.includes(data?.avatar) ||
-        r.players.some(p=>p.name.toLowerCase()===name.toLowerCase())) return new Response('Choose an unused nickname of 2–20 characters and a character.',{status:400})
+      if(!data || typeof data!=='object')return new Response('Invalid identity.',{status:400})
       const token=crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','')
-      const id=crypto.randomUUID()
-      r.players.push({id,name,avatar:data.avatar,credential:await digest(token),active:true,ready:false,offlineUntil:now+60000})
-      if(!r.host) r.host=id
+      let recovery=typeof data.token==='string'?data.token:''
+      let player
+      if(recovery){
+        const hash=await digest(recovery)
+        player=r.players.find(p=>p.recovery===hash)
+        if(!player)return new Response('Saved player does not belong to this room.',{status:403})
+      } else if(action==='resume'){
+        // Upgrade pre-cache sessions once using their original HttpOnly cookie.
+        const old=req.headers.get('Cookie')?.match(/(?:^|;\s*)fe_session=([a-f0-9]{64})(?:;|$)/)?.[1]
+        const hash=old?await digest(old):''
+        player=old && r.players.find(p=>!p.recovery && p.credential===hash)
+        if(!player)return new Response('Join with your nickname to start a new seat.',{status:403})
+      }
+      if(!player && r.phase==='ended')return new Response('This session has ended.',{status:409})
+      if(!player){
+        const name=typeof data.name==='string'?data.name.trim():''
+        if(name.length<2 || name.length>20 || !avatars.includes(data.avatar))return new Response('Choose a nickname of 2–20 characters and a character.',{status:400})
+        player={id:crypto.randomUUID(),name,avatar:data.avatar,credential:'',active:true,ready:false} as Room['players'][number]
+      }
+      try {admit(r,player)} catch(e){return new Response((e as Error).message,{status:409})}
+      recovery ||= crypto.randomUUID()+crypto.randomUUID()
+      player.recovery=await digest(recovery)
+      player.credential=await digest(token)
+      player.offlineUntil=now+15000
       await this.save(r);this.notify(r)
-      return Response.json({code},{headers:{'Cache-Control':'no-store','Set-Cookie':
+      return Response.json({code,token:recovery,score:r.scores?.[player.id] || 0,name:player.name,avatar:player.avatar},{headers:{'Cache-Control':'no-store','Set-Cookie':
         'fe_session='+token+'; HttpOnly; SameSite=Strict; Path=/api/rooms/'+code+'/' + (url.protocol==='https:'?'; Secure':'')}})
     })
   }
   private async save(r:Room) {
     await this.ctx.storage.put('room',r)
-    const grace=r.phase==='lobby'?r.players.map(p=>p.offlineUntil || Infinity):[]
+    const grace=occupants(r).map(p=>p.offlineUntil || Infinity)
     await this.ctx.storage.setAlarm(Math.min(r.expires,r.deadline || Infinity,...grace))
   }
   private async load(now:number) {
@@ -62,10 +80,9 @@ export class PrivateRoom {
       await this.ctx.storage.deleteAll();return
     }
     if(r.phase==='vote' && r.deadline) {r.deadline=0;await this.save(r)}
-    if(r.phase==='lobby' && r.players.some(p=>p.offlineUntil && p.offlineUntil<=now)) {
-      r.players=r.players.filter(p=>!p.offlineUntil || p.offlineUntil>now)
-      if(!r.players.length){await this.ctx.storage.deleteAll();return}
-      if(!r.players.some(p=>p.id===r.host))r.host=r.players[0].id
+    const abandoned=occupants(r).filter(p=>p.offlineUntil && p.offlineUntil<=now)
+    if(abandoned.length){
+      for(const p of abandoned)depart(r,p.id,now)
       await this.save(r);this.notify(r)
     }
     if(r.phase==='write') {
@@ -93,12 +110,11 @@ export class PrivateRoom {
         const cmd=JSON.parse(raw), now=Date.now(), a:Attachment=s.deserializeAttachment()
         const r=await this.load(now)
         if(!r || s.readyState!==1) return
-        if(cmd.type==='leave' && r.phase==='lobby') {
-          r.players=r.players.filter(p=>p.id!==a.id)
-          if(r.host===a.id)r.host=r.players[0]?.id || ''
-          s.close(1000,'Left lobby')
-          if(!r.players.length) {await this.ctx.storage.deleteAll();return}
-          await this.save(r);this.notify(r);return
+        const seat=occupants(r).find(p=>p.id===a.id)
+        if(!seat || (a.lease && seat.credential!==a.lease))return
+        if(cmd.type==='leave'){
+          depart(r,a.id,now);await this.save(r)
+          s.close(4000,'Left room');this.notify(r);return
         }
         if((cmd.type==='start' || cmd.type==='continue') && r.players.some(p=>!r.departed?.includes(p.id) && !this.ctx.getWebSockets(p.id).some(s=>s.readyState===1))) throw Error('All returning players must be connected.')
         if(cmd.type==='draft' && now-(a.last || 0)<240) return
@@ -113,18 +129,18 @@ export class PrivateRoom {
       }
     })
   }
+  async webSocketError(s:WebSocket) {await this.webSocketClose(s)}
   async webSocketClose(s:WebSocket) {
     await this.ctx.blockConcurrencyWhile(async()=>{
       const r=await this.load(Date.now()), a:Attachment=s.deserializeAttachment()
       if(!r || this.ctx.getWebSockets(a.id).some(other=>other!==s && other.readyState===1)) return
-      if(r.phase==='lobby') {
-        const player=r.players.find(p=>p.id===a.id)
-        if(player){player.offlineUntil=Date.now()+60000;player.ready=false;await this.save(r);this.notify(r)}
-      }
+      const seat=occupants(r).find(p=>p.id===a.id)
+      if(!seat || (a.lease && seat.credential!==a.lease))return
       const entry=r.board.at(-1)?.entries.find(e=>e.id===a.id)
       if(r.phase==='write' && a.turn===r.turn && a.draft!==undefined && entry && !entry.locked) {
-        entry.text=a.draft;entry.edited=a.last || 0;await this.save(r)
+        entry.text=a.draft;entry.edited=a.last || 0
       }
+      depart(r,a.id,Date.now());await this.save(r);this.notify(r)
       s.close()
     })
   }

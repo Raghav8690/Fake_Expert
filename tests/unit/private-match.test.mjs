@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {act,expirePhase,room,view} from '../../worker/game/private-match.ts'
+import {act,admit,depart,expirePhase,occupants,room,view} from '../../worker/game/private-match.ts'
 
 function match(rounds=1,mode='free') {
   const r=room(1000)
@@ -144,4 +144,64 @@ test('a final-two tie holds a runoff before drawing between the two remaining pl
   assert.equal(r.players.filter(p=>p.active).length,1)
   assert.match(r.news,/Tie broken by draw/)
   assert.deepEqual(r.lastVote.rows.filter(row=>row.eligible).map(row=>row.received),[1,1])
+})
+
+test('leaving releases the seat and hands the same private topic to exactly one remaining player',()=>{
+  const r=match(3)
+  const old=r.players.find(p=>p.id===r.fake)
+  const topic=view(r,old.id).topic
+  r.scores={[old.id]:100}
+  act(r,old.id,{turn:r.turn,type:'submit',text:'My clue'},2000)
+  depart(r,old.id,3000)
+  assert.equal(occupants(r).length,3)
+  assert.notEqual(r.fake,old.id)
+  assert.equal(view(r,r.fake).topic,topic)
+  assert.equal(view(r,old.id).topic,'')
+  const replacement=r.fake
+  admit(r,old)
+  assert.equal(view(r,old.id).role,'Real Expert')
+  assert.equal(r.fake,replacement)
+  assert.equal(view(r,old.id).scores[old.id],100)
+  assert.equal(r.board[0].entries.filter(e=>e.id===old.id).length,1)
+  assert.ok(r.board[0].entries.find(e=>e.id===old.id).locked)
+})
+
+test('late joiners can write and a returning eliminated member remains a spectator',()=>{
+  const r=match(3), newcomer={id:'new',credential:'new',name:'New',avatar:'golu',ready:false,active:true}
+  admit(r,newcomer)
+  act(r,'new',{turn:r.turn,type:'submit',text:'New clue'},2500)
+  expirePhase(r,r.deadline)
+  lockAll(r,'new',35000)
+  depart(r,'new',36000);admit(r,newcomer)
+  assert.equal(view(r,'new').role,'')
+  assert.equal(newcomer.active,false)
+})
+
+test('leaving a runoff frees votes and host permissions without deadlocking the ballot',()=>{
+  const r=match(3)
+  expirePhase(r,r.deadline)
+  for(const [id,target] of Object.entries(['1','0','0','1']))act(r,id,{turn:r.turn,type:'vote',target},35000)
+  act(r,'2',{turn:r.turn,type:'vote',target:'0'},36000)
+  depart(r,'0',37000)
+  assert.equal(r.host,'1')
+  assert.equal(r.phase,'vote')
+  assert.deepEqual(view(r,'2').runoffCandidates,[])
+  assert.equal(view(r,'2').voteCount,0)
+  lockAll(r,r.fake,38000)
+  assert.equal(r.phase,'intermission')
+})
+
+test('a returning identity needs a free seat and cannot displace a new occupant',()=>{
+  const r=match(3)
+  const seat=id=>({id,name:'Guest '+id,avatar:'billi',credential:'',active:true,ready:false})
+  for(const id of ['4','5','6','7'])admit(r,seat(id))
+  const returning=r.players[0]
+  depart(r,returning.id,2000)
+  admit(r,seat('8'))
+  assert.equal(occupants(r).length,8)
+  assert.throws(()=>admit(r,returning),/full/)
+  depart(r,'8',3000)
+  admit(r,returning)
+  assert.equal(occupants(r).length,8)
+  assert.equal(occupants(r).filter(p=>p.id===returning.id).length,1)
 })

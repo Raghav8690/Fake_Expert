@@ -10,7 +10,7 @@ export function VoteBoard({room}:{room:View}) {
     <caption>{room.runoffCandidates?.length?'Tiebreaker votes':'Vote board'} · Elimination {voting?room.cycle:result?.cycle}</caption>
     <thead><tr><th scope="col">Member</th><th scope="col">{voting?'Ballot status':'Voted for'}</th>
       {!voting && <th scope="col">Votes received</th>}</tr></thead>
-    <tbody>{room.players.map(player=>{
+    <tbody>{room.players.filter(p=>voting?!room.departed.includes(p.id):result?.rows.some(row=>row.id===p.id)).map(player=>{
       const row=result?.rows.find(entry=>entry.id===player.id)
       const choice=room.players.find(p=>p.id===row?.votedFor)
       const status=!player.active?'Spectating':room.lockedVoters.includes(player.id)?'Locked':'Pending'

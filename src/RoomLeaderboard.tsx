@@ -2,7 +2,7 @@ import type { View } from '../shared/private-room'
 import { Portrait } from './characters'
 
 export function RoomLeaderboard({room}:{room:View}) {
-  const players=[...room.players].sort((a,b)=>(room.scores[b.id] || 0)-(room.scores[a.id] || 0))
+  const players=room.players.filter(p=>!room.departed.includes(p.id)).sort((a,b)=>(room.scores[b.id] || 0)-(room.scores[a.id] || 0))
   const showGains=room.phase==='intermission' || room.phase==='ended'
   return <aside className="room-ranks" aria-label="Session leaderboard">
     <h2>Leaderboard</h2><small>Session points</small>

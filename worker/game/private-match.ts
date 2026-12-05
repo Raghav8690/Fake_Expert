@@ -1,7 +1,7 @@
 import type { ClueMode, Message, Phase, Player, Round, View, VoteResult } from '../../shared/private-room.ts'
 import { pairs } from '../content/pairs.ts'
 
-type Seat = Player & { credential:string; offlineUntil?:number }
+type Seat = Player & { credential:string; recovery?:string; offlineUntil?:number; eliminatedIn?:number; savedVote?:{turn:number;target:string} }
 export type Room = {
   players:Seat[]; host:string; phase:Phase; rounds:number; cycle:number; step:number;
   turn:number; deadline:number; expires:number; fake:string; deck:number[]; flipped:boolean;
@@ -35,11 +35,67 @@ function closeWriting(r:Room) {
   r.board.at(-1)!.entries.forEach(e=>{e.locked=true})
   r.phase='vote'; r.turn++; r.deadline=0; r.votes={}; r.chat=[]
 }
+export function occupants(r:Room) {
+  return r.players.filter(p=>!r.departed?.includes(p.id))
+}
+export function admit(r:Room,p:Seat) {
+  const present=occupants(r)
+  if(present.some(seat=>seat.id===p.id)) return
+  requireRule(present.length<8,'Room is full.')
+  const used=new Set(present.map(seat=>seat.name.toLowerCase()))
+  if(used.has(p.name.toLowerCase())){
+    requireRule(r.players.includes(p),'That nickname is already in the room.')
+    const base=p.name.slice(0,16)
+    let suffix=2
+    while(used.has((base+' '+suffix).toLowerCase()))suffix++
+    p.name=base+' '+suffix
+  }
+  if(!r.players.includes(p))r.players.push(p)
+  r.departed=r.departed?.filter(id=>id!==p.id)
+  p.ready=false
+  p.active=p.eliminatedIn===undefined || p.eliminatedIn!==(r.game || 1)
+  if(!r.host)r.host=p.id
+  if(!p.active || (r.phase!=='write' && r.phase!=='vote'))return
+  if(!r.fake)r.fake=p.id
+  const entries=r.board.at(-1)!.entries
+  if(r.phase==='write' && !entries.some(e=>e.id===p.id))entries.push({id:p.id,text:'',locked:false,edited:0})
+  if(r.phase==='vote' && p.savedVote?.turn===r.turn && present.some(v=>v.active && v.id===p.savedVote!.target)
+    && (!r.runoffCandidates || r.runoffCandidates.includes(p.savedVote.target)))r.votes[p.id]=p.savedVote.target
+}
+
+export function depart(r:Room,id:string,now:number) {
+  const p=occupants(r).find(seat=>seat.id===id)
+  if(!p)return
+  r.departed??=[]
+  r.departed.push(id)
+  p.active=false;p.ready=false;delete p.offlineUntil
+  p.credential=''
+  const present=occupants(r), active=present.filter(v=>v.active)
+  if(r.host===id)r.host=present[0]?.id || ''
+  if(r.phase!=='write' && r.phase!=='vote')return
+  if(r.fake===id)r.fake=active.length?pick(active).id:''
+  if(r.phase==='write'){
+    const entries=r.board.at(-1)!.entries
+    if(active.length>=2 && active.every(v=>entries.some(e=>e.id===v.id && e.locked)))closeWriting(r)
+    return
+  }
+  if(r.votes[id])p.savedVote={turn:r.turn,target:r.votes[id]}
+  delete r.votes[id]
+  for(const [voter,target] of Object.entries(r.votes))if(target===id)delete r.votes[voter]
+  if(r.runoffCandidates?.includes(id)){
+    r.runoffCandidates=r.runoffCandidates.filter(candidate=>candidate!==id)
+    if(r.runoffCandidates.length<2){
+      delete r.runoffCandidates
+      r.votes={};r.turn++;r.news='A tied player left. Vote again among the remaining players.'
+    } else r.news='A tied player left. Vote among the remaining tied players.'
+  }
+  if(active.length>=2 && active.every(v=>r.votes[v.id]))resolveVote(r,now)
+}
 function startGame(r:Room,now:number) {
   const seats=r.players.filter(p=>!r.departed?.includes(p.id))
   requireRule(seats.length>=4,'Four returning players are needed to continue.')
   r.fake=pick(seats.filter(p=>p.id!==r.fake)).id
-  for(const p of seats)p.active=true
+  for(const p of seats){p.active=true;delete p.eliminatedIn}
   r.game=(r.game || 0)+1;r.cycle=1;r.step=0;r.deck=[];r.board=[];r.votes={};r.chat=[]
   r.lastVote=undefined;r.awards={};r.result='';r.news='';r.expires=now+3600000
   beginWriting(r,now)
@@ -47,7 +103,7 @@ function startGame(r:Room,now:number) {
 function resolveVote(r:Room, now:number) {
   const active=r.players.filter(p=>p.active)
   const ballots=Object.values(r.votes)
-  const rows=r.players.map(p=>({
+  const rows=occupants(r).map(p=>({
     id:p.id,eligible:p.active,votedFor:r.votes[p.id] ?? null,
     received:ballots.filter(target=>target===p.id).length
   }))
@@ -66,7 +122,7 @@ function resolveVote(r:Room, now:number) {
   const eliminated=pick(tied).id
   r.lastVote.eliminated=eliminated
   const out=r.players.find(p=>p.id===eliminated)!
-  out.active=false
+  out.active=false;out.eliminatedIn=r.game || 1
   r.news=(tied.length>1?'Runoff tied. Tie broken by draw. ':'')+out.name+' was eliminated.'
   if (out.id===r.fake || r.step>=r.rounds || active.length===2) {
     r.phase='intermission'; r.turn++; r.deadline=0; r.expires=now+900000
@@ -98,7 +154,6 @@ export function act(r:Room,id:string,cmd:{type:string;turn:number;text?:string;t
   requireRule(p && !r.departed?.includes(id),'You have left this room.')
   requireRule(cmd.turn===r.turn && (!r.deadline || now<r.deadline),'That phase has finished.')
   if(r.phase==='intermission'){
-    if(cmd.type==='leave' && id!==r.host){(r.departed??=[]).push(id);p.active=false;return}
     requireRule(id===r.host,'Only the host can continue or finish the session.')
     if(cmd.type==='finish'){r.phase='ended';r.turn++;return}
     requireRule(cmd.type==='continue','Choose Continue or End session.')
@@ -116,7 +171,8 @@ export function act(r:Room,id:string,cmd:{type:string;turn:number;text?:string;t
       requireRule(cmd.rounds===1 || cmd.rounds===3 || cmd.rounds===5,'Choose 1, 3 or 5 rounds.')
       r.rounds=cmd.rounds;return
     }
-    requireRule(cmd.type==='start' && r.players.length>=4 && r.players.every(p=>p.ready),'At least four players must join and everyone must be ready.')
+    const present=occupants(r)
+    requireRule(cmd.type==='start' && present.length>=4 && present.every(p=>p.ready),'At least four players must join and everyone must be ready.')
     startGame(r,now);return
   }
   if (r.phase==='write' && (cmd.type==='draft' || cmd.type==='submit')) {
@@ -126,7 +182,7 @@ export function act(r:Room,id:string,cmd:{type:string;turn:number;text?:string;t
     if(cmd.type==='submit') requireRule(cmd.text.trim(),'Write a clue first.')
     if(cmd.type==='draft' && now-entry.edited<200) return
     entry.text=cmd.text;entry.edited=now;entry.locked=cmd.type==='submit'
-    if(entries.every(e=>e.locked)) closeWriting(r)
+    if(r.players.filter(v=>v.active).every(v=>entries.some(e=>e.id===v.id && e.locked))) closeWriting(r)
     return
   }
   requireRule(r.phase==='vote','This action is unavailable now.')

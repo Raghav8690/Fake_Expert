@@ -26,4 +26,8 @@ This installs dependencies when needed, builds the client, and starts the privat
 | `npm run build` | Type-check the app and build static assets in `dist/`. |
 | `npm run preview` | Serve the existing static build and room Worker locally with Wrangler. |
 
-Refresh the same tab to reconnect. For a local multiplayer walkthrough, use separate browser profiles with independent cookies. Invite links use the running server's address, so a localhost link works only on that computer. Rebuild after editing the client. The Worker reads private topic pairs from `worker/content/pairs.ts`. The static practice client has its own sample content. Rooms expire after 30 minutes in the lobby, one hour in play, or 15 minutes after match end.
+Leaving or disconnecting frees a seat when the server detects the disconnect. New players may join an ongoing game by code. If the fake leaves, a random remaining active player privately receives the same fake topic. If no active player remains, the next active entrant takes that role. Ballots targeting a departed player reopen. A runoff returns to a regular ballot if fewer than two candidates remain.
+
+Rejoin the same unexpired room from the same browser profile to recover your score if a seat is available. The browser stores a room-specific recovery key and score in site storage. The server verifies the key and restores its recorded score. Clearing this site's stored player data starts a new identity at zero. A returning eliminated player spectates until the next game.
+
+For a local multiplayer walkthrough, use separate browser profiles. Invite links use the running server's address, so a localhost link works only on that computer. Rebuild after editing the client. The Worker reads private topic pairs from `worker/content/pairs.ts`. Rooms expire after 30 minutes in the lobby, one hour in play, or 15 minutes after match end.
