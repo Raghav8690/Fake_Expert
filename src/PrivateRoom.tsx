@@ -110,6 +110,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
         if(stopped)return
         clearTimeout(pending.current);pending.current=undefined
         setConnected(false);setDrawing(null)
+        if(e.code===4001)remember('')
         if(e.code===4000 || e.code===4001 || e.code===4004){setError(e.reason);return}
         retry=setTimeout(connect,delay);delay=Math.min(5000,delay*2)
       }
