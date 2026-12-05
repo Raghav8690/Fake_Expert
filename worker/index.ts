@@ -14,7 +14,10 @@ export default {
       const code=create?Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>alphabet[n%32]).join(''):route![1]
       const stub=env.ROOMS.get(env.ROOMS.idFromName(code))
       const path='/api/rooms/'+code+'/'+(create?'create':route![2])
-      const res=await stub.fetch(new Request(new URL(path,url),create?request.clone():request))
+      const destination=new URL(path,url)
+      const seat=url.searchParams.get('seat')
+      if(route?.[2]==='socket' && seat!==null)destination.searchParams.set('seat',seat)
+      const res=await stub.fetch(new Request(destination,create?request.clone():request))
       if(!create || res.status!==409) return res
     }
     return new Response('Room creation is busy. Try again.',{status:503})

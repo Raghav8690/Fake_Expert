@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { View } from '../shared/private-room'
 import { Picker, Portrait, randomCharacter } from './characters'
 import { RoomLeaderboard } from './RoomLeaderboard'
+import { DrawingPad, LiveSketch } from './DrawingPad'
+import type { LiveDrawing } from '../shared/drawing'
 import { VoteBoard } from './VoteBoard'
-import { cachedPlayer, cachePlayer, forgetPlayer } from './room-cache'
+import { savedPlayers, tabPlayer, cachePlayer, forgetPlayer, type Identity } from './room-cache'
 
 const storageKey='fake-expert-private-room'
 export function lastRoom() {
@@ -16,12 +18,13 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   const [room,setRoom]=useState(()=>{
     const invite=new URLSearchParams(location.search).get('room')?.toUpperCase()
     const saved=lastRoom()
-    return invite && invite!==saved?'':saved
+    return invite?'':saved
   })
   const [joining,setJoining]=useState(mode==='join')
   const [code,setCode]=useState(()=>new URLSearchParams(location.search).get('room') || '')
   const [name,setName]=useState('')
   const [avatar,setAvatar]=useState<string>(()=>initialAvatar || randomCharacter())
+  const [drawing,setDrawing]=useState<LiveDrawing|null>(null)
   const [board,setBoard]=useState<View|null>(null)
   const [connected,setConnected]=useState(false)
   const [busy,setBusy]=useState(false)
@@ -45,11 +48,11 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
       if(!admitted.current){
         try {
           const res=await fetch('/api/rooms/'+room+'/resume',{method:'POST',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({token:cachedPlayer(room)?.token})})
+            body:JSON.stringify({token:tabPlayer(room)?.token,tabSession:true})})
           if(stopped)return
           if(!res.ok){
             if(res.status>=500)throw Error('Room temporarily unavailable.')
-            if(res.status===403 || res.status===404)forgetPlayer(room)
+            if(res.status===403 || res.status===404)forgetPlayer(room,tabPlayer(room))
             setError(await res.text());setBoard(null);setRoom('');setCode(room);setJoining(true);remember('');currentTurn.current=-1;return
           }
           cachePlayer(room,await res.json())
@@ -58,12 +61,25 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
       if(stopped)return
       admitted.current=false
       const url=new URL('/api/rooms/'+room+'/socket',location.href)
+      const seat=tabPlayer(room)?.id
+      if(seat)url.searchParams.set('seat',seat)
       url.protocol=location.protocol==='https:'?'wss:':'ws:'
       const ws=new WebSocket(url);socket.current=ws
       ws.onmessage=e=>{
         if(stopped)return
         const data=JSON.parse(e.data)
         if(data.error){setError(data.error);return}
+        if(data.type==='ink_snapshot'){
+          if(data.drawing.turn===currentTurn.current)setDrawing(data.drawing)
+          return
+        }
+        if(data.type==='ink'){
+          if(data.turn===currentTurn.current)setDrawing(old=>{
+            const sketches=old && old.turn===data.turn?old.sketches:{}
+            return {turn:data.turn,artist:data.id,sketches:{...sketches,[data.id]:{...sketches[data.id],[data.key]:data.stroke}}}
+          })
+          return
+        }
         if(data.type==='draft') {
           setBoard(old=>{
             if(!old || old.phase!=='write' || old.turn!==data.turn)return old
@@ -73,7 +89,13 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
           });return
         }
         const state:View=data
-        const saved=cachedPlayer(room)
+        setDrawing(old=>{
+          if(!old || state.mode!=='draw' || state.phase!=='write' || old.turn!==state.turn)return null
+          const sketches=Object.entries(old.sketches).filter(([id])=>state.players.some(p=>p.id===id && p.active))
+          if(sketches.length===Object.keys(old.sketches).length)return old
+          return {...old,artist:sketches.some(([id])=>id===old.artist)?old.artist:'',sketches:Object.fromEntries(sketches)}
+        })
+        const saved=tabPlayer(room)
         const score=state.scores[state.me] || 0
         if(saved && saved.score!==score)cachePlayer(room,{...saved,score})
         clockOffset.current=data.serverTime-Date.now()
@@ -87,7 +109,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
       ws.onclose=e=>{
         if(stopped)return
         clearTimeout(pending.current);pending.current=undefined
-        setConnected(false)
+        setConnected(false);setDrawing(null)
         if(e.code===4000 || e.code===4001 || e.code===4004){setError(e.reason);return}
         retry=setTimeout(connect,delay);delay=Math.min(5000,delay*2)
       }
@@ -99,14 +121,13 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   useEffect(()=>{
     if(chatEnd.current) chatEnd.current.scrollTop=chatEnd.current.scrollHeight
   },[board?.chat.length])
-  async function enter() {
+  async function enter(saved:Identity|null=null) {
     setError('');setBusy(true)
     try {
-      const saved=joining?cachedPlayer(code.trim()):null
       const res=await fetch(joining?'/api/rooms/'+code.toUpperCase().trim()+'/join':'/api/rooms',
-        {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,avatar,token:saved?.token})})
-      if(!res.ok){if(res.status===403 || res.status===404)forgetPlayer(code.trim());throw Error((await res.text()).slice(0,180))}
-      const data=await res.json();cachePlayer(data.code,data);admitted.current=true;remember(data.code);setRoom(data.code)
+        {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,avatar,token:saved?.token,tabSession:true})})
+      if(!res.ok){if(res.status===403 || res.status===404)forgetPlayer(code.trim(),saved);throw Error((await res.text()).slice(0,180))}
+      const data=await res.json();cachePlayer(data.code,data);admitted.current=true;remember(data.code);history.replaceState(null,'',location.pathname);setRoom(data.code)
     } catch(e){setError(e instanceof Error?e.message:'Could not reach the room.')}
     finally {setBusy(false)}
   }
@@ -126,7 +147,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   }
   const me=board?.players.find(p=>p.id===board.me)
   const present=board?.players.filter(p=>!board.departed.includes(p.id)) || []
-  const returning=joining && cachedPlayer(code.trim())
+  const returning=joining?savedPlayers(code.trim()):[]
   const active=board?.players.filter(p=>p.active) || []
   const candidates=board?.runoffCandidates ?? []
   const runoff=candidates.length>0
@@ -142,22 +163,24 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
       <p>Four to eight friends. One player draws a different but related topic. Write clues and vote to find them.</p>
       <form onSubmit={e=>{e.preventDefault();void enter()}}>
         {joining && <label>Room code<input required pattern="[A-Za-z2-9]{6}" maxLength={6} value={code} onChange={e=>setCode(e.target.value.toUpperCase())}/></label>}
-        {returning?<p>Rejoin as <b>{returning.name}</b> · {returning.score} saved points</p>:<>
         <label>Nickname<input required minLength={2} maxLength={20} value={name} onChange={e=>setName(e.target.value)}/></label>
         <Picker value={avatar} onChange={setAvatar} en={en}/>
-        </>}<button disabled={busy || (!returning && name.trim().length<2)}>{busy?'Opening…':returning?'Rejoin room':'Enter private lobby'}</button>
-      </form></>:!board?<h1>Connecting to room {room}…</h1>:<>
+        <button disabled={busy || name.trim().length<2}>{busy?'Opening…':'Enter private lobby'}</button>
+      </form>
+      {returning.length>0 && <details><summary>Rejoin a saved player</summary><p>Rejoining moves that seat to this tab.</p>
+        {returning.map(p=><button className="alt" key={p.id || p.name} disabled={busy} onClick={()=>void enter(p)}>Rejoin as {p.name} · {p.score} points</button>)}</details>}
+    </>:!board?<h1>Connecting to room {room}…</h1>:<>
       <div className="meta"><span>Private room <strong>{room}</strong> · {present.length}/8 seats</span>{board.deadline>0 && <b className="timer">{Math.max(0,Math.ceil((board.deadline-now)/1000))}s</b>}</div>
       {board.phase==='lobby'?<><h1>Private lobby</h1>
         <p>Share the code or invite link. Each writing round lasts 30 seconds. Every round ends with discussion and a locked ballot from each active player.</p>
         <button className="alt" onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+'/?room='+room);setCopied(true)}catch{setError('Share the room code '+room+' with your friends.')}}}>{copied?'Invite copied':'Copy invite'}</button>
         <ul className="roster">{present.map(p=><li key={p.id}><Portrait id={p.avatar}/><b>{p.name}</b><small>{p.id===board.host?'Host · ':''}{p.ready?'Ready':'Getting ready'}</small></li>)}</ul>
         {board.host===board.me?<div className="room-settings"><label>Rounds per game<select value={board.rounds} disabled={!connected} onChange={e=>send('settings',{rounds:Number(e.target.value)})}>{[1,3,5].map(n=><option key={n}>{n}</option>)}</select></label>
-          <label>Clue mode<select value={board.mode} disabled={!connected} onChange={e=>send('settings',{mode:e.target.value})}><option value="free">Free clues</option><option value="question">Guided questions</option></select></label></div>:<p>{board.rounds} rounds · {board.mode==='question'?'Guided questions':'Free clues'}</p>}
+          <label>Clue mode<select value={board.mode} disabled={!connected} onChange={e=>send('settings',{mode:e.target.value})}><option value="free">Free clues</option><option value="question">Guided questions</option><option value="draw">Drawing</option></select></label></div>:<p>{board.rounds} rounds · {board.mode==='draw'?'Drawing':board.mode==='question'?'Guided questions':'Free clues'}</p>}
         <button disabled={!connected} onClick={()=>send('ready')}>{me?.ready?'Unready':'Ready up'}</button>
         {board.host===board.me && <button disabled={!connected || active.length<4 || active.some(p=>!p.ready)} onClick={()=>send('start')}>Start match</button>}
       </>:<>
-        <h1>{board.phase==='ended'?'Final standings':board.phase==='intermission'?'Game complete':board.phase==='vote'?'Discuss & vote':'Live clue board'}</h1>
+        <h1>{board.phase==='ended'?'Final standings':board.phase==='intermission'?'Game complete':board.phase==='vote'?'Discuss & vote':board.mode==='draw'?'Draw your clue':'Live clue board'}</h1>
         {board.news && <p className="stamp">{board.news}</p>}
         {completed?<div className="game-summary"><p>Game {board.game} · Round {board.step} of {board.rounds}</p><p>{board.result}</p>
           {board.phase==='intermission' && (board.me===board.host?<div className="actions"><button disabled={!connected || board.players.length-board.departed.length<4} onClick={()=>send('continue')}>Continue · same settings</button><button disabled={!connected} className="alt" onClick={()=>send('finish')}>End session</button></div>:<p>The host can start the next game. Your points carry over.</p>)}
@@ -166,10 +189,15 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
           {me?.active?<p className="private-topic"><small>Only you see this</small> <b>{board.role} · {board.topic}</b></p>:<p className="caption">You’re spectating. Follow the remaining clues and votes here.</p>}
         </>}
         {board.question && !completed && <blockquote className="round-question"><small>Shared question</small><strong>{board.question}</strong></blockquote>}
-        {board.phase==='write' && me?.active && !own?.locked && <form className="clue-compose" onSubmit={e=>{e.preventDefault();clearTimeout(pending.current);pending.current=undefined;send('submit',{text:clue})}}>
+        {board.mode==='draw' && board.phase==='write' && <div className="drawing-workspace">
+          {me?.active && !own?.locked && <DrawingPad key={board.turn} own={drawing?.sketches[board.me]} enabled={connected}
+            onInk={(key,stroke)=>send('ink',{key,stroke})} onLock={()=>send('lock_drawing')}/>}
+          <LiveSketch name={present.find(p=>p.id===drawing?.artist)?.name} sketch={drawing?.sketches[drawing.artist]}/>
+        </div>}
+        {board.mode!=='draw' && board.phase==='write' && me?.active && !own?.locked && <form className="clue-compose" onSubmit={e=>{e.preventDefault();clearTimeout(pending.current);pending.current=undefined;send('submit',{text:clue})}}>
           <label>{board.mode==='question'?'Your answer':'Your live clue'}<textarea maxLength={180} disabled={!connected} value={clue} onChange={e=>edit(e.target.value)} /></label>
           <div className="composer-actions"><small>{clue.length}/180 · Visible as you write</small><button disabled={!connected || !clue.trim()}>Lock clue</button></div></form>}
-        <h2>Player clues</h2>
+        {board.mode!=='draw' && <><h2>Player clues</h2>
         <div className="live-grid">{present.map(p=>{
           const entries=board.board.flatMap(r=>r.entries.filter(e=>e.id===p.id).map(e=>({...e,number:r.number})))
           const entry=entries.at(-1)
@@ -180,7 +208,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
         })}</div>
         {board.board.length>1 && <details className="clue-history"><summary>Earlier clues ({board.board.length-1} rounds)</summary>
           {board.board.slice(0,-1).map(r=><div key={r.number}><h3>Writing round {r.number}</h3>{r.entries.map(e=><p key={e.id}>
-            <b>{board.players.find(p=>p.id===e.id)?.name}</b> · {e.text || 'No clue'}</p>)}</div>)}</details>}
+            <b>{board.players.find(p=>p.id===e.id)?.name}</b> · {e.text || 'No clue'}</p>)}</div>)}</details>}</>}
         {board.phase==='vote' && <div className="vote-workspace">
           <div className="chat-panel"><h2>Room discussion</h2>
             <div className="chat-feed" ref={chatEnd} role="log" aria-label="Discussion messages" aria-live="polite">

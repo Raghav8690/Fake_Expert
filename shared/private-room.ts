@@ -1,5 +1,5 @@
 export type Phase = 'lobby' | 'write' | 'vote' | 'intermission' | 'ended'
-export type ClueMode = 'free' | 'question'
+export type ClueMode = 'free' | 'question' | 'draw'
 export type Player = { id:string; name:string; avatar:string; active:boolean; ready:boolean }
 export type Entry = { id:string; text:string; locked:boolean; edited:number }
 export type Round = { number:number; entries:Entry[] }

@@ -1,13 +1,17 @@
 import { act, admit, depart, expirePhase, occupants, room, view } from './game/private-match'
 import type { Room } from './game/private-match'
 
-const avatars=['chintu','bunty','uncle','pappu','aunty','golu','jatin','billi']
+import { cast } from '../shared/characters'
+import { DrawingRelay } from './game/live-drawing'
+
+const avatars = new Set<string>(cast.map(([id]) => id))
 type Attachment={id:string; lease?:string; last?:number; turn?:number; draft?:string}
 async function digest(text:string) {
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
   return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
 }
 export class PrivateRoom {
+  private drawing=new DrawingRelay()
   constructor(private ctx:DurableObjectState) {}
   async fetch(req:Request) {
     return this.ctx.blockConcurrencyWhile(async()=>{
@@ -19,9 +23,12 @@ export class PrivateRoom {
       r??=room(now)
       if(action==='socket') {
         if(req.headers.get('Upgrade')?.toLowerCase()!=='websocket') return new Response('WebSocket required.',{status:426})
-        const token=req.headers.get('Cookie')?.match(/(?:^|;\s*)fe_session=([a-f0-9]{64})(?:;|$)/)?.[1]
+        const seat=url.searchParams.get('seat')
+        if(seat!==null && !/^[a-f0-9-]{36}$/.test(seat))return new Response('Invalid seat.',{status:400})
+        const cookieName=seat?'fe_seat_'+seat:'fe_session'
+        const token=req.headers.get('Cookie')?.split(';').map(c=>c.trim()).find(c=>c.startsWith(cookieName+'='))?.slice(cookieName.length+1)
         const hash=token?await digest(token):''
-        const p=token && occupants(r).find(p=>p.credential===hash)
+        const p=token && occupants(r).find(p=>(!seat || p.id===seat) && p.credential===hash)
         if(!p) return new Response('Session expired. Rejoin the room.',{status:403})
         const [client,socket]=Object.values(new WebSocketPair())
         for(const old of this.ctx.getWebSockets(p.id)) old.close(4001,'Session opened elsewhere')
@@ -30,6 +37,8 @@ export class PrivateRoom {
         socket.serializeAttachment({id:p.id,lease:p.credential,...(entry?{turn:r.turn,last:entry.edited,draft:entry.text}:{})})
         if(p.offlineUntil){delete p.offlineUntil;await this.save(r)}
         socket.send(JSON.stringify({...view(r,p.id),serverTime:now}))
+        this.drawing.sync(r)
+        if(Object.keys(this.drawing.state.sketches).length)socket.send(JSON.stringify({type:'ink_snapshot',drawing:this.drawing.state}))
         return new Response(null,{status:101,webSocket:client})
       }
       const body=await req.text()
@@ -54,7 +63,7 @@ export class PrivateRoom {
       if(!player && r.phase==='ended')return new Response('This session has ended.',{status:409})
       if(!player){
         const name=typeof data.name==='string'?data.name.trim():''
-        if(name.length<2 || name.length>20 || !avatars.includes(data.avatar))return new Response('Choose a nickname of 2–20 characters and a character.',{status:400})
+        if(name.length<2 || name.length>20 || !avatars.has(data.avatar))return new Response('Choose a nickname of 2–20 characters and a character.',{status:400})
         player={id:crypto.randomUUID(),name,avatar:data.avatar,credential:'',active:true,ready:false} as Room['players'][number]
       }
       try {admit(r,player)} catch(e){return new Response((e as Error).message,{status:409})}
@@ -63,8 +72,9 @@ export class PrivateRoom {
       player.credential=await digest(token)
       player.offlineUntil=now+15000
       await this.save(r);this.notify(r)
-      return Response.json({code,token:recovery,score:r.scores?.[player.id] || 0,name:player.name,avatar:player.avatar},{headers:{'Cache-Control':'no-store','Set-Cookie':
-        'fe_session='+token+'; HttpOnly; SameSite=Strict; Path=/api/rooms/'+code+'/' + (url.protocol==='https:'?'; Secure':'')}})
+      const cookieName=data.tabSession===true?'fe_seat_'+player.id:'fe_session'
+      return Response.json({code,id:player.id,token:recovery,score:r.scores?.[player.id] || 0,name:player.name,avatar:player.avatar},{headers:{'Cache-Control':'no-store','Set-Cookie':
+        cookieName+'='+token+'; HttpOnly; SameSite=Strict; Path=/api/rooms/'+code+'/' + (url.protocol==='https:'?'; Secure':'')}})
     })
   }
   private async save(r:Room) {
@@ -76,6 +86,7 @@ export class PrivateRoom {
     const r=await this.ctx.storage.get<Room>('room')
     if(!r) return
     if(now>=r.expires) {
+      this.drawing=new DrawingRelay()
       for(const s of this.ctx.getWebSockets()) s.close(4004,'Room expired')
       await this.ctx.storage.deleteAll();return
     }
@@ -98,6 +109,7 @@ export class PrivateRoom {
     return r
   }
   private notify(r:Room) {
+    this.drawing.sync(r)
     for(const s of this.ctx.getWebSockets()) {
       if(s.readyState===1) s.send(JSON.stringify({...view(r,s.deserializeAttachment().id),serverTime:Date.now()}))
     }
@@ -112,6 +124,11 @@ export class PrivateRoom {
         if(!r || s.readyState!==1) return
         const seat=occupants(r).find(p=>p.id===a.id)
         if(!seat || (a.lease && seat.credential!==a.lease))return
+        if(cmd.type==='ink'){
+          const packet=JSON.stringify(this.drawing.update(r,a.id,cmd,now))
+          for(const peer of this.ctx.getWebSockets())if(peer.readyState===1)peer.send(packet)
+          return
+        }
         if(cmd.type==='leave'){
           depart(r,a.id,now);await this.save(r)
           s.close(4000,'Left room');this.notify(r);return

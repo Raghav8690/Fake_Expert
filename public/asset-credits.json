@@ -16,6 +16,11 @@
       "name": "Reaction and fallback emoji",
       "source": "Unicode text rendered by the device's emoji font",
       "provenance": "No emoji image or font file redistributed"
+    },
+    {
+      "name": "Five additional character portraits",
+      "source": "public/characters/",
+      "provenance": "Image files and character names supplied by the project owner"
     }
   ]
 }

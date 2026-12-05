@@ -165,7 +165,7 @@ export function act(r:Room,id:string,cmd:{type:string;turn:number;text?:string;t
     requireRule(id===r.host,'Only the host can do that.')
     if(cmd.type==='settings') {
       if(cmd.mode!==undefined){
-        requireRule(cmd.mode==='free' || cmd.mode==='question','Choose a supported clue mode.')
+        requireRule(cmd.mode==='free' || cmd.mode==='question' || cmd.mode==='draw','Choose a supported clue mode.')
         r.mode=cmd.mode;return
       }
       requireRule(cmd.rounds===1 || cmd.rounds===3 || cmd.rounds===5,'Choose 1, 3 or 5 rounds.')
@@ -175,13 +175,20 @@ export function act(r:Room,id:string,cmd:{type:string;turn:number;text?:string;t
     requireRule(cmd.type==='start' && present.length>=4 && present.every(p=>p.ready),'At least four players must join and everyone must be ready.')
     startGame(r,now);return
   }
-  if (r.phase==='write' && (cmd.type==='draft' || cmd.type==='submit')) {
+  if (r.phase==='write' && (cmd.type==='draft' || cmd.type==='submit' || cmd.type==='lock_drawing')) {
     const entries=r.board.at(-1)!.entries
     const entry=entries.find(e=>e.id===id)!
-    requireRule(!entry.locked && typeof cmd.text==='string' && cmd.text.length<=180,'This clue is locked or too long.')
-    if(cmd.type==='submit') requireRule(cmd.text.trim(),'Write a clue first.')
-    if(cmd.type==='draft' && now-entry.edited<200) return
-    entry.text=cmd.text;entry.edited=now;entry.locked=cmd.type==='submit'
+    requireRule(!entry.locked,'This clue is locked.')
+    if(r.mode==='draw'){
+      requireRule(cmd.type==='lock_drawing','Use the drawing pad for this round.')
+      entry.locked=true
+    } else {
+      requireRule(cmd.type!=='lock_drawing' && typeof cmd.text==='string' && cmd.text.length<=180,'Write up to 180 characters.')
+      if(cmd.type==='submit') requireRule(cmd.text.trim(),'Write a clue first.')
+      if(cmd.type==='draft' && now-entry.edited<200) return
+      entry.text=cmd.text;entry.locked=cmd.type==='submit'
+    }
+    entry.edited=now
     if(r.players.filter(v=>v.active).every(v=>entries.some(e=>e.id===v.id && e.locked))) closeWriting(r)
     return
   }

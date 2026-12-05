@@ -1,13 +1,6 @@
-export const cast = [
-  ['chintu','Detective Chintu','#f6bf65','🕵️','Saboot kam hai, shak full hai.','Short on clues. Long on suspicion.'],
-  ['bunty','Overconfident Bunty','#f39b86','😎','Confidence unlimited.','Confidence has no limits.'],
-  ['uncle','Chai Uncle','#a6c7a0','☕','Chai strong hai, argument weak hai.','Strong tea. Weak argument.'],
-  ['pappu','Professor Pappu','#bca8df','📓','Theory strong hai, practical pending hai.','Theory sorted. Practice pending.'],
-  ['aunty','Aunty Intelligence Agency','#f7a7bb','🔭','Mujhe pehle se doubt tha.','I had my doubts all along.'],
-  ['golu','Gym Bro Golu','#9ecad9','🏋️','Confidence ka leg day kabhi skip nahi karta.','Never skip confidence day.'],
-  ['jatin','Jugaadu Jatin','#e1cb86','🛠️','Logic nahi mila toh jugaad kar lenge.','No logic? I can improvise.'],
-  ['billi','Billi Boss','#acc9ba','🐱','Meow. Faisla final.','Meow. My ruling stands.']
-] as const
+import { cast, portraitFiles } from '../shared/characters'
+export { cast } from '../shared/characters'
+
 export const randomCharacter = () => cast[Math.floor(Math.random() * cast.length)][0]
 export const character = (id: string) => cast.find(c => c[0] === id) ?? cast[0]
 export type Expression = 'neutral' | 'suspicious' | 'shocked' | 'happy'
@@ -15,6 +8,12 @@ export type Expression = 'neutral' | 'suspicious' | 'shocked' | 'happy'
 // Inline shapes keep every expression available without a role-dependent fetch.
 export function Portrait({id, mood = 'neutral'}: {id: string, mood?: Expression}) {
   const [key,name,color,emoji] = character(id)
+  const file = portraitFiles.find(file => file === key + '.png')
+  if (file) return <span className="portrait uploaded-portrait" role="img" aria-label={name}>
+    <img key={file} src={'/characters/' + encodeURIComponent(file)} alt="" decoding="async"
+      onError={event => { event.currentTarget.hidden = true }}/>
+    <span aria-hidden="true">{emoji}</span>
+  </span>
   const dark = '#30272f'
   const skin = ['#c5845c','#ae704d','#d19768','#b77e55','#cb8e6a','#a96e50','#c58b64','#e5a256'][cast.findIndex(c=>c[0]===key)]
   const cat = key === 'billi'
@@ -56,5 +55,5 @@ export function Picker({value,onChange,en}: {value:string,onChange:(id:string)=>
   return <fieldset className="picker"><legend>Choose your character</legend><div className="cast-grid">
     {cast.map(([id,name,color])=><button key={id} type="button" aria-pressed={id===value} onClick={()=>onChange(id)} style={{backgroundColor:color}}>
       <Portrait id={id} mood={id===value?'happy':'neutral'}/><span>{name}</span></button>)}
-    </div><p key={value} className="signature">{selected[en?5:4]}</p></fieldset>
+    </div>{selected[en?5:4] && <p key={value} className="signature">{selected[en?5:4]}</p>}</fieldset>
 }

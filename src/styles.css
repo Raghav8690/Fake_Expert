@@ -48,6 +48,8 @@ p,li,label {line-height:1.5;overflow-wrap:anywhere}
 .lineup {margin-bottom:2rem}
 .lineup button,.cast-grid button {padding:.35rem .25rem .6rem;display:flex;flex-direction:column;align-items:center;font-size:.83rem;line-height:1.16;overflow-wrap:anywhere}
 .portrait {display:inline-grid;place-items:center;vertical-align:middle;position:relative;width:65px;aspect-ratio:140/150}
+.uploaded-portrait img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.uploaded-portrait img:not([hidden]) + span {visibility:hidden}
 .portrait svg {position:relative;width:100%;height:100%;display:block}
 .emoji-fallback {position:absolute;z-index:-1}
 .lineup .portrait,.cast-grid .portrait {width:min(100%,110px)}
@@ -158,3 +160,16 @@ article p {margin:.5rem 0}
   .room-workspace .vote-board th,.room-workspace .vote-board td{padding:.25rem;font-size:.76rem}.vote-identity{flex-wrap:wrap}
   .room-workspace h1{font-size:1.75rem}.chat-panel,.ballot-panel,.clue-compose{padding:.6rem}
 }
+.drawing-workspace {display:grid;gap:1rem;margin-block:1rem}
+.drawing-pad,.sketch-preview {min-width:0;padding:1rem;background:var(--paper);border:1.5px solid var(--ink);border-radius:10px}
+.drawing-workspace h2 {margin:0 0 .6rem;font-size:1.5rem}
+.drawing-tools,.ink-settings {display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.drawing-tools button {font-size:.85rem;padding:.45rem .6rem;background:white;box-shadow:none}
+.drawing-tools [aria-pressed=true] {background:var(--lime);outline:1px solid var(--ink)}
+.ink-settings label {display:flex;align-items:center;gap:.5rem;font-size:.85rem}
+.ink-settings input[type=color] {width:36px;height:32px;padding:1px}
+.ink-settings input[type=range] {width:95px}
+.sketch-surface,.sketch-preview svg {display:block;width:100%;aspect-ratio:3/2;background:white;border:1px solid #aaa;border-radius:5px;box-sizing:content-box;max-width:calc(100% - 2px)}
+.sketch-surface {touch-action:none;cursor:crosshair;user-select:none}
+.sketch-preview {background:#f1edf6}
+@media(min-width:950px){.drawing-workspace {grid-template-columns:1.35fr 1fr;align-items:start}}

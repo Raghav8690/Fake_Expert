@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {act,admit,depart,expirePhase,occupants,room,view} from '../../worker/game/private-match.ts'
+import {DrawingRelay} from '../../worker/game/live-drawing.ts'
 
 function match(rounds=1,mode='free') {
   const r=room(1000)
@@ -204,4 +205,42 @@ test('a returning identity needs a free seat and cannot displace a new occupant'
   admit(r,returning)
   assert.equal(occupants(r).length,8)
   assert.equal(occupants(r).filter(p=>p.id===returning.id).length,1)
+})
+
+test('drawing mode relays the current artist live and persists only submission status',()=>{
+  const r=match(1,'draw')
+  const relay=new DrawingRelay()
+  const key=crypto.randomUUID()
+  const stroke={tool:'Pen',color:'#216abc',width:4,points:[1,10,30,42]}
+  const cmd={turn:r.turn,key,stroke}
+  const initial=JSON.stringify(r)
+  relay.update(r,'0',cmd,2000)
+  relay.update(r,'1',{...cmd,stroke:{...stroke,tool:'Rectangle'}},2100)
+  assert.equal(relay.state.artist,'1')
+  assert.deepEqual(relay.state.sketches['0'][key],stroke)
+  assert.equal(JSON.stringify(r),initial)
+  assert.throws(()=>relay.update(r,'0',{...cmd,stroke:{...stroke,points:[-1,2]}},2200),/Invalid/)
+  assert.throws(()=>act(r,'0',{type:'draft',turn:r.turn,text:'written clue'},2200),/drawing pad/)
+  act(r,'0',{type:'lock_drawing',turn:r.turn},2400)
+  assert.throws(()=>relay.update(r,'0',cmd,2450),/closed/)
+  for(const p of r.players.slice(1))act(r,p.id,{type:'lock_drawing',turn:r.turn},2500)
+  assert.equal(r.phase,'vote')
+  assert.ok(r.board[0].entries.every(e=>e.locked && e.text===''))
+  relay.sync(r)
+  assert.deepEqual(relay.state.sketches,{})
+  assert.throws(()=>relay.update(r,'1',cmd,2600),/closed/)
+})
+
+test('drawing packets require an active drawing-mode seat, the current turn and an open timer',()=>{
+  const r=match(1,'free'),relay=new DrawingRelay()
+  const cmd={turn:r.turn,key:crypto.randomUUID(),stroke:{tool:'Ellipse',color:'#a100ff',width:8,points:[10,20,40,60]}}
+  assert.throws(()=>relay.update(r,'0',cmd,2200),/closed/)
+  r.mode='draw'
+  assert.throws(()=>relay.update(r,'unknown',cmd,2200),/closed/)
+  assert.throws(()=>relay.update(r,'0',{...cmd,turn:r.turn-1},2200),/closed/)
+  assert.throws(()=>relay.update(r,'0',cmd,r.deadline),/closed/)
+  relay.update(r,'0',cmd,2300)
+  depart(r,'0',2400);relay.sync(r)
+  assert.deepEqual(relay.state.sketches,{})
+  assert.throws(()=>relay.update(r,'0',cmd,2450),/closed/)
 })
