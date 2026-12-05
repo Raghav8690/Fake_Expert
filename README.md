@@ -2,13 +2,15 @@
 
 A text-based party game for 4–8 friends. Create a private room, invite friends by code or link, and ready up. One player is randomly assigned the Fake Expert role for the match. Each writing round gives the fake a related alternative to the group's topic. Everyone sees live clues and the completed writing history.
 
-The host chooses 1, 3 or 5 rounds and free clues, guided questions or drawing. In Drawing mode each player sketches with a pen, eraser or geometric shapes. The room sees one live board, following the most recent artist. Sketches exist only in memory during the clue phase. In all three modes, each round allows 30 seconds for clues and closes early if everyone submits. Discussion and voting then stay open until every remaining player locks a ballot. If players tie for the most votes, everyone still playing casts one fresh ballot among the tied leaders. Self-votes stay forbidden. If the runoff also ties, a random draw among its highest-voted players decides the elimination. Eliminated players can watch. The game ends when the fake is caught, survives the chosen rounds, or is the only player left.
+The host chooses 1, 3 or 5 rounds and free clues, guided questions or drawing. In Drawing mode each player sketches with a pen, eraser or geometric shapes. The room sees the current drawing live. Sketches exist only in memory during the clue phase. In all three modes, players take turns in join order. Each gets a fresh 30 seconds. Locking a clue, timing out or leaving passes the turn to the next active player. The room begins voting after the final turn.
 
-An escaping Fake Expert earns 100 points and every Real Expert earns zero. If caught, each Real Expert who voted for the fake on the decisive ballot earns 100. The separate left-hand leaderboard tracks session totals. Between games the host can end the session or continue with the same mode and round count. Continuing restores returning players and randomly assigns a different Fake Expert. Solo practice retains its earlier bluff-and-guess rules.
+After clues, every active player must lock an elimination vote. If there’s a tie for the lead, everyone in the room, including eliminated spectators, must lock a fresh vote for one of the tied players. Self-votes stay forbidden. A second tie goes to a random draw among the runoff leaders. Catching the Fake Expert ends the game immediately. The fake wins by surviving all chosen rounds or reaching the final two active players, including when someone leaves.
+
+An escaping Fake Expert earns 100 points and every Real Expert earns zero. If caught, each Real Expert who voted for the fake on the decisive ballot earns 100. The separate left-hand leaderboard tracks session totals. Between games the host can end the session or continue with the same mode and round count. Continuing restores returning players and randomly assigns a different Fake Expert.
 
 ## Run locally
 
-The [character and animation guide](Fake_Expert_Indian_Memes_Characters_and_Animations.md) defines the visual style. Pick any of thirteen characters at join or change characters in the lobby. Caption language and sound preferences persist on this device. Sound starts off, and animations follow the device’s reduced-motion setting. Discussion stickers are local to the current round.
+The [character and animation guide](Fake_Expert_Indian_Memes_Characters_and_Animations.md) defines the visual style. Pick any of thirteen characters when joining. Caption language and sound preferences persist on this device. Sound starts off, and animations follow the device’s reduced-motion setting.
 
 With GNU Make, Node.js 22.13 or newer, and npm installed, run this from the repository root:
 

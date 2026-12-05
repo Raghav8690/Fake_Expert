@@ -13,7 +13,8 @@ export function VoteBoard({room}:{room:View}) {
     <tbody>{room.players.filter(p=>voting?!room.departed.includes(p.id):result?.rows.some(row=>row.id===p.id)).map(player=>{
       const row=result?.rows.find(entry=>entry.id===player.id)
       const choice=room.players.find(p=>p.id===row?.votedFor)
-      const status=!player.active?'Spectating':room.lockedVoters.includes(player.id)?'Locked':'Pending'
+      const eligible=player.active || !!room.runoffCandidates?.length
+      const status=!eligible?'Spectating':room.lockedVoters.includes(player.id)?'Locked':'Pending'
       return <tr key={player.id}>
         <th scope="row"><span className="vote-identity"><Portrait id={player.avatar}/>{player.name}</span>{!voting && result?.eliminated===player.id && <small>Eliminated</small>}</th>
         <td>{voting?status:choice?.name ?? (row?.eligible?'Did not vote':'Spectating')}</td>

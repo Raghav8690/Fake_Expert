@@ -153,8 +153,8 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   const candidates=board?.runoffCandidates ?? []
   const runoff=candidates.length>0
   const choices=active.filter(p=>p.id!==board?.me && (!runoff || candidates.includes(p.id)))
-  const latest=board?.board.at(-1)
-  const own=latest?.entries.find(e=>e.id===board?.me)
+  const writer=present.find(p=>p.id===board?.writer)
+  const myTurn=board?.phase==='write' && board.writer===board.me
   const inGame=board && board.phase!=='lobby'
   const completed=board?.phase==='intermission' || board?.phase==='ended'
   return <div className={inGame?'room-workspace':'room-entry'}>
@@ -173,7 +173,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
     </>:!board?<h1>Connecting to room {room}…</h1>:<>
       <div className="meta"><span>Private room <strong>{room}</strong> · {present.length}/8 seats</span>{board.deadline>0 && <b className="timer">{Math.max(0,Math.ceil((board.deadline-now)/1000))}s</b>}</div>
       {board.phase==='lobby'?<><h1>Private lobby</h1>
-        <p>Share the code or invite link. Each writing round lasts 30 seconds. Every round ends with discussion and a locked ballot from each active player.</p>
+        <p>Share the code or invite link. Players take turns in join order, with up to 30 seconds each. After the last clue, discuss and vote.</p>
         <button className="alt" onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+'/?room='+room);setCopied(true)}catch{setError('Share the room code '+room+' with your friends.')}}}>{copied?'Invite copied':'Copy invite'}</button>
         <ul className="roster">{present.map(p=><li key={p.id}><Portrait id={p.avatar}/><b>{p.name}</b><small>{p.id===board.host?'Host · ':''}{p.ready?'Ready':'Getting ready'}</small></li>)}</ul>
         {board.host===board.me?<div className="room-settings"><label>Rounds per game<select value={board.rounds} disabled={!connected} onChange={e=>send('settings',{rounds:Number(e.target.value)})}>{[1,3,5].map(n=><option key={n}>{n}</option>)}</select></label>
@@ -187,24 +187,25 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
           {board.phase==='intermission' && (board.me===board.host?<div className="actions"><button disabled={!connected || board.players.length-board.departed.length<4} onClick={()=>send('continue')}>Continue · same settings</button><button disabled={!connected} className="alt" onClick={()=>send('finish')}>End session</button></div>:<p>The host can start the next game. Your points carry over.</p>)}
         </div>:<>
           <p>Game {board.game} · Round {board.step} of {board.rounds}</p>
-          {me?.active?<p className="private-topic"><small>Only you see this</small> <b>{board.role} · {board.topic}</b></p>:<p className="caption">You’re spectating. Follow the remaining clues and votes here.</p>}
+          {me?.active?<p className="private-topic"><small>Only you see this</small> <b>{board.role} · {board.topic}</b></p>:<p className="caption">You’re spectating. You can vote in tiebreakers.</p>}
         </>}
         {board.question && !completed && <blockquote className="round-question"><small>Shared question</small><strong>{board.question}</strong></blockquote>}
+        {board.phase==='write' && writer && <p role="status"><strong>{myTurn?'Your turn':writer.name+'’s turn'}</strong> · {board.mode==='draw'?'Draw a clue':board.mode==='question'?'Answer the question':'Give a clue'}</p>}
         {board.mode==='draw' && board.phase==='write' && <div className="drawing-workspace">
-          {me?.active && !own?.locked && <DrawingPad key={board.turn} own={drawing?.sketches[board.me]} enabled={connected}
+          {myTurn && <DrawingPad key={board.turn} own={drawing?.sketches[board.me]} enabled={connected}
             onInk={(key,stroke)=>send('ink',{key,stroke})} onLock={()=>send('lock_drawing')}/>}
-          <LiveSketch name={present.find(p=>p.id===drawing?.artist)?.name} sketch={drawing?.sketches[drawing.artist]}/>
+          <LiveSketch name={writer?.name} sketch={writer && drawing?.sketches[writer.id]}/>
         </div>}
-        {board.mode!=='draw' && board.phase==='write' && me?.active && !own?.locked && <form className="clue-compose" onSubmit={e=>{e.preventDefault();clearTimeout(pending.current);pending.current=undefined;send('submit',{text:clue})}}>
+        {board.mode!=='draw' && myTurn && <form className="clue-compose" onSubmit={e=>{e.preventDefault();clearTimeout(pending.current);pending.current=undefined;send('submit',{text:clue})}}>
           <label>{board.mode==='question'?'Your answer':'Your live clue'}<textarea maxLength={180} disabled={!connected} value={clue} onChange={e=>edit(e.target.value)} /></label>
           <div className="composer-actions"><small>{clue.length}/180 · Visible as you write</small><button disabled={!connected || !clue.trim()}>Lock clue</button></div></form>}
         {board.mode!=='draw' && <><h2>Player clues</h2>
         <div className="live-grid">{present.map(p=>{
           const entries=board.board.flatMap(r=>r.entries.filter(e=>e.id===p.id).map(e=>({...e,number:r.number})))
           const entry=entries.at(-1)
-          const writing=board.phase==='write' && p.active && entry && !entry.locked && now-entry.edited<1600
+          const writing=board.phase==='write' && p.id===board.writer
           return <article key={p.id} className={writing?'writing':''}><div><Portrait id={p.avatar}/><strong>{p.name}</strong></div>
-            <small>{!p.active?'Spectator':writing?'Writing…':entry?.locked?'Clue locked':'Thinking'}</small>
+            <small>{!p.active?'Spectator':writing?'Current turn':entry?.locked?'Clue locked':'Waiting for turn'}</small>
             <p className="current-clue">{entry?.text || (entry?.locked?'No clue':'…')}</p></article>
         })}</div>
         {board.board.length>1 && <details className="clue-history"><summary>Earlier clues ({board.board.length-1} rounds)</summary>
@@ -218,9 +219,9 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
             </div>
             {me?.active && <form className="message-compose" onSubmit={e=>{e.preventDefault();send('chat',{text:message});setMessage('')}}><label className="sr-only" htmlFor="room-message">Room chat</label><input id="room-message" maxLength={180} placeholder="Type a message…" value={message} onChange={e=>setMessage(e.target.value)}/><button disabled={!connected || !message.trim()}>Send</button></form>}
           </div>
-          <div className="ballot-panel"><h2>{runoff?'Tiebreaker ballot':'Elimination ballot'}</h2><p>{board.voteCount} of {active.length} votes locked. Everyone still playing must vote.</p>
-            {runoff && <p>Vote again among the tied players. A second tie goes to a random draw.</p>}
-            {me?.active && (board.myVote?<p className="stamp">Vote locked · {board.players.find(p=>p.id===board.myVote)?.name}</p>:<><fieldset className="suspect-picker"><legend>{runoff?'Choose a tied player':'Choose a suspect'}</legend>{choices.map(p=><label key={p.id}><input type="radio" name="suspect" value={p.id} checked={suspect===p.id} onChange={()=>setSuspect(p.id)}/><Portrait id={p.avatar}/><span>{p.name}</span></label>)}</fieldset><button disabled={!connected || !suspect} onClick={()=>send('vote',{target:suspect})}>Lock vote</button></>)}
+          <div className="ballot-panel"><h2>{runoff?'Tiebreaker ballot':'Elimination ballot'}</h2><p>{board.voteCount} of {runoff?present.length:active.length} votes locked. {runoff?'Everyone in the room votes, including spectators.':'Every active player must vote.'}</p>
+            {runoff && <p>Choose one of the tied players. A second tie goes to a random draw.</p>}
+            {(me?.active || runoff) && (board.myVote?<p className="stamp">Vote locked · {board.players.find(p=>p.id===board.myVote)?.name}</p>:<><fieldset className="suspect-picker"><legend>{runoff?'Choose a tied player':'Choose a suspect'}</legend>{choices.map(p=><label key={p.id}><input type="radio" name="suspect" value={p.id} checked={suspect===p.id} onChange={()=>setSuspect(p.id)}/><Portrait id={p.avatar}/><span>{p.name}</span></label>)}</fieldset><button disabled={!connected || !choices.some(p=>p.id===suspect)} onClick={()=>send('vote',{target:suspect})}>Lock vote</button></>)}
           </div>
         </div>}
         <VoteBoard room={board}/>

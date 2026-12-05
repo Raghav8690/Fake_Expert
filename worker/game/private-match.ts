@@ -7,6 +7,7 @@ export type Room = {
   turn:number; deadline:number; expires:number; fake:string; deck:number[]; flipped:boolean;
   board:Round[]; votes:Record<string,string>; chat:Message[]; news:string; result:string
   lastVote?:VoteResult
+  writer?:string
   runoffCandidates?:string[]
   game?:number; mode?:ClueMode; question?:string; scores?:Record<string,number>; awards?:Record<string,number>; departed?:string[]
 }
@@ -23,20 +24,38 @@ function beginWriting(r:Room, now:number) {
   if (!available.length) available=pairs.map((_,i)=>i).filter(i=>i!==r.deck.at(-1))
   r.deck.push(pick(available))
   r.flipped=pick([true,false])
-  r.step++; r.turn++; r.phase='write'; r.deadline=now+30000
+  r.step++; r.phase='write'
   const prompts=['What would remind someone of your topic?', 'Where might it show up in a story?',
     'What would make it a surprise?', 'What would you compare it to?', 'How would you describe it in a review?',
     'What detail would a friend remember?', 'When might it catch your attention?']
   r.question=r.mode==='question'?pick(prompts.filter(q=>q!==r.question)):''
   r.board.push({number:r.board.length+1,entries:r.players.filter(p=>p.active)
     .map(p=>({id:p.id,text:'',locked:false,edited:0}))})
+  nextWriter(r,now)
 }
-function closeWriting(r:Room) {
+export function nextWriter(r:Room,now:number) {
+  const entries=r.board.at(-1)!.entries
+  const current=entries.find(e=>e.id===r.writer)
+  if(current)current.locked=true
+  const next=entries.find(e=>!e.locked && r.players.some(p=>p.id===e.id && p.active))
+  r.turn++
+  if(next){
+    r.writer=next.id
+    r.deadline=now+30000
+    return
+  }
+  delete r.writer
   r.board.at(-1)!.entries.forEach(e=>{e.locked=true})
-  r.phase='vote'; r.turn++; r.deadline=0; r.votes={}; r.chat=[]
+  r.phase='vote'; r.deadline=0; r.votes={}; r.chat=[]
 }
 export function occupants(r:Room) {
   return r.players.filter(p=>!r.departed?.includes(p.id))
+}
+function canVote(r:Room,p:Seat) {
+  return p.active || !!r.runoffCandidates?.length
+}
+function allVotesLocked(r:Room) {
+  return occupants(r).filter(p=>canVote(r,p)).every(p=>r.votes[p.id])
 }
 export function admit(r:Room,p:Seat) {
   const present=occupants(r)
@@ -55,11 +74,13 @@ export function admit(r:Room,p:Seat) {
   p.ready=false
   p.active=p.eliminatedIn===undefined || p.eliminatedIn!==(r.game || 1)
   if(!r.host)r.host=p.id
-  if(!p.active || (r.phase!=='write' && r.phase!=='vote'))return
-  if(!r.fake)r.fake=p.id
-  const entries=r.board.at(-1)!.entries
-  if(r.phase==='write' && !entries.some(e=>e.id===p.id))entries.push({id:p.id,text:'',locked:false,edited:0})
-  if(r.phase==='vote' && p.savedVote?.turn===r.turn && present.some(v=>v.active && v.id===p.savedVote!.target)
+  if(r.phase!=='write' && r.phase!=='vote')return
+  if(p.active && !r.fake)r.fake=p.id
+  if(r.phase==='write' && p.active){
+    const entries=r.board.at(-1)!.entries
+    if(!entries.some(e=>e.id===p.id))entries.push({id:p.id,text:'',locked:false,edited:0})
+  }
+  if(r.phase==='vote' && canVote(r,p) && p.savedVote?.turn===r.turn && present.some(v=>v.active && v.id===p.savedVote!.target)
     && (!r.runoffCandidates || r.runoffCandidates.includes(p.savedVote.target)))r.votes[p.id]=p.savedVote.target
 }
 
@@ -74,9 +95,9 @@ export function depart(r:Room,id:string,now:number) {
   if(r.host===id)r.host=present[0]?.id || ''
   if(r.phase!=='write' && r.phase!=='vote')return
   if(r.fake===id)r.fake=active.length?pick(active).id:''
+  if(finishIfFinalTwo(r,now))return
   if(r.phase==='write'){
-    const entries=r.board.at(-1)!.entries
-    if(active.length>=2 && active.every(v=>entries.some(e=>e.id===v.id && e.locked)))closeWriting(r)
+    if(r.writer===id)nextWriter(r,now)
     return
   }
   if(r.votes[id])p.savedVote={turn:r.turn,target:r.votes[id]}
@@ -89,7 +110,7 @@ export function depart(r:Room,id:string,now:number) {
       r.votes={};r.turn++;r.news='A tied player left. Vote again among the remaining players.'
     } else r.news='A tied player left. Vote among the remaining tied players.'
   }
-  if(active.length>=2 && active.every(v=>r.votes[v.id]))resolveVote(r,now)
+  if(active.length>=2 && allVotesLocked(r))resolveVote(r,now)
 }
 function startGame(r:Room,now:number) {
   const seats=r.players.filter(p=>!r.departed?.includes(p.id))
@@ -100,11 +121,32 @@ function startGame(r:Room,now:number) {
   r.lastVote=undefined;r.awards={};r.result='';r.news='';r.expires=now+3600000
   beginWriting(r,now)
 }
+function finishGame(r:Room,now:number,outcome:'caught'|'finalTwo'|'roundLimit') {
+  const faker=r.players.find(p=>p.id===r.fake)!
+  r.phase='intermission'; r.turn++; r.deadline=0; r.expires=now+900000
+  delete r.writer
+  delete r.runoffCandidates
+  r.result=outcome==='caught'?'The group caught '+faker.name+'. Correct final ballots earn 100 points.':
+    faker.name+(outcome==='finalTwo'?' reached the final two':' escaped')+' and earns 100 points. Real Experts earn 0.'
+  r.scores??={}; r.awards={}
+  for(const player of r.players){
+    const won=outcome==='caught'?r.votes[player.id]===r.fake:player.id===r.fake
+    r.awards[player.id]=won?100:0
+    r.scores[player.id]=(r.scores[player.id] || 0)+r.awards[player.id]
+  }
+}
+export function finishIfFinalTwo(r:Room,now:number) {
+  if(r.phase!=='write' && r.phase!=='vote')return false
+  const active=occupants(r).filter(p=>p.active)
+  if(active.length>2 || !active.some(p=>p.id===r.fake))return false
+  r.votes={}
+  finishGame(r,now,'finalTwo')
+  return true
+}
 function resolveVote(r:Room, now:number) {
-  const active=r.players.filter(p=>p.active)
   const ballots=Object.values(r.votes)
   const rows=occupants(r).map(p=>({
-    id:p.id,eligible:p.active,votedFor:r.votes[p.id] ?? null,
+    id:p.id,eligible:canVote(r,p),votedFor:r.votes[p.id] ?? null,
     received:ballots.filter(target=>target===p.id).length
   }))
   r.lastVote={cycle:r.cycle,eliminated:null,rows}
@@ -124,25 +166,15 @@ function resolveVote(r:Room, now:number) {
   const out=r.players.find(p=>p.id===eliminated)!
   out.active=false;out.eliminatedIn=r.game || 1
   r.news=(tied.length>1?'Runoff tied. Tie broken by draw. ':'')+out.name+' was eliminated.'
-  if (out.id===r.fake || r.step>=r.rounds || active.length===2) {
-    r.phase='intermission'; r.turn++; r.deadline=0; r.expires=now+900000
-    const faker=r.players.find(p=>p.id===r.fake)!
-    const caught=out.id===r.fake
-    r.result=caught?'The group caught '+faker.name+'. Correct final ballots earn 100 points.':faker.name+' escaped and earns 100 points. Real Experts earn 0.'
-    r.scores??={}; r.awards={}
-    for(const player of r.players){
-      const won=caught?r.votes[player.id]===r.fake:player.id===r.fake
-      r.awards[player.id]=won?100:0
-      r.scores[player.id]=(r.scores[player.id] || 0)+r.awards[player.id]
-    }
-    return
-  }
+  if(out.id===r.fake){finishGame(r,now,'caught');return}
+  if(finishIfFinalTwo(r,now))return
+  if(r.step>=r.rounds){finishGame(r,now,'roundLimit');return}
   r.cycle++;r.votes={};r.chat=[]
   beginWriting(r,now)
 }
 export function expirePhase(r:Room,now:number) {
   if (r.deadline && now>=r.deadline) {
-    if (r.phase==='write') closeWriting(r)
+    if (r.phase==='write') nextWriter(r,now)
     else r.deadline=0
   }
 }
@@ -159,7 +191,7 @@ export function act(r:Room,id:string,cmd:{type:string;turn:number;text?:string;t
     requireRule(cmd.type==='continue','Choose Continue or End session.')
     startGame(r,now);return
   }
-  requireRule(p.active,'Spectators can watch the board.')
+  requireRule(p.active || (r.phase==='vote' && cmd.type==='vote' && canVote(r,p)),'Spectators can vote only in tiebreakers.')
   if (r.phase==='lobby') {
     if(cmd.type==='ready') {p.ready=!p.ready;return}
     requireRule(id===r.host,'Only the host can do that.')
@@ -176,6 +208,7 @@ export function act(r:Room,id:string,cmd:{type:string;turn:number;text?:string;t
     startGame(r,now);return
   }
   if (r.phase==='write' && (cmd.type==='draft' || cmd.type==='submit' || cmd.type==='lock_drawing')) {
+    requireRule(id===r.writer,'Wait for your clue turn.')
     const entries=r.board.at(-1)!.entries
     const entry=entries.find(e=>e.id===id)!
     requireRule(!entry.locked,'This clue is locked.')
@@ -189,7 +222,7 @@ export function act(r:Room,id:string,cmd:{type:string;turn:number;text?:string;t
       entry.text=cmd.text;entry.locked=cmd.type==='submit'
     }
     entry.edited=now
-    if(r.players.filter(v=>v.active).every(v=>entries.some(e=>e.id===v.id && e.locked))) closeWriting(r)
+    if(entry.locked)nextWriter(r,now)
     return
   }
   requireRule(r.phase==='vote','This action is unavailable now.')
@@ -203,11 +236,11 @@ export function act(r:Room,id:string,cmd:{type:string;turn:number;text?:string;t
   requireRule(cmd.target!==id && r.players.some(v=>v.id===cmd.target && v.active),'Choose another active player.')
   if(r.runoffCandidates) requireRule(r.runoffCandidates.includes(cmd.target!),'Choose a tied player for the runoff.')
   r.votes[id]=cmd.target!
-  if(Object.keys(r.votes).length===r.players.filter(v=>v.active).length) resolveVote(r,now)
+  if(allVotesLocked(r))resolveVote(r,now)
 }
 export function view(r:Room,id:string):View {
   const playing=(r.phase==='write' || r.phase==='vote') && r.players.some(p=>p.id===id && p.active)
-  return {phase:r.phase,turn:r.turn,rounds:r.rounds,cycle:r.cycle,step:r.step,deadline:r.deadline,
+  return {phase:r.phase,turn:r.turn,rounds:r.rounds,cycle:r.cycle,step:r.step,deadline:r.deadline,writer:r.writer,
     game:r.game || 1,mode:r.mode || 'free',question:r.question || '',scores:r.scores || {},awards:r.awards || {},departed:r.departed || [],
     players:r.players.map(({id,name,avatar,active,ready})=>({id,name,avatar,active,ready})),
     host:r.host,me:id,topic:playing?pairs[r.deck.at(-1)!][Number((r.fake===id)!==r.flipped)]:'',

@@ -1,4 +1,4 @@
-import { act, admit, depart, expirePhase, occupants, room, view } from './game/private-match'
+import { act, admit, depart, expirePhase, finishIfFinalTwo, nextWriter, occupants, room, view } from './game/private-match'
 import type { Room } from './game/private-match'
 
 import { cast } from '../shared/characters'
@@ -91,6 +91,7 @@ export class PrivateRoom {
       await this.ctx.storage.deleteAll();return
     }
     if(r.phase==='vote' && r.deadline) {r.deadline=0;await this.save(r)}
+    if(finishIfFinalTwo(r,now)){await this.save(r);this.notify(r)}
     const abandoned=occupants(r).filter(p=>p.offlineUntil && p.offlineUntil<=now)
     if(abandoned.length){
       for(const p of abandoned)depart(r,p.id,now)
@@ -104,6 +105,8 @@ export class PrivateRoom {
           entry.text=a.draft;entry.edited=a.last || 0
         }
       }
+      // Rooms already writing under the old shared timer keep their drafts and queue unfinished clues.
+      if(!r.writer){nextWriter(r,now);await this.save(r);this.notify(r)}
     }
     if(r.deadline && now>=r.deadline) {expirePhase(r,now);await this.save(r);this.notify(r)}
     return r

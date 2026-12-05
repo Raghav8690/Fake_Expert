@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {act,admit,depart,expirePhase,occupants,room,view} from '../../worker/game/private-match.ts'
+import {act,admit,depart,expirePhase,nextWriter,occupants,room,view} from '../../worker/game/private-match.ts'
 import {DrawingRelay} from '../../worker/game/live-drawing.ts'
 
 function match(rounds=1,mode='free') {
@@ -25,6 +25,13 @@ test('each seat sees exactly its own topic and private role, including the host'
   assert.ok(views.every(v=>!('credential' in v.players[0]) && !('deck' in v) && !('fake' in v)))
 })
 
+function submitClues(r) {
+  const now=r.deadline-30000
+  for(const entry of r.board.at(-1).entries.filter(e=>!e.locked && r.players.some(p=>p.id===e.id && p.active))){
+    act(r,entry.id,{type:'submit',turn:r.turn,text:'Clue '+entry.id},now)
+  }
+}
+
 function lockAll(r,target,now) {
   const eligible=r.players.filter(p=>p.active)
   const turn=r.turn
@@ -34,14 +41,69 @@ function lockAll(r,target,now) {
   }
 }
 
+for(const mode of ['free','question','draw']){
+  test(mode+' gives each player an exclusive 30-second turn before the ballot',()=>{
+    const r=match(3,mode)
+    const command=mode==='draw'?{type:'lock_drawing'}:{type:'submit',text:'My clue'}
+    let now=1000
+    for(const [i,player] of r.players.entries()){
+      const turn=r.turn, other=r.players[(i+1)%4]
+      assert.equal(view(r,other.id).writer,player.id)
+      assert.equal(r.deadline,now+30000)
+      assert.throws(()=>act(r,other.id,{...command,turn},now+1),/your clue turn/)
+      if(i%2===0){
+        now+=30000
+        expirePhase(r,now)
+      }else{
+        now+=3000
+        act(r,player.id,{...command,turn},now)
+      }
+      assert.throws(()=>act(r,player.id,{...command,turn},now+1),/phase/)
+    }
+    assert.equal(r.phase,'vote')
+    assert.equal(r.deadline,0)
+    assert.equal(r.writer,undefined)
+  })
+}
+
+test('leaving a queued seat preserves the timer and leaving the writer advances exactly once',()=>{
+  const r=match(3), queued=r.players[1]
+  depart(r,queued.id,2000)
+  assert.equal(r.writer,'0')
+  assert.equal(r.deadline,31000)
+  admit(r,queued)
+  act(r,'0',{type:'draft',text:'Visible clue',turn:r.turn},3000)
+  depart(r,'0',4000)
+  assert.equal(r.writer,'1')
+  assert.equal(r.deadline,34000)
+  admit(r,r.players[0])
+  assert.equal(r.writer,'1')
+  assert.deepEqual(r.board[0].entries[0],{id:'0',text:'Visible clue',locked:true,edited:3000})
+})
+
+test('an existing shared-timer round keeps earlier submissions when starting its first individual turn',()=>{
+  const r=match(3)
+  delete r.writer
+  const [first,second]=r.board[0].entries
+  first.locked=true
+  second.text='Existing draft'
+  nextWriter(r,20000)
+  assert.equal(r.writer,'1')
+  assert.equal(r.deadline,50000)
+  assert.equal(second.text,'Existing draft')
+})
+
 test('only writing has a deadline; every eligible ballot is required each round',()=>{
   const r=match(3)
   assert.equal(r.deadline,31000)
-  act(r,'1',{type:'draft',text:'Working clue',turn:r.turn},2000)
+  act(r,'0',{type:'draft',text:'Working clue',turn:r.turn},2000)
   expirePhase(r,31000)
+  assert.equal(r.writer,'1')
+  assert.equal(r.deadline,61000)
+  submitClues(r)
   assert.equal(r.phase,'vote')
   assert.equal(r.deadline,0)
-  assert.equal(r.board[0].entries[1].text,'Working clue')
+  assert.equal(r.board[0].entries[0].text,'Working clue')
   const target=r.players.find(p=>p.id!==r.fake).id
   for(const p of r.players.filter(p=>p.id!==target)){
     act(r,p.id,{type:'vote',turn:r.turn,target},40000)
@@ -64,7 +126,7 @@ test('escape awards, continuation, capture awards and final manual stop',()=>{
   const r=match()
   const host=r.host
   const first=r.fake
-  expirePhase(r,r.deadline)
+  submitClues(r)
   lockAll(r,r.players.find(p=>p.id!==first).id,35000)
   assert.equal(r.phase,'intermission')
   assert.equal(r.deadline,0)
@@ -80,7 +142,7 @@ test('escape awards, continuation, capture awards and final manual stop',()=>{
   assert.deepEqual(r.scores,totals)
   assert.equal(r.lastVote,undefined)
   assert.throws(()=>act(r,host,{type:'continue',turn:oldTurn},40001))
-  expirePhase(r,r.deadline)
+  submitClues(r)
   lockAll(r,r.fake,75000)
   assert.equal(r.phase,'intermission')
   for(const p of r.players)assert.equal(r.scores[p.id],totals[p.id]+(p.id===r.fake?0:100))
@@ -105,7 +167,7 @@ test('guided mode sends a common question with distinct private topics',()=>{
 for(const mode of ['free','question']){
   test(mode+' clues: a tied lead opens a fresh ballot restricted to the leaders',()=>{
     const r=match(1,mode)
-    expirePhase(r,r.deadline)
+    submitClues(r)
     const turn=r.turn
     for(const [id,target] of Object.entries(['1','0','0','1'])){
       act(r,id,{type:'vote',turn,target},40000)
@@ -131,25 +193,103 @@ for(const mode of ['free','question']){
   })
 }
 
-test('a final-two tie holds a runoff before drawing between the two remaining players',()=>{
+test('the surviving fake wins immediately after two real players are eliminated',()=>{
   const r=match(5)
-  for(let i=0;i<3;i++){
-    expirePhase(r,r.deadline)
+  for(let i=0;i<2;i++){
+    submitClues(r)
     lockAll(r,r.players.find(p=>p.active && p.id!==r.fake).id,100000+i*100000)
   }
-  assert.equal(r.step,3)
-  assert.equal(r.phase,'vote')
-  assert.equal(r.runoffCandidates.length,2)
-  lockAll(r,r.fake,400000)
+  assert.equal(r.step,2)
   assert.equal(r.phase,'intermission')
-  assert.equal(r.players.filter(p=>p.active).length,1)
+  assert.equal(r.players.filter(p=>p.active).length,2)
+  assert.match(r.result,/final two/)
+  assert.equal(r.scores[r.fake],100)
+  assert.equal(Object.values(r.scores).reduce((a,b)=>a+b,0),100)
+  assert.equal(r.deadline,0)
+  assert.equal(r.lastVote.rows.filter(row=>row.votedFor).length,3)
+  assert.throws(()=>act(r,r.fake,{type:'vote',turn:r.turn,target:'0'},250000))
+})
+
+test('catching the fake with three active players rewards the correct voters',()=>{
+  const r=match(5)
+  submitClues(r)
+  lockAll(r,r.players.find(p=>p.id!==r.fake).id,35000)
+  submitClues(r)
+  lockAll(r,r.fake,70000)
+  assert.equal(r.phase,'intermission')
+  assert.match(r.result,/caught/)
+  assert.equal(r.scores[r.fake],0)
+  assert.deepEqual(r.players.filter(p=>p.active).map(p=>r.scores[p.id]),[100,100])
+})
+
+for(const phase of ['write','vote']){
+  test('a departure during '+phase+' ends the game when the replacement fake reaches the final two',()=>{
+    const r=match(5)
+    submitClues(r)
+    lockAll(r,r.players.find(p=>p.id!==r.fake).id,35000)
+    if(phase==='vote')submitClues(r)
+    const formerFake=r.fake
+    depart(r,formerFake,70000)
+    assert.equal(r.phase,'intermission')
+    assert.notEqual(r.fake,formerFake)
+    assert.equal(r.scores[formerFake],0)
+    assert.equal(r.scores[r.fake],100)
+    depart(r,formerFake,71000)
+    assert.equal(r.scores[r.fake],100)
+  })
+}
+
+function runoffWithSpectator() {
+  const r=match(5)
+  const spectator={id:'4',name:'Player 4',credential:'',avatar:'chintu',active:true,ready:false}
+  admit(r,spectator)
+  submitClues(r)
+  lockAll(r,spectator.id,35000)
+  submitClues(r)
+  assert.throws(()=>act(r,'4',{type:'vote',turn:r.turn,target:'0'},70000),/Spectators/)
+  for(const [id,target] of Object.entries(['1','0','0','1'])){
+    act(r,id,{type:'vote',turn:r.turn,target},70000)
+  }
+  assert.deepEqual(r.runoffCandidates,['0','1'])
+  return {r,spectator}
+}
+test('a runoff waits for the eliminated spectator and counts their deciding vote',()=>{
+  const {r}=runoffWithSpectator()
+  const turn=r.turn
+  for(const [id,target] of Object.entries(['1','0','0','1'])){
+    act(r,id,{type:'vote',turn,target},71000)
+  }
+  assert.equal(r.phase,'vote')
+  assert.equal(view(r,'4').voteCount,4)
+  assert.equal(view(r,'4').topic,'')
+  assert.throws(()=>act(r,'4',{type:'vote',turn,target:'2'},72000),/tied player/)
+  act(r,'4',{type:'vote',turn,target:'0'},72000)
+  assert.equal(r.lastVote.eliminated,'0')
+  assert.equal(r.lastVote.rows.find(row=>row.id==='0').received,3)
+  assert.deepEqual(r.lastVote.rows.find(row=>row.id==='4'),{id:'4',eligible:true,votedFor:'0',received:0})
+})
+
+test('a returning spectator retains their locked runoff vote and a departed spectator leaves the quorum',()=>{
+  const {r,spectator}=runoffWithSpectator()
+  const turn=r.turn
+  act(r,'4',{type:'vote',turn,target:'0'},71000)
+  depart(r,'4',72000)
+  admit(r,spectator)
+  assert.equal(view(r,'4').myVote,'0')
+  assert.throws(()=>act(r,'4',{type:'vote',turn,target:'1'},73000),/locked/)
+  depart(r,'4',74000)
+  assert.throws(()=>act(r,'4',{type:'vote',turn,target:'0'},75000),/left/)
+  for(const [id,target] of Object.entries(['1','0','0','1'])){
+    act(r,id,{type:'vote',turn,target},76000)
+  }
   assert.match(r.news,/Tie broken by draw/)
-  assert.deepEqual(r.lastVote.rows.filter(row=>row.eligible).map(row=>row.received),[1,1])
+  assert.equal(r.lastVote.rows.length,4)
 })
 
 test('leaving releases the seat and hands the same private topic to exactly one remaining player',()=>{
   const r=match(3)
-  const old=r.players.find(p=>p.id===r.fake)
+  r.fake='0'
+  const old=r.players[0]
   const topic=view(r,old.id).topic
   r.scores={[old.id]:100}
   act(r,old.id,{turn:r.turn,type:'submit',text:'My clue'},2000)
@@ -170,8 +310,9 @@ test('leaving releases the seat and hands the same private topic to exactly one 
 test('late joiners can write and a returning eliminated member remains a spectator',()=>{
   const r=match(3), newcomer={id:'new',credential:'new',name:'New',avatar:'golu',ready:false,active:true}
   admit(r,newcomer)
-  act(r,'new',{turn:r.turn,type:'submit',text:'New clue'},2500)
-  expirePhase(r,r.deadline)
+  assert.equal(r.board[0].entries.at(-1).id,'new')
+  assert.throws(()=>act(r,'new',{turn:r.turn,type:'submit',text:'New clue'},2500),/your clue turn/)
+  submitClues(r)
   lockAll(r,'new',35000)
   depart(r,'new',36000);admit(r,newcomer)
   assert.equal(view(r,'new').role,'')
@@ -180,7 +321,7 @@ test('late joiners can write and a returning eliminated member remains a spectat
 
 test('leaving a runoff frees votes and host permissions without deadlocking the ballot',()=>{
   const r=match(3)
-  expirePhase(r,r.deadline)
+  submitClues(r)
   for(const [id,target] of Object.entries(['1','0','0','1']))act(r,id,{turn:r.turn,type:'vote',target},35000)
   act(r,'2',{turn:r.turn,type:'vote',target:'0'},36000)
   depart(r,'0',37000)
@@ -215,14 +356,17 @@ test('drawing mode relays the current artist live and persists only submission s
   const cmd={turn:r.turn,key,stroke}
   const initial=JSON.stringify(r)
   relay.update(r,'0',cmd,2000)
-  relay.update(r,'1',{...cmd,stroke:{...stroke,tool:'Rectangle'}},2100)
-  assert.equal(relay.state.artist,'1')
+  assert.throws(()=>relay.update(r,'1',cmd,2100),/closed/)
+  assert.equal(relay.state.artist,'0')
   assert.deepEqual(relay.state.sketches['0'][key],stroke)
   assert.equal(JSON.stringify(r),initial)
   assert.throws(()=>relay.update(r,'0',{...cmd,stroke:{...stroke,points:[-1,2]}},2200),/Invalid/)
   assert.throws(()=>act(r,'0',{type:'draft',turn:r.turn,text:'written clue'},2200),/drawing pad/)
   act(r,'0',{type:'lock_drawing',turn:r.turn},2400)
   assert.throws(()=>relay.update(r,'0',cmd,2450),/closed/)
+  assert.deepEqual(relay.state.sketches,{})
+  relay.update(r,'1',{...cmd,turn:r.turn},2475)
+  assert.equal(relay.state.artist,'1')
   for(const p of r.players.slice(1))act(r,p.id,{type:'lock_drawing',turn:r.turn},2500)
   assert.equal(r.phase,'vote')
   assert.ok(r.board[0].entries.every(e=>e.locked && e.text===''))

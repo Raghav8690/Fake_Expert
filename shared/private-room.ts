@@ -10,7 +10,7 @@ export type VoteResult = {
 }
 export type View = {
   game:number; mode:ClueMode; question:string; scores:Record<string,number>; awards:Record<string,number>; departed:string[]
-  phase:Phase; turn:number; rounds:number; cycle:number; step:number; deadline:number;
+  phase:Phase; turn:number; rounds:number; cycle:number; step:number; deadline:number; writer?:string;
   players:Player[]; host:string; me:string; topic:string; role:string; board:Round[];
   chat:Message[]; myVote:string; voteCount:number; news:string; result:string
   lockedVoters:string[]; lastVote:VoteResult|null

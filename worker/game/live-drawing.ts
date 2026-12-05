@@ -24,7 +24,7 @@ export class DrawingRelay {
   update(r:Room,id:string,cmd:{turn:number;key:string;stroke:Stroke},now:number) {
     this.sync(r)
     const entry=r.board.at(-1)?.entries.find(e=>e.id===id)
-    if(this.state.turn<0 || cmd.turn!==r.turn || now>=r.deadline || !entry || entry.locked ||
+    if(this.state.turn<0 || id!==r.writer || cmd.turn!==r.turn || now>=r.deadline || !entry || entry.locked ||
       !r.players.some(p=>p.id===id && p.active))throw Error('Drawing is closed.')
     if(typeof cmd.key!=='string' || !/^[0-9a-f-]{36}$/.test(cmd.key) || !validStroke(cmd.stroke))throw Error('Invalid drawing stroke.')
     let rate=this.rates.get(id)
