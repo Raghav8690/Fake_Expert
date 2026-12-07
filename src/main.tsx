@@ -28,7 +28,11 @@ function App() {
   },[])
   return <><header><div className="brand"><img className="brand-logo" src="/logo.webp" width="52" height="52" alt=""/> Fake Expert</div><div className="preferences">
     <label><span className="sr-only">Caption language</span><select value={en?'en':'hi'} onChange={e=>{const english=e.target.value==='en'; setEnglish(english); remember('captions-english',english)}}><option value="hi">Hinglish</option><option value="en">English</option></select></label>
-    <button aria-pressed={sound} onClick={()=>{setSound(!sound); setSoundEnabled(!sound)}}>Sound {sound?'on':'off'}</button></div></header><main className={privateMode?'screen-room':'screen-home'}>
+    <button type="button" className="sound-switch" role="switch" aria-label="Sound" aria-checked={sound}
+      onClick={()=>{setSoundEnabled(!sound);setSound(!sound)}}>
+      <span className="sound-track" aria-hidden="true"/>
+      <span>Sound {sound?'on':'off'}</span>
+    </button></div></header><main className={privateMode?'screen-room':'screen-home'}>
     {privateMode ? <PrivateRoom mode={privateMode} en={en} initialAvatar={privateAvatar} onExit={()=>setPrivateMode(null)}/> : <>
       <div className="hero"><div className="pitch"><small>◉ &nbsp; Social deduction / Private rooms</small><h1>Fake<br/><em>Expert</em><span>.</span></h1>
         <p>One friend has a different topic. Read the live clues. Spot the fake.</p><div className="actions"><button onClick={() => setPrivateMode('create')}>Create private room →</button><button className="alt" onClick={() => setPrivateMode('join')}>Join private room</button></div></div>
