@@ -17,6 +17,7 @@ export default {
       const destination=new URL(path,url)
       const seat=url.searchParams.get('seat')
       if(route?.[2]==='socket' && seat!==null)destination.searchParams.set('seat',seat)
+      if(route?.[2]==='socket' && url.searchParams.get('audio')==='1')destination.searchParams.set('audio','1')
       const res=await stub.fetch(new Request(destination,create?request.clone():request))
       if(!create || res.status!==409) return res
     }

@@ -161,6 +161,10 @@ article p {margin:.5rem 0}
   .room-workspace h1{font-size:1.75rem}.chat-panel,.ballot-panel,.clue-compose{padding:.6rem}
 }
 .drawing-workspace {display:grid;gap:1rem;margin-block:1rem}
+.room-reactions {display:flex;gap:.5rem;align-items:end;flex-wrap:wrap;margin-block:1rem}
+.room-reactions label {margin:0;max-width:100%}
+.room-reactions select {max-width:100%}
+.room-reactions small {align-self:center}
 .drawing-pad,.sketch-preview {min-width:0;padding:1rem;background:var(--paper);border:1.5px solid var(--ink);border-radius:10px}
 .drawing-workspace h2 {margin:0 0 .6rem;font-size:1.5rem}
 .drawing-tools,.ink-settings {display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}

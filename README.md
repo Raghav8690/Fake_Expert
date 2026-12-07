@@ -2,7 +2,7 @@
 
 A text-based party game for 4–8 friends. Create a private room, invite friends by code or link, and ready up. One player is randomly assigned the Fake Expert role for the match. Each writing round gives the fake a related alternative to the group's topic. Everyone sees live clues and the completed writing history.
 
-The host chooses 1, 3 or 5 rounds and free clues, guided questions or drawing. In Drawing mode each player sketches with a pen, eraser or geometric shapes. The room sees the current drawing live. Sketches exist only in memory during the clue phase. In all three modes, players take turns in join order. Each gets a fresh 30 seconds. Locking a clue, timing out or leaving passes the turn to the next active player. The room begins voting after the final turn.
+The host chooses 1, 3 or 5 rounds and free clues, guided questions or drawing. In Drawing mode each player sketches with a pen, eraser or geometric shapes. The room sees the current drawing live. Sketches exist only in memory during the clue phase. In all three modes, players take turns in join order. Each gets a fresh 60 seconds. Locking a clue, timing out or leaving passes the turn to the next active player. The room begins voting after the final turn.
 
 After clues, every active player must lock an elimination vote. If there’s a tie for the lead, everyone in the room, including eliminated spectators, must lock a fresh vote for one of the tied players. Self-votes stay forbidden. A second tie goes to a random draw among the runoff leaders. Catching the Fake Expert ends the game immediately. The fake wins by surviving all chosen rounds or reaching the final two active players, including when someone leaves.
 
@@ -10,7 +10,7 @@ An escaping Fake Expert earns 100 points and every Real Expert earns zero. If ca
 
 ## Run locally
 
-The [character and animation guide](Fake_Expert_Indian_Memes_Characters_and_Animations.md) defines the visual style. Pick any of thirteen characters when joining. Caption language and sound preferences persist on this device. Sound starts off, and animations follow the device’s reduced-motion setting.
+The [character and animation guide](Fake_Expert_Indian_Memes_Characters_and_Animations.md) defines the visual style. Pick any of thirteen characters when joining. Caption language and sound preferences persist on this device. Click one of the five uploaded characters to hear its signature clip. During clues and voting, use Room reaction to play a clip for everyone. Each elimination plays the Among Us role reveal. The Sound control mutes playback on your device.
 
 With GNU Make, Node.js 22.13 or newer, and npm installed, run this from the repository root:
 

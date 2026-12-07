@@ -10,15 +10,15 @@ const illustratedCast = [
 ] as const
 
 export const portraitFiles = [
-  "ACP-pendulum.png",
-  "Binod Badmash.png",
-  "despression!!.png",
-  "jonny bhai.png",
-  "laudene bhujyam...png"
+  "ACP-pendulum.webp",
+  "Binod Badmash.webp",
+  "despression!!.webp",
+  "jonny bhai.webp",
+  "laudene bhujyam...webp"
 ] as const
 
 const uploadedCast = portraitFiles.map(file => {
-  const name = file.slice(0, -4)
+  const name = file.slice(0, file.lastIndexOf('.'))
   return [name, name, '#e6dbef', '🎭', '', ''] as const
 })
 

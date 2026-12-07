@@ -41,7 +41,7 @@ export function nextWriter(r:Room,now:number) {
   r.turn++
   if(next){
     r.writer=next.id
-    r.deadline=now+30000
+    r.deadline=now+60000
     return
   }
   delete r.writer

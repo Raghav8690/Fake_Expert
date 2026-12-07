@@ -8,7 +8,7 @@ export type Expression = 'neutral' | 'suspicious' | 'shocked' | 'happy'
 // Inline shapes keep every expression available without a role-dependent fetch.
 export function Portrait({id, mood = 'neutral'}: {id: string, mood?: Expression}) {
   const [key,name,color,emoji] = character(id)
-  const file = portraitFiles.find(file => file === key + '.png')
+  const file = portraitFiles.find(file => file === key + '.webp')
   if (file) return <span className="portrait uploaded-portrait" role="img" aria-label={name}>
     <img key={file} src={'/characters/' + encodeURIComponent(file)} alt="" decoding="async"
       onError={event => { event.currentTarget.hidden = true }}/>

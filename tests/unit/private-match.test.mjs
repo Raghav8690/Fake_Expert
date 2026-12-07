@@ -26,7 +26,7 @@ test('each seat sees exactly its own topic and private role, including the host'
 })
 
 function submitClues(r) {
-  const now=r.deadline-30000
+  const now=r.deadline-60000
   for(const entry of r.board.at(-1).entries.filter(e=>!e.locked && r.players.some(p=>p.id===e.id && p.active))){
     act(r,entry.id,{type:'submit',turn:r.turn,text:'Clue '+entry.id},now)
   }
@@ -42,17 +42,17 @@ function lockAll(r,target,now) {
 }
 
 for(const mode of ['free','question','draw']){
-  test(mode+' gives each player an exclusive 30-second turn before the ballot',()=>{
+  test(mode+' gives each player an exclusive 60-second turn before the ballot',()=>{
     const r=match(3,mode)
     const command=mode==='draw'?{type:'lock_drawing'}:{type:'submit',text:'My clue'}
     let now=1000
     for(const [i,player] of r.players.entries()){
       const turn=r.turn, other=r.players[(i+1)%4]
       assert.equal(view(r,other.id).writer,player.id)
-      assert.equal(r.deadline,now+30000)
+      assert.equal(r.deadline,now+60000)
       assert.throws(()=>act(r,other.id,{...command,turn},now+1),/your clue turn/)
       if(i%2===0){
-        now+=30000
+        now+=60000
         expirePhase(r,now)
       }else{
         now+=3000
@@ -70,12 +70,12 @@ test('leaving a queued seat preserves the timer and leaving the writer advances 
   const r=match(3), queued=r.players[1]
   depart(r,queued.id,2000)
   assert.equal(r.writer,'0')
-  assert.equal(r.deadline,31000)
+  assert.equal(r.deadline,61000)
   admit(r,queued)
   act(r,'0',{type:'draft',text:'Visible clue',turn:r.turn},3000)
   depart(r,'0',4000)
   assert.equal(r.writer,'1')
-  assert.equal(r.deadline,34000)
+  assert.equal(r.deadline,64000)
   admit(r,r.players[0])
   assert.equal(r.writer,'1')
   assert.deepEqual(r.board[0].entries[0],{id:'0',text:'Visible clue',locked:true,edited:3000})
@@ -89,25 +89,25 @@ test('an existing shared-timer round keeps earlier submissions when starting its
   second.text='Existing draft'
   nextWriter(r,20000)
   assert.equal(r.writer,'1')
-  assert.equal(r.deadline,50000)
+  assert.equal(r.deadline,80000)
   assert.equal(second.text,'Existing draft')
 })
 
 test('only writing has a deadline; every eligible ballot is required each round',()=>{
   const r=match(3)
-  assert.equal(r.deadline,31000)
-  act(r,'0',{type:'draft',text:'Working clue',turn:r.turn},2000)
-  expirePhase(r,31000)
-  assert.equal(r.writer,'1')
   assert.equal(r.deadline,61000)
+  act(r,'0',{type:'draft',text:'Working clue',turn:r.turn},2000)
+  expirePhase(r,61000)
+  assert.equal(r.writer,'1')
+  assert.equal(r.deadline,121000)
   submitClues(r)
   assert.equal(r.phase,'vote')
   assert.equal(r.deadline,0)
   assert.equal(r.board[0].entries[0].text,'Working clue')
   const target=r.players.find(p=>p.id!==r.fake).id
   for(const p of r.players.filter(p=>p.id!==target)){
-    act(r,p.id,{type:'vote',turn:r.turn,target},40000)
-    assert.throws(()=>act(r,p.id,{type:'vote',turn:r.turn,target},41000),/locked/)
+    act(r,p.id,{type:'vote',turn:r.turn,target},70000)
+    assert.throws(()=>act(r,p.id,{type:'vote',turn:r.turn,target},71000),/locked/)
   }
   expirePhase(r,300000)
   assert.equal(r.phase,'vote')
@@ -116,7 +116,7 @@ test('only writing has a deadline; every eligible ballot is required each round'
   act(r,target,{type:'vote',turn:r.turn,target:r.fake},300001)
   assert.equal(r.phase,'write')
   assert.equal(r.step,2)
-  assert.equal(r.deadline,330001)
+  assert.equal(r.deadline,360001)
   assert.equal(r.lastVote.eliminated,target)
   assert.equal(view(r,target).topic,'')
   assert.throws(()=>act(r,target,{type:'draft',turn:r.turn,text:'late'},310000),/Spectators/)

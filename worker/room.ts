@@ -2,10 +2,11 @@ import { act, admit, depart, expirePhase, finishIfFinalTwo, nextWriter, occupant
 import type { Room } from './game/private-match'
 
 import { cast } from '../shared/characters'
+import { isClip } from '../shared/sounds'
 import { DrawingRelay } from './game/live-drawing'
 
 const avatars = new Set<string>(cast.map(([id]) => id))
-type Attachment={id:string; lease?:string; last?:number; turn?:number; draft?:string}
+type Attachment={id:string; lease?:string; last?:number; turn?:number; draft?:string; reacted?:number}
 async function digest(text:string) {
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
   return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
@@ -32,7 +33,8 @@ export class PrivateRoom {
         if(!p) return new Response('Session expired. Rejoin the room.',{status:403})
         const [client,socket]=Object.values(new WebSocketPair())
         for(const old of this.ctx.getWebSockets(p.id)) old.close(4001,'Session opened elsewhere')
-        this.ctx.acceptWebSocket(socket,[p.id])
+        const tags=url.searchParams.get('audio')==='1'?[p.id,'room-audio']:[p.id]
+        this.ctx.acceptWebSocket(socket,tags)
         const entry=r.phase==='write'?r.board.at(-1)?.entries.find(e=>e.id===p.id):undefined
         socket.serializeAttachment({id:p.id,lease:p.credential,...(entry?{turn:r.turn,last:entry.edited,draft:entry.text}:{})})
         if(p.offlineUntil){delete p.offlineUntil;await this.save(r)}
@@ -127,6 +129,15 @@ export class PrivateRoom {
         if(!r || s.readyState!==1) return
         const seat=occupants(r).find(p=>p.id===a.id)
         if(!seat || (a.lease && seat.credential!==a.lease))return
+        if(cmd.type==='reaction'){
+          if((r.phase!=='write' && r.phase!=='vote') || cmd.turn!==r.turn)throw Error('Reactions are available during play.')
+          if(!isClip(cmd.clip))throw Error('Choose a room sound.')
+          if(a.reacted && now-a.reacted<2000)throw Error('Wait two seconds between reactions.')
+          s.serializeAttachment({...a,reacted:now})
+          const packet=JSON.stringify({type:'reaction',clip:cmd.clip,player:seat.name})
+          for(const peer of this.ctx.getWebSockets('room-audio'))if(peer.readyState===1)peer.send(packet)
+          return
+        }
         if(cmd.type==='ink'){
           const packet=JSON.stringify(this.drawing.update(r,a.id,cmd,now))
           for(const peer of this.ctx.getWebSockets())if(peer.readyState===1)peer.send(packet)
