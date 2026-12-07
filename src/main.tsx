@@ -39,7 +39,16 @@ function App() {
       <div className="board" aria-hidden="true"><div className="pin-photo second"><Portrait id="bunty" mood="happy"/><b>Bunty</b></div>
       <div className="pin-photo first"><Portrait id="chintu" mood="suspicious"/><b>Detective Chintu</b></div><span className="board-note">{caption('home',en,captionOffset)}</span></div></div>
       <div className="lineup-title"><h2>Meet the lineup</h2><span>Pick a character to play</span></div><div className="lineup">{cast.map(([id,name,color])=><button key={id} style={{backgroundColor:color}} onClick={()=>{previewCharacter(id);setPrivateAvatar(id);setPrivateMode('create')}}><Portrait id={id}/><span>{name}</span></button>)}</div>
-      <details><summary>How to play</summary><p>Join with 4–8 friends. Take turns giving clues in join order. You have up to 60 seconds to give yours without naming your topic. After each round, compare clues and vote. Active players vote on eliminations. Everyone in the room votes in tiebreakers. The fake wins by surviving the last round or reaching the final two.</p></details>
+      <details><summary>How to play</summary>
+        <p><strong>Find the Fake Expert.</strong> Each round, the Real Experts get the same secret topic. The Fake Expert gets a similar one. If you’re the fake, try to blend in.</p>
+        <ol>
+          <li><strong>Join a room.</strong> Gather 4–8 players and select <em>Ready up</em>. The host chooses the clue mode and number of rounds, then starts the game.</li>
+          <li><strong>Give a clue.</strong> On your turn, you have 60 seconds to write a clue, answer a question, or draw. Keep the topic’s name secret. For example, if your topic is “umbrella,” you might say “I keep one by the door.”</li>
+          <li><strong>Discuss and vote.</strong> Whose clue sounded different? Once everyone has had a turn, talk it over and lock in one vote for another player. Your vote is final.</li>
+          <li><strong>Check the result.</strong> Once all active players have voted, the player with the most votes is out. If there’s a tie, everyone in the room, including eliminated players, votes for one of the tied players. A second tie is settled by a random draw.</li>
+        </ol>
+        <p><strong>Who wins?</strong> Catch the fake and everyone who voted for them on that ballot earns 100 points. If the fake survives the last round or reaches the final two, the fake alone earns 100 points.</p>
+      </details>
       <details><summary>Privacy and table rules</summary><p>Keep personal information out of chat, be kind and keep the topic secret.</p></details></>}
   </main></>
 }
