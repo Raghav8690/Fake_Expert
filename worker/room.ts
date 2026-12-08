@@ -110,13 +110,18 @@ export class PrivateRoom {
       // Rooms already writing under the old shared timer keep their drafts and queue unfinished clues.
       if(!r.writer){nextWriter(r,now);await this.save(r);this.notify(r)}
     }
-    if(r.deadline && now>=r.deadline) {expirePhase(r,now);await this.save(r);this.notify(r)}
+    if(r.deadline && now>=r.deadline) {
+      const expiredTurn=r.phase==='write'?r.turn:undefined
+      expirePhase(r,now)
+      await this.save(r)
+      this.notify(r,expiredTurn)
+    }
     return r
   }
-  private notify(r:Room) {
+  private notify(r:Room,expiredTurn?:number) {
     this.drawing.sync(r)
     for(const s of this.ctx.getWebSockets()) {
-      if(s.readyState===1) s.send(JSON.stringify({...view(r,s.deserializeAttachment().id),serverTime:Date.now()}))
+      if(s.readyState===1) s.send(JSON.stringify({...view(r,s.deserializeAttachment().id),serverTime:Date.now(),expiredTurn}))
     }
   }
   async alarm() {await this.ctx.blockConcurrencyWhile(async()=>{await this.load(Date.now())})}

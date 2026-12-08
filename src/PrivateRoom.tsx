@@ -105,6 +105,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
           });return
         }
         const state:View=data
+        if(data.expiredTurn===currentTurn.current)void playClip('buzzer')
         const ballot=state.lastVote
         const elimination=ballot?.eliminated?[state.game,ballot.cycle,ballot.eliminated].join('/'):''
         if(previousElimination!==undefined && elimination && previousElimination!==elimination){

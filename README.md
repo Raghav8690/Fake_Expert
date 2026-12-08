@@ -10,7 +10,7 @@ An escaping Fake Expert earns 100 points and every Real Expert earns zero. If ca
 
 ## Run locally
 
-The [character and animation guide](Fake_Expert_Indian_Memes_Characters_and_Animations.md) defines the visual style. Pick any of thirteen characters when joining. Caption language and sound preferences persist on this device. Click one of the five uploaded characters to hear its signature clip. During clues and voting, use Room reaction to play a clip for everyone. Each elimination plays the Among Us role reveal. The Sound control mutes playback on your device.
+The [character and animation guide](Fake_Expert_Indian_Memes_Characters_and_Animations.md) defines the visual style. Pick any of thirteen characters when joining. Caption language and sound preferences persist on this device. Click one of the five uploaded characters to hear its signature clip. During clues and voting, use Room reaction to play a clip for everyone. The room hears a buzzer when a player's 60-second clue turn expires. Each elimination plays the Among Us role reveal. The Sound control mutes playback on your device.
 
 With GNU Make, Node.js 22.13 or newer, and npm installed, run this from the repository root:
 
