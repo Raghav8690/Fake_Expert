@@ -204,19 +204,25 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
       </>:<>
         <h1>{board.phase==='ended'?'Final standings':board.phase==='intermission'?'Game complete':board.phase==='vote'?'Discuss & vote':board.mode==='draw'?'Draw your clue':'Live clue board'}</h1>
         {board.news && <p className="stamp">{board.news}</p>}
-        {!completed && <div className="room-reactions">
-          <label>Room reaction<select value={clip} onChange={e=>{if(isClip(e.target.value))setClip(e.target.value)}}>{Object.entries(clips).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-          <button className="alt" disabled={!connected} onClick={()=>send('reaction',{clip})}>Play for room</button>
-          <small role="status">{reaction}</small>
-        </div>}
         {completed?<div className="game-summary"><p>Game {board.game} · Round {board.step} of {board.rounds}</p><p>{board.result}</p>
           {board.phase==='intermission' && (board.me===board.host?<div className="actions"><button disabled={!connected || board.players.length-board.departed.length<4} onClick={()=>send('continue')}>Continue · same settings</button><button disabled={!connected} className="alt" onClick={()=>send('finish')}>End session</button></div>:<p>The host can start the next game. Your points carry over.</p>)}
         </div>:<>
           <p>Game {board.game} · Round {board.step} of {board.rounds}</p>
-          {me?.active?<p className="private-topic"><small>Only you see this</small> <b>{board.role} · {board.topic}</b></p>:<p className="caption">You’re spectating. You can vote in tiebreakers.</p>}
+          {me?.active?<div className="private-brief">
+            <small>Only you see this</small>
+            <dl>
+              <div><dt>Your role</dt><dd className="role-tag" data-role={board.role}>{board.role}</dd></div>
+              <div><dt>Your topic</dt><dd className="topic-tag">{board.topic}</dd></div>
+            </dl>
+          </div>:<p className="caption">You’re spectating. You can vote in tiebreakers.</p>}
+          <div className="room-reactions">
+            <label>Room reaction<select value={clip} onChange={e=>{if(isClip(e.target.value))setClip(e.target.value)}}>{Object.entries(clips).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+            <button className="alt" disabled={!connected} onClick={()=>send('reaction',{clip})}>Play for room</button>
+            <small role="status">{reaction}</small>
+          </div>
         </>}
         {board.question && !completed && <blockquote className="round-question"><small>Shared question</small><strong>{board.question}</strong></blockquote>}
-        {board.phase==='write' && writer && <p role="status"><strong>{myTurn?'Your turn':writer.name+'’s turn'}</strong> · {board.mode==='draw'?'Draw a clue':board.mode==='question'?'Answer the question':'Give a clue'}</p>}
+        {board.phase==='write' && writer && <p role="status"><strong className="turn-tag">{myTurn?'Your turn':writer.name+'’s turn'}</strong> · {board.mode==='draw'?'Draw a clue':board.mode==='question'?'Answer the question':'Give a clue'}</p>}
         {board.mode==='draw' && board.phase==='write' && <div className="drawing-workspace">
           {myTurn && <DrawingPad key={board.turn} own={drawing?.sketches[board.me]} enabled={connected}
             onInk={(key,stroke)=>send('ink',{key,stroke})} onLock={()=>send('lock_drawing')}/>}
@@ -231,7 +237,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
           const entry=entries.at(-1)
           const writing=board.phase==='write' && p.id===board.writer
           return <article key={p.id} className={writing?'writing':''}><div><Portrait id={p.avatar}/><strong>{p.name}</strong></div>
-            <small>{!p.active?'Spectator':writing?'Current turn':entry?.locked?'Clue locked':'Waiting for turn'}</small>
+            <small className={writing?'turn-tag':undefined}>{!p.active?'Spectator':writing?(myTurn?'Your turn':'Current turn'):entry?.locked?'Clue locked':'Waiting for turn'}</small>
             <p className="current-clue">{entry?.text || (entry?.locked?'No clue':'…')}</p></article>
         })}</div>
         {board.board.length>1 && <details className="clue-history"><summary>Earlier clues ({board.board.length-1} rounds)</summary>

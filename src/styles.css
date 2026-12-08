@@ -105,11 +105,19 @@ article p {margin:.5rem 0}
 .live-grid article {padding:.65rem;min-width:0}
 .live-grid article>div {display:flex;align-items:center;gap:.25rem;overflow-wrap:anywhere}
 .live-grid article .portrait {width:32px;flex-shrink:0}
-.live-grid article.writing {background:#f1f7cd;outline:2px solid #71619b}
+.turn-tag {display:inline-block;max-width:100%;padding:.15em .55em;border-radius:4px;background:var(--violet);color:white;overflow-wrap:anywhere}
+.writing .turn-tag {margin-top:.35rem}
 .live-grid p {margin:.3rem 0}
 .live-grid .current-clue {max-height:4.5em;overflow:auto;white-space:pre-wrap}
 .clue-history {margin-top:1rem}
-.private-topic {padding:.6rem;background:#ede4f4;border-radius:6px}
+.private-brief {padding:.8rem 1rem;border:1.5px solid var(--ink);border-radius:8px;background:#f3edf8}
+.private-brief dl {display:flex;align-items:start;flex-wrap:wrap;gap:.6rem 1.2rem;margin:.5rem 0 0}
+.private-brief dl>div {min-width:0;max-width:100%}
+.private-brief dt {font:700 .75rem/1.5 ui-monospace,monospace}
+.private-brief dd {margin:.15rem 0 0;padding:.25rem .65rem;border:1.5px solid var(--ink);border-radius:5px;font-weight:800;overflow-wrap:anywhere}
+.role-tag {background:var(--lime)}
+.role-tag[data-role="Fake Expert"] {background:#ffb6a1}
+.topic-tag {background:#ffe19b;font-size:1.15rem}
 .private-room h2 {margin-top:1rem}
 .vote-board {width:100%;border-collapse:collapse;table-layout:fixed;margin-top:1.2rem;background:var(--paper)}
 .vote-board caption {text-align:left;font-weight:750;padding:.55rem 0}
@@ -180,4 +188,10 @@ article p {margin:.5rem 0}
 .sketch-surface,.sketch-preview svg {display:block;width:100%;aspect-ratio:3/2;background:white;border:1px solid #aaa;border-radius:5px;box-sizing:content-box;max-width:calc(100% - 2px)}
 .sketch-surface {touch-action:none;cursor:crosshair;user-select:none}
 .sketch-preview {background:#f1edf6}
+.live-grid article.writing,.clue-compose,.drawing-pad {
+  background:#f3edf8;
+  border:2px solid var(--violet);
+  border-inline-start-width:6px;
+  box-shadow:2px 2px 0 var(--violet);
+}
 @media(min-width:950px){.drawing-workspace {grid-template-columns:1.35fr 1fr;align-items:start}}
