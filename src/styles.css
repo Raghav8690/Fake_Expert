@@ -37,6 +37,7 @@ p,li,label {line-height:1.5;overflow-wrap:anywhere}
 .pitch em {color:var(--violet)}
 .pitch h1 span {color:#e78060}
 .pitch p {font-size:1.1rem;max-width:33ch}
+.pitch .tagline {margin:0 0 .5rem;color:var(--violet);font:bold italic clamp(1.2rem,2.5vw,1.6rem)/1.2 Georgia,serif}
 .alt {background:var(--paper)}
 .board {position:relative;min-height:355px;isolation:isolate;overflow:hidden;border-left:2px solid;background-color:#bcadd5;background-image:radial-gradient(#71618060 1px,transparent 1.5px);background-size:8px 8px}
 .board:before {content:'';position:absolute;inset:14% -20% 20%;border:3px solid #ae5552;transform:rotate(-19deg);z-index:-1}

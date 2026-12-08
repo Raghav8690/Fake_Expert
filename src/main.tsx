@@ -35,6 +35,7 @@ function App() {
     </button></div></header><main className={privateMode?'screen-room':'screen-home'}>
     {privateMode ? <PrivateRoom mode={privateMode} en={en} initialAvatar={privateAvatar} onExit={()=>setPrivateMode(null)}/> : <>
       <div className="hero"><div className="pitch"><small>◉ &nbsp; Social deduction / Private rooms</small><h1>Fake<br/><em>Expert</em><span>.</span></h1>
+        <p className="tagline">Bluff the Room, <span lang="hi-Latn">Sab Expert H</span></p>
         <p>One friend has a different topic. Read the live clues. Spot the fake.</p><div className="actions"><button onClick={() => setPrivateMode('create')}>Create private room →</button><button className="alt" onClick={() => setPrivateMode('join')}>Join private room</button></div></div>
       <div className="board" aria-hidden="true"><div className="pin-photo second"><Portrait id="bunty" mood="happy"/><b>Bunty</b></div>
       <div className="pin-photo first"><Portrait id="chintu" mood="suspicious"/><b>Detective Chintu</b></div><span className="board-note">{caption('home',en,captionOffset)}</span></div></div>
