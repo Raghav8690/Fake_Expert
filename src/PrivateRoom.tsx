@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { View } from '../shared/private-room'
 import { Picker, Portrait, randomCharacter } from './characters'
 import { RoomLeaderboard } from './RoomLeaderboard'
+import { GameDialog } from './GameDialog'
 import { DrawingPad, LiveSketch } from './DrawingPad'
 import type { LiveDrawing } from '../shared/drawing'
 import { VoteBoard } from './VoteBoard'
@@ -34,6 +35,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   const [clue,setClue]=useState('')
   const [message,setMessage]=useState('')
   const [suspect,setSuspect]=useState('')
+  const [votePanel,setVotePanel]=useState<'ballot'|'clues'|'chat'>('ballot')
   const [copied,setCopied]=useState(false)
   const [clip,setClip]=useState<Clip>('cid-acp-mc')
   const [reaction,setReaction]=useState('')
@@ -120,7 +122,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
         if(saved && saved.score!==score)cachePlayer(room,{...saved,score})
         clockOffset.current=data.serverTime-Date.now()
         if(currentTurn.current!==state.turn) {
-          setReaction('')
+          setReaction('');setVotePanel('ballot')
           clearTimeout(pending.current);pending.current=undefined;currentTurn.current=state.turn
           draft.current=state.board.at(-1)?.entries.find(e=>e.id===state.me)?.text || ''
           setClue(draft.current);setMessage('');setSuspect('');setError('')
@@ -142,7 +144,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   },[room])
   useEffect(()=>{
     if(chatEnd.current) chatEnd.current.scrollTop=chatEnd.current.scrollHeight
-  },[board?.chat.length])
+  },[board?.chat.length,votePanel])
   async function enter(saved:Identity|null=null) {
     setError('');setBusy(true)
     try {
@@ -179,50 +181,51 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   const inGame=board && board.phase!=='lobby'
   const completed=board?.phase==='intermission' || board?.phase==='ended'
   return <div className={inGame?'room-workspace':'room-entry'}>
-    {inGame && <RoomLeaderboard room={board}/>}
-    <section className="private-room">
+    {inGame && <aside className="room-ranks" aria-label="Session leaderboard">
+      <h2>Leaderboard</h2><small>Session points</small><RoomLeaderboard room={board}/>
+    </aside>}
+    <section className="private-room" data-vote-panel={board?.phase==='vote'?votePanel:undefined}>
     {!room?<><h1>{joining?'Join private room':'Create private room'}</h1>
       <p>Four to eight friends. One player draws a different but related topic. Write clues and vote to find them.</p>
       <form onSubmit={e=>{e.preventDefault();void enter()}}>
-        {joining && <label>Room code<input required pattern="[A-Za-z2-9]{6}" maxLength={6} value={code} onChange={e=>setCode(e.target.value.toUpperCase())}/></label>}
-        <label>Nickname<input required minLength={2} maxLength={20} value={name} onChange={e=>setName(e.target.value)}/></label>
+        {joining && <label>Room code<input autoCapitalize="characters" autoComplete="off" spellCheck={false} required pattern="[A-Za-z2-9]{6}" maxLength={6} value={code} onChange={e=>setCode(e.target.value.toUpperCase())}/></label>}
+        <label>Nickname<input autoComplete="nickname" required minLength={2} maxLength={20} value={name} onChange={e=>setName(e.target.value)}/></label>
         <Picker value={avatar} onChange={id=>{setAvatar(id);previewCharacter(id)}} en={en}/>
         <button disabled={busy || name.trim().length<2}>{busy?'Opening…':'Enter private lobby'}</button>
       </form>
       {returning.length>0 && <details><summary>Rejoin a saved player</summary><p>Rejoining moves that seat to this tab.</p>
         {returning.map(p=><button className="alt" key={p.id || p.name} disabled={busy} onClick={()=>void enter(p)}>Rejoin as {p.name} · {p.score} points</button>)}</details>}
     </>:!board?<h1>Connecting to room {room}…</h1>:<>
-      <div className="meta"><span>Private room <strong>{room}</strong> · {present.length}/8 seats</span>{board.deadline>0 && <b className="timer">{Math.max(0,Math.ceil((board.deadline-now)/1000))}s</b>}</div>
+      <div className="meta"><span>Room <strong>{room}</strong> · {present.length}/8 seats</span>
+        {inGame && !completed && <GameDialog title="Leaderboard" trigger="Scores" triggerClass="alt scores-trigger"><small>Session points</small><RoomLeaderboard room={board}/></GameDialog>}
+      </div>
       {board.phase==='lobby'?<><h1>Private lobby</h1>
         <p>Share the code or invite link. Players take turns in join order, with up to 60 seconds each. After the last clue, discuss and vote.</p>
         <button className="alt" onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+'/?room='+room);setCopied(true)}catch{setError('Share the room code '+room+' with your friends.')}}}>{copied?'Invite copied':'Copy invite'}</button>
         <ul className="roster">{present.map(p=><li key={p.id}><Portrait id={p.avatar}/><b>{p.name}</b><small>{p.id===board.host?'Host · ':''}{p.ready?'Ready':'Getting ready'}</small></li>)}</ul>
         {board.host===board.me?<div className="room-settings"><label>Rounds per game<select value={board.rounds} disabled={!connected} onChange={e=>send('settings',{rounds:Number(e.target.value)})}>{[1,3,5].map(n=><option key={n}>{n}</option>)}</select></label>
           <label>Clue mode<select value={board.mode} disabled={!connected} onChange={e=>send('settings',{mode:e.target.value})}><option value="free">Free clues</option><option value="question">Guided questions</option><option value="draw">Drawing</option></select></label></div>:<p>{board.rounds} rounds · {board.mode==='draw'?'Drawing':board.mode==='question'?'Guided questions':'Free clues'}</p>}
-        <button disabled={!connected} onClick={()=>send('ready')}>{me?.ready?'Unready':'Ready up'}</button>
-        {board.host===board.me && <button disabled={!connected || active.length<4 || active.some(p=>!p.ready)} onClick={()=>send('start')}>Start match</button>}
+        <div className="actions lobby-actions"><button disabled={!connected} onClick={()=>send('ready')}>{me?.ready?'Unready':'Ready up'}</button>
+          {board.host===board.me && <button disabled={!connected || active.length<4 || active.some(p=>!p.ready)} onClick={()=>send('start')}>Start match</button>}</div>
       </>:<>
+        <p className="round-count">Game {board.game} · Round {board.step} of {board.rounds}</p>
         <h1>{board.phase==='ended'?'Final standings':board.phase==='intermission'?'Game complete':board.phase==='vote'?'Discuss & vote':board.mode==='draw'?'Draw your clue':'Live clue board'}</h1>
         {board.news && <p className="stamp">{board.news}</p>}
-        {completed?<div className="game-summary"><p>Game {board.game} · Round {board.step} of {board.rounds}</p><p>{board.result}</p>
+        {completed?<div className="game-summary"><p>{board.result}</p>
+          <div className="result-ranks"><h2>Session standings</h2><RoomLeaderboard room={board}/></div>
           {board.phase==='intermission' && (board.me===board.host?<div className="actions"><button disabled={!connected || board.players.length-board.departed.length<4} onClick={()=>send('continue')}>Continue · same settings</button><button disabled={!connected} className="alt" onClick={()=>send('finish')}>End session</button></div>:<p>The host can start the next game. Your points carry over.</p>)}
-        </div>:<>
-          <p>Game {board.game} · Round {board.step} of {board.rounds}</p>
-          {me?.active?<div className="private-brief">
+        </div>:me?.active?<div className="private-brief">
             <small>Only you see this</small>
             <dl>
               <div><dt>Your role</dt><dd className="role-tag" data-role={board.role}>{board.role}</dd></div>
               <div><dt>Your topic</dt><dd className="topic-tag">{board.topic}</dd></div>
             </dl>
           </div>:<p className="caption">You’re spectating. You can vote in tiebreakers.</p>}
-          <div className="room-reactions">
-            <label>Room reaction<select value={clip} onChange={e=>{if(isClip(e.target.value))setClip(e.target.value)}}>{Object.entries(clips).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-            <button className="alt" disabled={!connected} onClick={()=>send('reaction',{clip})}>Play for room</button>
-            <small role="status">{reaction}</small>
-          </div>
-        </>}
+        {board.phase==='write' && writer && <div className="turn-strip">
+          <span role="status"><strong className="turn-tag">{myTurn?'Your turn':writer.name+'’s turn'}</strong> {board.mode==='draw'?'Draw a clue':board.mode==='question'?'Answer the question':'Give a clue'}</span>
+          {board.deadline>0 && <b className="timer" role="timer">{Math.max(0,Math.ceil((board.deadline-now)/1000))}s</b>}
+        </div>}
         {board.question && !completed && <blockquote className="round-question"><small>Shared question</small><strong>{board.question}</strong></blockquote>}
-        {board.phase==='write' && writer && <p role="status"><strong className="turn-tag">{myTurn?'Your turn':writer.name+'’s turn'}</strong> · {board.mode==='draw'?'Draw a clue':board.mode==='question'?'Answer the question':'Give a clue'}</p>}
         {board.mode==='draw' && board.phase==='write' && <div className="drawing-workspace">
           {myTurn && <DrawingPad key={board.turn} own={drawing?.sketches[board.me]} enabled={connected}
             onInk={(key,stroke)=>send('ink',{key,stroke})} onLock={()=>send('lock_drawing')}/>}
@@ -231,18 +234,11 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
         {board.mode!=='draw' && myTurn && <form className="clue-compose" onSubmit={e=>{e.preventDefault();clearTimeout(pending.current);pending.current=undefined;send('submit',{text:clue})}}>
           <label>{board.mode==='question'?'Your answer':'Your live clue'}<textarea maxLength={180} disabled={!connected} value={clue} onChange={e=>edit(e.target.value)} /></label>
           <div className="composer-actions"><small>{clue.length}/180 · Visible as you write</small><button disabled={!connected || !clue.trim()}>Lock clue</button></div></form>}
-        {board.mode!=='draw' && <><h2>Player clues</h2>
-        <div className="live-grid">{present.map(p=>{
-          const entries=board.board.flatMap(r=>r.entries.filter(e=>e.id===p.id).map(e=>({...e,number:r.number})))
-          const entry=entries.at(-1)
-          const writing=board.phase==='write' && p.id===board.writer
-          return <article key={p.id} className={writing?'writing':''}><div><Portrait id={p.avatar}/><strong>{p.name}</strong></div>
-            <small className={writing?'turn-tag':undefined}>{!p.active?'Spectator':writing?(myTurn?'Your turn':'Current turn'):entry?.locked?'Clue locked':'Waiting for turn'}</small>
-            <p className="current-clue">{entry?.text || (entry?.locked?'No clue':'…')}</p></article>
-        })}</div>
-        {board.board.length>1 && <details className="clue-history"><summary>Earlier clues ({board.board.length-1} rounds)</summary>
-          {board.board.slice(0,-1).map(r=><div key={r.number}><h3>Writing round {r.number}</h3>{r.entries.map(e=><p key={e.id}>
-            <b>{board.players.find(p=>p.id===e.id)?.name}</b> · {e.text || 'No clue'}</p>)}</div>)}</details>}</>}
+        {board.phase==='vote' && <div className="vote-switch" role="group" aria-label="Voting views">
+          <button aria-pressed={votePanel==='ballot'} onClick={()=>setVotePanel('ballot')}>Ballot</button>
+          {board.mode!=='draw' && <button aria-pressed={votePanel==='clues'} onClick={()=>setVotePanel('clues')}>Clues</button>}
+          <button aria-pressed={votePanel==='chat'} onClick={()=>setVotePanel('chat')}>Chat</button>
+        </div>}
         {board.phase==='vote' && <div className="vote-workspace">
           <div className="chat-panel"><h2>Room discussion</h2>
             <div className="chat-feed" ref={chatEnd} role="log" aria-label="Discussion messages" aria-live="polite">
@@ -256,7 +252,24 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
             {(me?.active || runoff) && (board.myVote?<p className="stamp">Vote locked · {board.players.find(p=>p.id===board.myVote)?.name}</p>:<><fieldset className="suspect-picker"><legend>{runoff?'Choose a tied player':'Choose a suspect'}</legend>{choices.map(p=><label key={p.id}><input type="radio" name="suspect" value={p.id} checked={suspect===p.id} onChange={()=>setSuspect(p.id)}/><Portrait id={p.avatar}/><span>{p.name}</span></label>)}</fieldset><button disabled={!connected || !choices.some(p=>p.id===suspect)} onClick={()=>send('vote',{target:suspect})}>Lock vote</button></>)}
           </div>
         </div>}
+        {board.mode!=='draw' && <div className="player-clues"><h2>Player clues</h2>
+        <div className="live-grid">{present.map(p=>{
+          const entries=board.board.flatMap(r=>r.entries.filter(e=>e.id===p.id).map(e=>({...e,number:r.number})))
+          const entry=entries.at(-1)
+          const writing=board.phase==='write' && p.id===board.writer
+          return <article key={p.id} className={writing?'writing':''}><div><Portrait id={p.avatar}/><strong>{p.name}</strong></div>
+            <small className={writing?'turn-tag':undefined}>{!p.active?'Spectator':writing?(myTurn?'Your turn':'Current turn'):entry?.locked?'Clue locked':'Waiting for turn'}</small>
+            <p className="current-clue">{entry?.text || (entry?.locked?'No clue':'…')}</p></article>
+        })}</div>
+        {board.board.length>1 && <details className="clue-history"><summary>Earlier clues ({board.board.length-1} rounds)</summary>
+          {board.board.slice(0,-1).map(r=><div key={r.number}><h3>Writing round {r.number}</h3>{r.entries.map(e=><p key={e.id}>
+            <b>{board.players.find(p=>p.id===e.id)?.name}</b> · {e.text || 'No clue'}</p>)}</div>)}</details>}</div>}
         <VoteBoard room={board}/>
+        {!completed && <details className="reaction-picker"><summary>Room reactions</summary><div className="room-reactions">
+          <label>Sound clip<select value={clip} onChange={e=>{if(isClip(e.target.value))setClip(e.target.value)}}>{Object.entries(clips).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+          <button className="alt" disabled={!connected} onClick={()=>send('reaction',{clip})}>Play for room</button>
+        </div></details>}
+        {reaction && <small role="status">{reaction}</small>}
       </>}
       {!connected && <p role="status">Connection interrupted. Reconnecting…</p>}
     </>}

@@ -1,4 +1,5 @@
 import { cast, portraitFiles } from '../shared/characters'
+import { GameDialog } from './GameDialog'
 export { cast } from '../shared/characters'
 
 export const randomCharacter = () => cast[Math.floor(Math.random() * cast.length)][0]
@@ -52,8 +53,10 @@ export function Portrait({id, mood = 'neutral'}: {id: string, mood?: Expression}
 
 export function Picker({value,onChange,en}: {value:string,onChange:(id:string)=>void,en:boolean}) {
   const selected = character(value)
-  return <fieldset className="picker"><legend>Choose your character</legend><div className="cast-grid">
+  return <div className="picker"><GameDialog title="Choose your character" triggerClass="character-choice"
+    trigger={<><Portrait id={value}/><span><small>Your character</small><strong>{selected[1]}</strong></span><b>Change</b></>}>
+    <div className="cast-grid" role="group" aria-label="Characters">
     {cast.map(([id,name,color])=><button key={id} type="button" aria-pressed={id===value} onClick={()=>onChange(id)} style={{backgroundColor:color}}>
       <Portrait id={id} mood={id===value?'happy':'neutral'}/><span>{name}</span></button>)}
-    </div>{selected[en?5:4] && <p key={value} className="signature">{selected[en?5:4]}</p>}</fieldset>
+    </div>{selected[en?5:4] && <p key={value} className="signature">{selected[en?5:4]}</p>}</GameDialog></div>
 }
