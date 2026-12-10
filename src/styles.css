@@ -270,3 +270,6 @@ body:has(.game-dialog[open]) {overflow:hidden}
   .drawing-pad .sketch-surface {grid-column:2;grid-row:1 / span 3}
   .drawing-pad .composer-actions {grid-column:1 / -1}
 }
+
+.brief-heading {display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.brief-toggle {display:grid;place-items:center;min-width:44px;min-height:44px;padding:.4rem;background:var(--paper);box-shadow:none}
