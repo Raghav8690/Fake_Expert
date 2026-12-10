@@ -10,10 +10,50 @@
   initial-value: 40%;
 }
 
+@property --tracking {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.screen-home .hero { --case-cycle: 8s }
+.title-fake, .title-expert, .title-dot { display: inline-block; position: relative }
+.title-expert { transform-origin: 14% 86% }
+@media (max-width: 600px) {
+  .title-expert { margin-inline-start: .07em }
+}
+.pencil-circle {
+  position: absolute;
+  inset: -12% -8%;
+  width: 116%;
+  height: 136%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: #b34e43;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  transform: rotate(-6deg);
+}
+.pencil-circle path { stroke-dasharray: 1; stroke-dashoffset: 1 }
+.pitch .tagline span { display: inline-block; position: relative; isolation: isolate }
+.pitch .tagline span::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 52% -2% 3%;
+  background: #d7e995;
+  clip-path: polygon(1% 12%, 100% 0, 98% 82%, 0 100%);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.motion-toggle { display: none }
 .board {
   --lens-x: 70%;
   --lens-y: 40%;
   --lens-radius: clamp(30px, 4.1vw, 54px);
+  --glass-x: calc(var(--lens-x) * (1 - var(--tracking)) + var(--pointer-x, 70%) * var(--tracking));
+  --glass-y: calc(var(--lens-y) * (1 - var(--tracking)) + var(--pointer-y, 40%) * var(--tracking));
 }
 
 .evidence-scene, .evidence-thread, .lens-view {
@@ -38,10 +78,10 @@
 
 .lens-view {
   background: inherit;
-  clip-path: circle(var(--lens-radius) at var(--lens-x) var(--lens-y));
+  clip-path: circle(var(--lens-radius) at var(--glass-x) var(--glass-y));
 }
 .lens-view .evidence-scene {
-  transform-origin: var(--lens-x) var(--lens-y);
+  transform-origin: var(--glass-x) var(--glass-y);
   transform: scale(1.52);
 }
 .lens-frame {
@@ -49,8 +89,8 @@
   pointer-events: none;
   width: calc(2 * var(--lens-radius));
   aspect-ratio: 1;
-  left: var(--lens-x);
-  top: var(--lens-y);
+  left: var(--glass-x);
+  top: var(--glass-y);
   transform: translate(-50%, -50%);
 }
 .lens-frame::before {
@@ -86,22 +126,40 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .board:not([data-inspecting]) {
-    animation: inspect-photos 2.9s cubic-bezier(.45, 0, .22, 1) both;
+  .board {
+    animation: inspect-photos var(--case-cycle) cubic-bezier(.45, 0, .22, 1) infinite;
+    transition: --tracking 360ms ease-in-out;
   }
-  .board[data-inspecting] {
-    transition: --lens-x 110ms ease-out, --lens-y 110ms ease-out;
+  .board[data-inspecting] { --tracking: 1; transition-duration: 140ms }
+  .board .motion-toggle {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: 1px 2px 0 var(--ink);
   }
   .board .pin-photo {
     transform-origin: 48% 4%;
-    animation: pin-to-board 780ms cubic-bezier(.2,.75,.2,1) both;
+    animation: pin-to-board var(--case-cycle) cubic-bezier(.2,.75,.2,1) infinite backwards;
   }
   .board .pin-photo.second { animation-delay: 130ms }
-  .board .pin-photo::before { animation: tape-down 240ms 440ms ease-out backwards }
-  .board .second::before { animation-delay: 570ms }
-  .evidence-thread path { animation: pull-thread 920ms 290ms ease-in-out backwards }
-  .lens-frame, .lens-view { animation: pick-up-lens 240ms 640ms ease-out backwards }
-  .board .board-note { animation: stick-note 530ms 1.85s cubic-bezier(.16,.8,.3,1) backwards }
+  .board .pin-photo::before { animation: tape-down var(--case-cycle) ease-out infinite }
+  .evidence-thread path { animation: pull-thread var(--case-cycle) ease-in-out infinite }
+  .board .board-note { animation: stick-note var(--case-cycle) ease-in-out infinite }
+  .title-fake { animation: offset-ink var(--case-cycle) ease-in-out infinite }
+  .pencil-circle path { animation: circle-suspect var(--case-cycle) ease-in-out infinite }
+  .title-expert { animation: stamp-expert var(--case-cycle) ease-in-out infinite }
+  .title-dot { animation: bounce-period var(--case-cycle) ease-in-out infinite }
+  .pitch .tagline span::before { animation: mark-clue var(--case-cycle) ease-in-out infinite }
+  .pitch .tagline span:nth-child(2)::before { animation-delay: 600ms }
+  .hero[data-motion-paused="true"] *,
+  .hero[data-motion-paused="true"] *::before { animation-play-state: paused !important }
   .screen-home .lineup .portrait {
     transform-origin: center 85%;
     transition: transform 300ms cubic-bezier(.2,.85,.2,1.15);
@@ -115,25 +173,54 @@
 }
 
 @keyframes inspect-photos {
-  0%, 22% { --lens-x: 16%; --lens-y: 74% }
-  44% { --lens-x: 32%; --lens-y: 46% }
-  56% { --lens-x: 35%; --lens-y: 42% }
-  77% { --lens-x: 63%; --lens-y: 33% }
-  100% { --lens-x: 70%; --lens-y: 40% }
+  0%, 100% { --lens-x: 16%; --lens-y: 74% }
+  21% { --lens-x: 32%; --lens-y: 46% }
+  33% { --lens-x: 35%; --lens-y: 42% }
+  50% { --lens-x: 63%; --lens-y: 33% }
+  62% { --lens-x: 70%; --lens-y: 40% }
+  76% { --lens-x: 65%; --lens-y: 48% }
+  91% { --lens-x: 36%; --lens-y: 65% }
 }
 @keyframes pin-to-board {
-  0% { opacity: 0; translate: -12% -24%; rotate: -14deg; scale: 1.12 }
-  16% { opacity: 1 }
-  60% { translate: 0 0; rotate: 4deg; scale: .985 }
-  82% { rotate: -1.5deg; scale: 1 }
-  100% { translate: 0 0; rotate: 0deg }
+  0%, 100% { opacity: 0; translate: -9% -18%; rotate: -10deg; scale: 1.08 }
+  5% { opacity: 1; translate: 0 0; rotate: 3deg; scale: .985 }
+  10%, 91% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1 }
+  96% { opacity: .85; translate: -1% -2%; rotate: -2deg; scale: 1.025 }
 }
 @keyframes tape-down {
-  from { opacity: 0; scale: .25 1; translate: 0 -5px }
+  0%, 4%, 100% { opacity: 0; scale: .25 1; translate: 0 -5px }
+  8%, 92% { opacity: 1; scale: 1; translate: 0 0 }
 }
-@keyframes pull-thread { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-@keyframes pick-up-lens { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pull-thread {
+  0%, 4%, 100% { stroke-dashoffset: 1 }
+  17%, 89% { stroke-dashoffset: 0 }
+}
 @keyframes stick-note {
-  from { opacity: 0; translate: 5% 25%; rotate: 7deg; scale: 1.08 }
-  67% { opacity: 1; translate: 0 0; rotate: -2deg; scale: .98 }
+  0%, 18%, 100% { opacity: 0; translate: 5% 25%; rotate: 7deg; scale: 1.08 }
+  23% { opacity: 1; translate: 0 0; rotate: -2deg; scale: .98 }
+  26%, 90% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1 }
+}
+@keyframes offset-ink {
+  0%, 10%, 30%, 100% { text-shadow: 0 0 transparent }
+  19% { text-shadow: -.028em .018em #e59a7d, .026em -.012em #b5a4cf }
+}
+@keyframes circle-suspect {
+  0%, 12% { stroke-dashoffset: 1 }
+  28%, 74% { stroke-dashoffset: 0 }
+  91%, 100% { stroke-dashoffset: -1 }
+}
+@keyframes stamp-expert {
+  0%, 36%, 57%, 100% { transform: none }
+  45% { transform: translateY(-.028em) rotate(-2deg) }
+  49% { transform: scale(1.025, .97) rotate(.6deg) }
+}
+@keyframes bounce-period {
+  0%, 46%, 67%, 100% { transform: none }
+  52% { transform: translate(.08em, -.26em) }
+  58% { transform: translate(.04em, 0) scale(1.14, .85) }
+  62% { transform: translate(.02em, -.08em) }
+}
+@keyframes mark-clue {
+  0%, 49%, 97%, 100% { transform: scaleX(0) rotate(-1deg) }
+  61%, 83% { transform: scaleX(1) rotate(-1deg) }
 }
