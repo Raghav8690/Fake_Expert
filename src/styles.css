@@ -296,3 +296,6 @@ body:has(.game-dialog[open]) {overflow:hidden}
 }
 .writer-paper:focus-visible {outline-offset:-3px}
 .writer-stage .composer-actions {margin:0; padding:.6rem 1rem; border-top:1px solid #cfc4d4}
+.writer-stage[data-pad-mode="edit"] .pad-heading {background:var(--lime)}
+.writer-stage .composer-actions {min-height:3.6rem}
+.writer-stage .sketch-preview,.writer-stage .drawing-pad {border:0;border-radius:0;box-shadow:none}
