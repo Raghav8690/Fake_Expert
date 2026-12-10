@@ -23,6 +23,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
     const saved=lastRoom()
     return invite?'':saved
   })
+  const [briefHidden,setBriefHidden]=useState(false)
   const [joining,setJoining]=useState(mode==='join')
   const [code,setCode]=useState(()=>new URLSearchParams(location.search).get('room') || '')
   const [name,setName]=useState('')
@@ -216,10 +217,17 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
           <div className="result-ranks"><h2>Session standings</h2><RoomLeaderboard room={board}/></div>
           {board.phase==='intermission' && (board.me===board.host?<div className="actions"><button disabled={!connected || board.players.length-board.departed.length<4} onClick={()=>send('continue')}>Continue · same settings</button><button disabled={!connected} className="alt" onClick={()=>send('finish')}>End session</button></div>:<p>The host can start the next game. Your points carry over.</p>)}
         </div>:me?.active?<div className="private-brief">
-            <small>Only you see this</small>
+            <div className="brief-heading"><small>Only you see this</small>
+              <button type="button" className="brief-toggle" aria-label={briefHidden ? 'Show role and topic' : 'Hide role and topic'}
+                title={briefHidden ? 'Show role and topic' : 'Hide role and topic'} onClick={()=>setBriefHidden(hidden=>!hidden)}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+                  {briefHidden && <path d="m3 3 18 18" strokeLinecap="round"/>}
+                </svg>
+              </button></div>
             <dl>
-              <div><dt>Your role</dt><dd className="role-tag" data-role={board.role}>{board.role}</dd></div>
-              <div><dt>Your topic</dt><dd className="topic-tag">{board.topic}</dd></div>
+              <div><dt>Your role</dt><dd className="role-tag" data-role={briefHidden ? undefined : board.role}>{briefHidden ? '••••••' : board.role}</dd></div>
+              <div><dt>Your topic</dt><dd className="topic-tag">{briefHidden ? '••••••' : board.topic}</dd></div>
             </dl>
           </div>:<p className="caption">You’re spectating. You can vote in tiebreakers.</p>}
         {board.phase==='write' && writer && <div className="turn-strip">
