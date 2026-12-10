@@ -232,7 +232,6 @@ body:has(.game-dialog[open]) {overflow:hidden}
   .roster li {display:grid;grid-template-columns:34px minmax(0,1fr);align-content:center;gap:0 .5rem;padding:.5rem}
   .roster .portrait {grid-row:span 2;width:34px}
   .live-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
-  .live-grid article.writing {grid-column:1/-1;order:-1}
   .live-grid .current-clue {max-height:none}
   .turn-strip {border-bottom:1px solid #b5aaa0}
   .vote-switch {display:flex;gap:.25rem;padding:.25rem;margin-top:1rem;background:#ede4f4;border:1.5px solid;border-radius:10px}
@@ -273,3 +272,22 @@ body:has(.game-dialog[open]) {overflow:hidden}
 
 .brief-heading {display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 .brief-toggle {display:grid;place-items:center;min-width:44px;min-height:44px;padding:.4rem;background:var(--paper);box-shadow:none}
+
+.writer-stage {
+  margin:1rem 0; padding:clamp(.65rem,2vw,1.25rem);
+  border-radius:12px; background:#272b36; color:#fffdf6;
+}
+.private-room .writer-stage h2 {
+  display:flex; align-items:center; gap:.6rem; margin:0 0 .6rem;
+  font-weight:700; line-height:1.3; font-family:inherit; font-size:1.1rem;
+}
+.writer-stage .portrait {width:36px; flex:none}
+.private-room .writer-stage .writer-paper {
+  display:block; box-sizing:border-box; width:100%; max-width:none;
+  min-height:clamp(13rem,31vh,20rem); margin:0; padding:1rem 1rem 1rem 2.5rem;
+  border:1px solid #a5a4a2; border-radius:6px; color:#243b64; white-space:pre-wrap;
+  background:linear-gradient(to right,transparent 1.8rem,#eeb8b8 1.8rem 1.9rem,transparent 1.9rem),
+    repeating-linear-gradient(to bottom,#fffdf6 0 1.72rem,#d9e3ee 1.72rem 1.8rem);
+  background-position:0 0,0 1rem; font:italic clamp(1.05rem,2vw,1.35rem)/1.8rem Georgia,serif;
+}
+.writer-stage .composer-actions {margin-top:.65rem}

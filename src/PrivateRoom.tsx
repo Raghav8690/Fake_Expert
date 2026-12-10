@@ -240,9 +240,14 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
             onInk={(key,stroke)=>send('ink',{key,stroke})} onLock={()=>send('lock_drawing')}/>}
           <LiveSketch name={writer?.name} sketch={writer && drawing?.sketches[writer.id]}/>
         </div>}
-        {board.mode!=='draw' && myTurn && <form className="clue-compose" onSubmit={e=>{e.preventDefault();clearTimeout(pending.current);pending.current=undefined;send('submit',{text:clue})}}>
-          <label>{board.mode==='question'?'Your answer':'Your live clue'}<textarea maxLength={180} disabled={!connected} value={clue} onChange={e=>edit(e.target.value)} /></label>
-          <div className="composer-actions"><small>{clue.length}/180 · Visible as you write</small><button disabled={!connected || !clue.trim()}>Lock clue</button></div></form>}
+        {board.mode!=='draw' && board.phase==='write' && writer && <div className="writer-stage">
+          <h2 id="writer-pad-heading"><Portrait id={writer.avatar}/>{writer.name}’s writing pad</h2>
+          {myTurn ? <form onSubmit={e=>{e.preventDefault();clearTimeout(pending.current);pending.current=undefined;send('submit',{text:clue})}}>
+            <textarea className="writer-paper" aria-labelledby="writer-pad-heading" maxLength={180} disabled={!connected}
+              placeholder={board.mode==='question'?'Write your answer…':'Write your clue…'} value={clue} onChange={e=>edit(e.target.value)}/>
+            <div className="composer-actions"><small>{clue.length}/180 · Visible as you write</small><button disabled={!connected || !clue.trim()}>Lock clue</button></div>
+          </form> : <p className="writer-paper">{board.board.at(-1)?.entries.find(entry=>entry.id===writer.id)?.text || 'Waiting for the first words…'}</p>}
+        </div>}
         {board.phase==='vote' && <div className="vote-switch" role="group" aria-label="Voting views">
           <button aria-pressed={votePanel==='ballot'} onClick={()=>setVotePanel('ballot')}>Ballot</button>
           {board.mode!=='draw' && <button aria-pressed={votePanel==='clues'} onClick={()=>setVotePanel('clues')}>Clues</button>}
