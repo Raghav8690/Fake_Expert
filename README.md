@@ -38,14 +38,18 @@ For a local multiplayer walkthrough, paste the invite in a new tab and enter a d
 
 | Event | Checks | Deployment after checks pass |
 | --- | --- | --- |
-| Push to `develop` | Unit tests, TypeScript, Vite build | Development Worker `fake-expert-development` |
+| Push to `develop` | Unit tests, TypeScript, Vite build | Deploys to `fake-expert-development`, then opens or links the `develop` → `main` pull request |
 | Pull request targeting `develop` or `main` | Same checks | None |
 | Merge or push to `main` | Same checks on the resulting commit | Existing production Worker `fake-expert` |
 
 ### One-time setup
 
-1. In Cloudflare, confirm the Workers account used for manual production deployments is on the Free plan and contains `fake-expert`. Copy its account ID and create an API token using the **Edit Cloudflare Workers** template scoped to that account. [Cloudflare setup guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
-2. In GitHub, open **Settings → Secrets and variables → Actions** and add two repository secrets. Set `CLOUDFLARE_ACCOUNT_ID` to the account ID and `CLOUDFLARE_API_TOKEN` to the token.
-3. For the first release, put the workflow and Wrangler configuration on `develop` and publish the branch with `git push -u origin develop`. The **CI/CD** run prints the development URL in the deploy step.
+1. In Cloudflare, open the Free account containing `fake-expert` and copy its **Account ID**. If `fake-expert-development` does not exist yet, create a Worker with that exact name using the dashboard's Hello World starter. An account member with the **Workers Admin** role at the Workers product scope can create it. [Cloudflare Workers roles](https://developers.cloudflare.com/workers/authorization/workers/)
+2. Create an account API token with **Specified Workers → Editor** for both `fake-expert-development` and `fake-expert`. This lets the pipeline update both existing Workers. [Cloudflare account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)
+3. In GitHub, open **Settings → Secrets and variables → Actions** and add two repository secrets. Set `CLOUDFLARE_ACCOUNT_ID` to the account ID and `CLOUDFLARE_API_TOKEN` to the token value.
+4. In GitHub, open **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests**, and save. The release job uses the built-in token to open the PR. [GitHub workflow permissions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests)
+5. For the first release, put the workflow and Wrangler configuration on `develop` and publish the branch with `git push -u origin develop`. The **CI/CD** run prints the development URL in the deploy step and links the release PR in the run summary. If a run already failed with “No access to the specified resource,” correct the account ID and token scope, then open that run in **Actions** and select **Re-run failed jobs**.
 
-For each release, push changes to `develop`, then open its deployed URL and playtest a private room. Development has its own room storage. Once testing passes, merge a pull request from `develop` into `main` to release. If you want GitHub to enforce this review path, configure a rule for `main` requiring a pull request and the **Test and build** status check.
+For each release, push changes to `develop`, then open its deployed URL and playtest a private room. Development has its own room storage. Later pushes update the open release PR. If GitHub shows **Approve workflows to run** on the PR, a collaborator with write access can start its checks there. Once testing passes, merge the PR to release. [GitHub workflow triggers](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow)
+
+If you want GitHub to enforce this review path, configure a rule for `main` requiring a pull request and the **Test and build** status check.

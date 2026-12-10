@@ -1,0 +1,139 @@
+@property --lens-x {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 70%;
+}
+
+@property --lens-y {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 40%;
+}
+
+.board {
+  --lens-x: 70%;
+  --lens-y: 40%;
+  --lens-radius: clamp(30px, 4.1vw, 54px);
+}
+
+.evidence-scene, .evidence-thread, .lens-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.evidence-scene { background: inherit }
+.evidence-thread { overflow: visible }
+.evidence-thread path {
+  fill: none;
+  stroke: #a24348;
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.evidence-thread circle { fill: #eed090; stroke: #553634; stroke-width: .45 }
+
+.lens-view {
+  background: inherit;
+  clip-path: circle(var(--lens-radius) at var(--lens-x) var(--lens-y));
+}
+.lens-view .evidence-scene {
+  transform-origin: var(--lens-x) var(--lens-y);
+  transform: scale(1.52);
+}
+.lens-frame {
+  position: absolute;
+  pointer-events: none;
+  width: calc(2 * var(--lens-radius));
+  aspect-ratio: 1;
+  left: var(--lens-x);
+  top: var(--lens-y);
+  transform: translate(-50%, -50%);
+}
+.lens-frame::before {
+  content: '';
+  position: absolute;
+  top: 83%;
+  left: 83%;
+  width: 13%;
+  height: 58%;
+  transform-origin: 30% 0;
+  transform: rotate(-40deg);
+  border: 2px solid var(--ink);
+  border-radius: 3px 3px 7px 7px;
+  background: linear-gradient(to bottom, #cfb47b 16%, #624767 16% 85%, #cfb47b 85%);
+  box-shadow: 2px 3px 0 #392d4140;
+}
+.lens-frame i {
+  position: absolute;
+  inset: -2px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: linear-gradient(133deg, #fff9 5%, transparent 35% 64%, #e4defa44 89%);
+  box-shadow: inset 0 0 0 2px #e8cd91, inset 0 0 0 3px #51454d, 2px 3px 0 #392d414d;
+}
+.lens-frame i::after {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  border: 2px solid transparent;
+  border-top-color: #fff9;
+  border-radius: 50%;
+  transform: rotate(-39deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .board:not([data-inspecting]) {
+    animation: inspect-photos 2.9s cubic-bezier(.45, 0, .22, 1) both;
+  }
+  .board[data-inspecting] {
+    transition: --lens-x 110ms ease-out, --lens-y 110ms ease-out;
+  }
+  .board .pin-photo {
+    transform-origin: 48% 4%;
+    animation: pin-to-board 780ms cubic-bezier(.2,.75,.2,1) both;
+  }
+  .board .pin-photo.second { animation-delay: 130ms }
+  .board .pin-photo::before { animation: tape-down 240ms 440ms ease-out backwards }
+  .board .second::before { animation-delay: 570ms }
+  .evidence-thread path { animation: pull-thread 920ms 290ms ease-in-out backwards }
+  .lens-frame, .lens-view { animation: pick-up-lens 240ms 640ms ease-out backwards }
+  .board .board-note { animation: stick-note 530ms 1.85s cubic-bezier(.16,.8,.3,1) backwards }
+  .screen-home .lineup .portrait {
+    transform-origin: center 85%;
+    transition: transform 300ms cubic-bezier(.2,.85,.2,1.15);
+  }
+  .screen-home .lineup button:focus-visible .portrait { transform: rotate(-5deg) scale(1.07) }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .screen-home .lineup button:hover .portrait { transform: rotate(-5deg) scale(1.07) }
+  .screen-home .lineup button:nth-child(even):hover .portrait { transform: rotate(5deg) scale(1.07) }
+}
+
+@keyframes inspect-photos {
+  0%, 22% { --lens-x: 16%; --lens-y: 74% }
+  44% { --lens-x: 32%; --lens-y: 46% }
+  56% { --lens-x: 35%; --lens-y: 42% }
+  77% { --lens-x: 63%; --lens-y: 33% }
+  100% { --lens-x: 70%; --lens-y: 40% }
+}
+@keyframes pin-to-board {
+  0% { opacity: 0; translate: -12% -24%; rotate: -14deg; scale: 1.12 }
+  16% { opacity: 1 }
+  60% { translate: 0 0; rotate: 4deg; scale: .985 }
+  82% { rotate: -1.5deg; scale: 1 }
+  100% { translate: 0 0; rotate: 0deg }
+}
+@keyframes tape-down {
+  from { opacity: 0; scale: .25 1; translate: 0 -5px }
+}
+@keyframes pull-thread { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes pick-up-lens { from { opacity: 0 } to { opacity: 1 } }
+@keyframes stick-note {
+  from { opacity: 0; translate: 5% 25%; rotate: 7deg; scale: 1.08 }
+  67% { opacity: 1; translate: 0 0; rotate: -2deg; scale: .98 }
+}

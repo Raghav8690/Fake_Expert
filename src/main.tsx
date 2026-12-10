@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { cast, Portrait } from './characters'
 import { caption } from './captions'
+import { EvidenceBoard } from './EvidenceBoard'
 import { PrivateRoom, lastRoom } from './PrivateRoom'
 import { previewCharacter, setSoundEnabled, soundEnabled, unlockAudio } from './audio'
 import './styles.css'
@@ -37,8 +38,7 @@ function App() {
       <div className="hero"><div className="pitch"><small>◉ &nbsp; Social deduction / Private rooms</small><h1>Fake<br/><em>Expert</em><span>.</span></h1>
         <p className="tagline">Bluff the Room, <span lang="hi-Latn">Sab Expert H</span></p>
         <p>One friend has a different topic. Read the live clues. Spot the fake.</p><div className="actions"><button onClick={() => setPrivateMode('create')}>Create private room →</button><button className="alt" onClick={() => setPrivateMode('join')}>Join private room</button></div></div>
-      <div className="board" aria-hidden="true"><div className="pin-photo second"><Portrait id="bunty" mood="happy"/><b>Bunty</b></div>
-      <div className="pin-photo first"><Portrait id="chintu" mood="suspicious"/><b>Detective Chintu</b></div><span className="board-note">{caption('home',en,captionOffset)}</span></div></div>
+      <EvidenceBoard note={caption('home',en,captionOffset)}/></div>
       <div className="lineup-title"><h2>Meet the lineup</h2><span>Pick a character to play</span></div><div className="lineup">{cast.map(([id,name,color])=><button key={id} style={{backgroundColor:color}} onClick={()=>{previewCharacter(id);setPrivateAvatar(id);setPrivateMode('create')}}><Portrait id={id}/><span>{name}</span></button>)}</div>
       <details><summary>How to play</summary>
         <p><strong>Find the Fake Expert.</strong> Each round, the Real Experts get the same secret topic. The Fake Expert gets a similar one. If you’re the fake, try to blend in.</p>
