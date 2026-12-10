@@ -40,7 +40,6 @@ p,li,label {line-height:1.5;overflow-wrap:anywhere}
 .pitch .tagline {margin:0 0 .5rem;color:var(--violet);font:bold italic clamp(1.2rem,2.5vw,1.6rem)/1.2 Georgia,serif}
 .alt {background:var(--paper)}
 .board {position:relative;min-height:355px;isolation:isolate;overflow:hidden;border-left:2px solid;background-color:#bcadd5;background-image:radial-gradient(#71618060 1px,transparent 1.5px);background-size:8px 8px}
-.board:before {content:'';position:absolute;inset:14% -20% 20%;border:3px solid #ae5552;transform:rotate(-19deg);z-index:-1}
 .pin-photo {position:absolute;width:46%;left:12%;top:14%;padding:6px 6px 10px;background:white;border:2px solid var(--ink);box-shadow:4px 4px 0 #332934;transform:rotate(-10deg);text-align:center;font:bold italic clamp(.9rem,2vw,1.5rem) Georgia}
 .pin-photo:before {content:'';position:absolute;background:#f6d78fe6;width:36%;height:16px;left:32%;top:-8px;transform:rotate(-4deg)}
 .pin-photo .portrait {display:block;background:#f2c166;width:100%;aspect-ratio:1;overflow:hidden}

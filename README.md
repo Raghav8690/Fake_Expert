@@ -44,8 +44,9 @@ For a local multiplayer walkthrough, paste the invite in a new tab and enter a d
 
 ### One-time setup
 
-1. In Cloudflare, confirm the Workers account used for manual production deployments is on the Free plan and contains `fake-expert`. Copy its account ID and create an API token using the **Edit Cloudflare Workers** template scoped to that account. [Cloudflare setup guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
-2. In GitHub, open **Settings → Secrets and variables → Actions** and add two repository secrets. Set `CLOUDFLARE_ACCOUNT_ID` to the account ID and `CLOUDFLARE_API_TOKEN` to the token.
-3. For the first release, put the workflow and Wrangler configuration on `develop` and publish the branch with `git push -u origin develop`. The **CI/CD** run prints the development URL in the deploy step.
+1. In Cloudflare, open the Free account containing `fake-expert` and copy its **Account ID**. If `fake-expert-development` does not exist yet, create a Worker with that exact name using the dashboard's Hello World starter. An account member with the **Workers Admin** role at the Workers product scope can create it. [Cloudflare Workers roles](https://developers.cloudflare.com/workers/authorization/workers/)
+2. Create an account API token with **Specified Workers → Editor** for both `fake-expert-development` and `fake-expert`. This lets the pipeline update both existing Workers. [Cloudflare account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)
+3. In GitHub, open **Settings → Secrets and variables → Actions** and add two repository secrets. Set `CLOUDFLARE_ACCOUNT_ID` to the account ID and `CLOUDFLARE_API_TOKEN` to the token value.
+4. For the first release, put the workflow and Wrangler configuration on `develop` and publish the branch with `git push -u origin develop`. The **CI/CD** run prints the development URL in the deploy step. If a run already failed with “No access to the specified resource,” correct the account ID and token scope, then open that run in **Actions** and select **Re-run failed jobs**.
 
 For each release, push changes to `develop`, then open its deployed URL and playtest a private room. Development has its own room storage. Once testing passes, merge a pull request from `develop` into `main` to release. If you want GitHub to enforce this review path, configure a rule for `main` requiring a pull request and the **Test and build** status check.
