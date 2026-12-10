@@ -33,3 +33,19 @@ Leaving or disconnecting frees a seat when the server detects the disconnect. Ne
 Rejoin the same unexpired room from the same browser profile to recover your score if a seat is available. The browser stores a room-specific recovery key and score in site storage. The server verifies the key and restores its recorded score. Clearing this site's stored player data starts a new identity at zero. A returning eliminated player spectates until the next game.
 
 For a local multiplayer walkthrough, paste the invite in a new tab and enter a different nickname. Each tab keeps its own seat through refresh. Choose “Rejoin a saved player” to move an existing seat to that tab. Invite links use the running server's address, so a localhost link works only on that computer. Rebuild after editing the client. The Worker reads private topic pairs from `worker/content/pairs.ts`. Rooms expire after 30 minutes in the lobby, one hour in play, or 15 minutes after match end.
+
+## GitHub Actions deployments
+
+| Event | Checks | Deployment after checks pass |
+| --- | --- | --- |
+| Push to `develop` | Unit tests, TypeScript, Vite build | Development Worker `fake-expert-development` |
+| Pull request targeting `develop` or `main` | Same checks | None |
+| Merge or push to `main` | Same checks on the resulting commit | Existing production Worker `fake-expert` |
+
+### One-time setup
+
+1. In Cloudflare, confirm the Workers account used for manual production deployments is on the Free plan and contains `fake-expert`. Copy its account ID and create an API token using the **Edit Cloudflare Workers** template scoped to that account. [Cloudflare setup guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
+2. In GitHub, open **Settings → Secrets and variables → Actions** and add two repository secrets. Set `CLOUDFLARE_ACCOUNT_ID` to the account ID and `CLOUDFLARE_API_TOKEN` to the token.
+3. For the first release, put the workflow and Wrangler configuration on `develop` and publish the branch with `git push -u origin develop`. The **CI/CD** run prints the development URL in the deploy step.
+
+For each release, push changes to `develop`, then open its deployed URL and playtest a private room. Development has its own room storage. Once testing passes, merge a pull request from `develop` into `main` to release. If you want GitHub to enforce this review path, configure a rule for `main` requiring a pull request and the **Test and build** status check.
