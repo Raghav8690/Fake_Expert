@@ -9,7 +9,7 @@ export function GameDialog({title, trigger, triggerClass, children}:{
   return <>
     <button type="button" className={triggerClass} aria-haspopup="dialog"
       onClick={()=>dialog.current?.showModal()}>{trigger}</button>
-    <dialog ref={dialog} className="game-dialog" aria-labelledby={titleId}>
+    <dialog ref={dialog} className="game-dialog" aria-labelledby={titleId} data-lenis-prevent>
       <div className="dialog-heading"><h2 id={titleId}>{title}</h2>
         <button type="button" className="alt" onClick={()=>dialog.current?.close()}>Done</button>
       </div>

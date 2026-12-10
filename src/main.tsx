@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import Lenis from 'lenis'
+import 'lenis/dist/lenis.css'
 import { cast, Portrait } from './characters'
 import { caption } from './captions'
 import { EvidenceBoard } from './EvidenceBoard'
@@ -13,6 +15,11 @@ function preference(key:string) {
 function remember(key:string, value:boolean) {
   try { localStorage.setItem(key,String(value)) } catch { /* Local preferences are optional. */ }
 }
+function titleLetters(word: string, startIndex: number) {
+  return Array.from(word, (letter, index) =>
+    <span className="title-letter" key={index} style={{ animationDelay: `${(startIndex + index) * 95}ms` }}>{letter}</span>
+  )
+}
 function App() {
   const [privateMode,setPrivateMode]=useState<'join'|'create'|null>(()=>lastRoom() || new URLSearchParams(location.search).has('room')?'join':null)
   const [privateAvatar,setPrivateAvatar]=useState<string>()
@@ -20,6 +27,18 @@ function App() {
   const [en,setEnglish] = useState(() => preference('captions-english'))
   const [sound,setSound] = useState(soundEnabled)
   const [motionPaused,setMotionPaused] = useState(false)
+  useEffect(() => {
+    const scroll = new Lenis({ autoRaf: true, allowNestedScroll: true, respectReducedMotion: true })
+    function releaseKeyboardScroll(event: KeyboardEvent) {
+      const scrollKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Tab']
+      if (scroll.isScrolling === 'smooth' && scrollKeys.includes(event.key)) scroll.reset()
+    }
+    window.addEventListener('keydown', releaseKeyboardScroll)
+    return () => {
+      window.removeEventListener('keydown', releaseKeyboardScroll)
+      scroll.destroy()
+    }
+  }, [])
   useEffect(()=>{
     document.addEventListener('click',unlockAudio,true)
     document.addEventListener('keydown',unlockAudio,true)
@@ -37,9 +56,9 @@ function App() {
     </button></div></header><main className={privateMode?'screen-room':'screen-home'}>
     {privateMode ? <PrivateRoom mode={privateMode} en={en} initialAvatar={privateAvatar} onExit={()=>setPrivateMode(null)}/> : <>
       <div className="hero" data-motion-paused={motionPaused}><div className="pitch"><small>◉ &nbsp; Social deduction / Private rooms</small>
-        <h1 aria-label="Fake Expert"><span className="title-fake">Fake<svg className="pencil-circle" aria-hidden="true" viewBox="0 0 240 96" preserveAspectRatio="none">
+        <h1 aria-label="Fake Expert"><span className="title-fake">{titleLetters('Fake', 0)}<svg className="pencil-circle" aria-hidden="true" viewBox="0 0 240 96" preserveAspectRatio="none">
           <path pathLength="1" d="M211 15C168 -1 75 0 31 18C-14 37 0 72 47 83C104 97 203 87 229 60C250 37 225 12 183 9"/>
-        </svg></span><br/><em className="title-expert">Expert</em><span className="title-dot">.</span></h1>
+        </svg></span><br/><em className="title-expert">{titleLetters('Expert', 4)}</em><span className="title-dot">.</span></h1>
         <p className="tagline">
           <span><span>Bluff</span> <span>the</span> <span>Room,</span></span>{' '}
           <span lang="hi-Latn"><span>Sab</span> <span>Expert</span> <span>H</span></span>
