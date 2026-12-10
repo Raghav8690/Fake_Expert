@@ -44,6 +44,11 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   const socket=useRef<WebSocket|null>(null)
   const pending=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
   const chatEnd=useRef<HTMLDivElement>(null)
+  const padRef=useRef<HTMLDivElement>(null)
+  const phase=board?.phase
+  useEffect(()=>{
+    if(phase==='write')padRef.current?.scrollIntoView({block:'nearest'})
+  },[phase])
   const currentTurn=useRef(-1)
   const admitted=useRef(false)
   const draft=useRef('')
@@ -180,6 +185,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   const choices=active.filter(p=>p.id!==board?.me && (!runoff || candidates.includes(p.id)))
   const writer=present.find(p=>p.id===board?.writer)
   const myTurn=board?.phase==='write' && board.writer===board.me
+  const displayedClue=myTurn ? clue : board?.board.at(-1)?.entries.find(entry=>entry.id===writer?.id)?.text ?? ''
   const inGame=board && board.phase!=='lobby'
   const completed=board?.phase==='intermission' || board?.phase==='ended'
   return <div className={inGame?'room-workspace':'room-entry'}>
@@ -212,6 +218,29 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
       </>:<>
         <p className="round-count">Game {board.game} · Round {board.step} of {board.rounds}</p>
         <h1>{board.phase==='ended'?'Final standings':board.phase==='intermission'?'Game complete':board.phase==='vote'?'Discuss & vote':board.mode==='draw'?'Draw your clue':'Live clue board'}</h1>
+        {board.phase==='write' && <div ref={padRef} className="writer-stage" data-pad-mode={myTurn?'edit':'view'}>
+          <div className="pad-heading">
+            {writer && <Portrait id={writer.avatar}/>}
+            <div><small>{myTurn?'Your turn':'Live view'}</small><h2>{writer?.name ?? 'Waiting for a writer'}</h2></div>
+            {board.deadline>0 && <b className="timer" role="timer">{Math.max(0,Math.ceil((board.deadline-now)/1000))}s</b>}
+          </div>
+          {board.question && <p className="pad-question">{board.question}</p>}
+          {board.mode==='draw' ? (myTurn
+            ? <DrawingPad key={board.turn} own={drawing?.sketches[board.me]} enabled={connected}
+                onInk={(key,stroke)=>send('ink',{key,stroke})} onLock={()=>send('lock_drawing')}/>
+            : <LiveSketch name={writer?.name} sketch={writer && drawing?.sketches[writer.id]}/>)
+            : <form onSubmit={event=>{
+                event.preventDefault()
+                if (!myTurn || !connected || !clue.trim()) return
+                clearTimeout(pending.current);pending.current=undefined;send('submit',{text:clue})
+              }}>
+                <textarea className="writer-paper" aria-label={(writer?.name ?? 'Player')+'’s live writing pad'} maxLength={180}
+                  readOnly={!myTurn || !connected} value={displayedClue} onChange={e=>edit(e.target.value)}
+                  placeholder={myTurn?(board.mode==='question'?'Write your answer…':'Write your clue…'):'Waiting for the first words…'}/>
+                <div className="composer-actions"><small>{displayedClue.length}/180</small>
+                  {myTurn ? <button disabled={!connected || !clue.trim()}>Lock clue</button> : <small>Updates as they write</small>}</div>
+              </form>}
+        </div>}
         {board.news && <p className="stamp">{board.news}</p>}
         {completed?<div className="game-summary"><p>{board.result}</p>
           <div className="result-ranks"><h2>Session standings</h2><RoomLeaderboard room={board}/></div>
@@ -230,19 +259,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
               <div><dt>Your topic</dt><dd className="topic-tag">{briefHidden ? '••••••' : board.topic}</dd></div>
             </dl>
           </div>:<p className="caption">You’re spectating. You can vote in tiebreakers.</p>}
-        {board.phase==='write' && writer && <div className="turn-strip">
-          <span role="status"><strong className="turn-tag">{myTurn?'Your turn':writer.name+'’s turn'}</strong> {board.mode==='draw'?'Draw a clue':board.mode==='question'?'Answer the question':'Give a clue'}</span>
-          {board.deadline>0 && <b className="timer" role="timer">{Math.max(0,Math.ceil((board.deadline-now)/1000))}s</b>}
-        </div>}
-        {board.question && !completed && <blockquote className="round-question"><small>Shared question</small><strong>{board.question}</strong></blockquote>}
-        {board.mode==='draw' && board.phase==='write' && <div className="drawing-workspace">
-          {myTurn && <DrawingPad key={board.turn} own={drawing?.sketches[board.me]} enabled={connected}
-            onInk={(key,stroke)=>send('ink',{key,stroke})} onLock={()=>send('lock_drawing')}/>}
-          <LiveSketch name={writer?.name} sketch={writer && drawing?.sketches[writer.id]}/>
-        </div>}
-        {board.mode!=='draw' && myTurn && <form className="clue-compose" onSubmit={e=>{e.preventDefault();clearTimeout(pending.current);pending.current=undefined;send('submit',{text:clue})}}>
-          <label>{board.mode==='question'?'Your answer':'Your live clue'}<textarea maxLength={180} disabled={!connected} value={clue} onChange={e=>edit(e.target.value)} /></label>
-          <div className="composer-actions"><small>{clue.length}/180 · Visible as you write</small><button disabled={!connected || !clue.trim()}>Lock clue</button></div></form>}
+        {board.question && board.phase!=='write' && !completed && <blockquote className="round-question"><small>Shared question</small><strong>{board.question}</strong></blockquote>}
         {board.phase==='vote' && <div className="vote-switch" role="group" aria-label="Voting views">
           <button aria-pressed={votePanel==='ballot'} onClick={()=>setVotePanel('ballot')}>Ballot</button>
           {board.mode!=='draw' && <button aria-pressed={votePanel==='clues'} onClick={()=>setVotePanel('clues')}>Clues</button>}

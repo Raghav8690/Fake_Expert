@@ -232,7 +232,6 @@ body:has(.game-dialog[open]) {overflow:hidden}
   .roster li {display:grid;grid-template-columns:34px minmax(0,1fr);align-content:center;gap:0 .5rem;padding:.5rem}
   .roster .portrait {grid-row:span 2;width:34px}
   .live-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
-  .live-grid article.writing {grid-column:1/-1;order:-1}
   .live-grid .current-clue {max-height:none}
   .turn-strip {border-bottom:1px solid #b5aaa0}
   .vote-switch {display:flex;gap:.25rem;padding:.25rem;margin-top:1rem;background:#ede4f4;border:1.5px solid;border-radius:10px}
@@ -273,3 +272,30 @@ body:has(.game-dialog[open]) {overflow:hidden}
 
 .brief-heading {display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 .brief-toggle {display:grid;place-items:center;min-width:44px;min-height:44px;padding:.4rem;background:var(--paper);box-shadow:none}
+
+.writer-stage {
+  margin:1rem 0 1.25rem; overflow:hidden; background:var(--paper);
+  border:2px solid var(--ink); border-radius:14px; box-shadow:4px 5px 0 var(--ink);
+}
+.pad-heading {
+  display:flex; align-items:center; gap:.75rem; padding:.65rem 1rem;
+  background:#e9e0f3; border-bottom:2px solid var(--ink);
+}
+.pad-heading .portrait {width:44px; flex:none}
+.pad-heading small {color:#564271}
+.private-room .pad-heading h2 {margin:0; font-size:1.5rem; overflow-wrap:anywhere}
+.pad-heading .timer {margin-inline-start:auto; white-space:nowrap; background:var(--lime)}
+.pad-question {padding:.7rem 1rem; margin:0; font-weight:700}
+.private-room .writer-stage .writer-paper {
+  display:block; width:100%; max-width:none; height:clamp(14rem,32vh,20rem);
+  resize:none; margin:0; padding:1rem 1rem 1rem 2.6rem; border:0; border-radius:0;
+  color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(to right,transparent 1.8rem,#dcaba8 1.8rem 1.88rem,transparent 1.88rem),
+    repeating-linear-gradient(to bottom,transparent 0 1.93rem,#ded5df 1.93rem 2rem);
+  background-position:0 0,0 1rem; font:italic clamp(1.15rem,2vw,1.45rem)/2rem Georgia,serif;
+}
+.writer-paper:focus-visible {outline-offset:-3px}
+.writer-stage .composer-actions {margin:0; padding:.6rem 1rem; border-top:1px solid #cfc4d4}
+.writer-stage[data-pad-mode="edit"] .pad-heading {background:var(--lime)}
+.writer-stage .composer-actions {min-height:3.6rem}
+.writer-stage .sketch-preview,.writer-stage .drawing-pad {border:0;border-radius:0;box-shadow:none}
