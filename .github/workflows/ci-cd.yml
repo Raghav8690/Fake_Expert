@@ -37,3 +37,33 @@ jobs:
           # An empty Wrangler environment selects the existing top-level production Worker.
           WRANGLER_ENV: ${{ github.ref_name == 'develop' && 'development' || '' }}
         run: npx --no-install wrangler deploy --env "$WRANGLER_ENV"
+
+  release-pr:
+    name: Open release pull request
+    needs: verify-and-deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Find or open the develop → main pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pulls="repos/$GITHUB_REPOSITORY/pulls"
+          pr_url=$(gh api --method GET "$pulls" -f state=open -f base=main \
+            -f head="$GITHUB_REPOSITORY_OWNER:develop" --jq '.[0].html_url // empty')
+
+          if [[ -z "$pr_url" ]]; then
+            ahead=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...develop" --jq '.ahead_by')
+            if [[ "$ahead" == 0 ]]; then
+              echo "All development commits are already on main." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            pr_url=$(gh api --method POST "$pulls" -f base=main -f head=develop \
+              -f title="Release develop to main" \
+              -f body="Playtest the changes on the development Worker before merging. Merging runs the tests and build again and deploys to production." \
+              --jq '.html_url')
+          fi
+          echo "[Review the release pull request]($pr_url)" >> "$GITHUB_STEP_SUMMARY"
