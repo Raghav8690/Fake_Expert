@@ -35,7 +35,7 @@ p,li,label {line-height:1.5;overflow-wrap:anywhere}
 .pitch small {text-transform:uppercase;letter-spacing:.06em}
 .pitch h1 {font:900 clamp(5.8rem,9.5vw,8.75rem)/.78 Georgia,serif;letter-spacing:-.095em;margin:.24em 0 .2em}
 .pitch em {color:var(--violet)}
-.pitch h1 span {color:#e78060}
+.title-dot {color:#e78060}
 .pitch p {font-size:1.1rem;max-width:33ch}
 .pitch .tagline {margin:0 0 .5rem;color:var(--violet);font:bold italic clamp(1.2rem,2.5vw,1.6rem)/1.2 Georgia,serif}
 .alt {background:var(--paper)}

@@ -1,10 +1,10 @@
-import type { PointerEvent } from 'react'
+import { useEffect, useRef, type PointerEvent } from 'react'
 import { Portrait } from './characters'
 import './home-motion.css'
 
 // The same scene is painted inside the lens so the glass magnifies the artwork beneath it.
 function EvidenceScene() {
-  return <div className="evidence-scene">
+  return <div className="evidence-scene" aria-hidden="true">
     <svg className="evidence-thread" viewBox="0 0 100 100" preserveAspectRatio="none">
       <path pathLength="1" d="M-3 78 L8 64 L34 19 L67 29 L91 13 L104 23" />
       <g><circle cx="8" cy="64" r=".85"/><circle cx="91" cy="13" r=".85"/></g>
@@ -14,30 +14,42 @@ function EvidenceScene() {
   </div>
 }
 
-function inspectPoint(event: PointerEvent<HTMLDivElement>) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const board = event.currentTarget
-  const bounds = board.getBoundingClientRect()
-  const x = (event.clientX - bounds.left) / bounds.width
-  const y = (event.clientY - bounds.top) / bounds.height
-  board.dataset.inspecting = 'true'
-  board.style.setProperty('--lens-x', `${100 * x}%`)
-  board.style.setProperty('--lens-y', `${100 * y}%`)
-}
+type BoardProps = { note: string; paused: boolean; onToggleMotion: () => void }
 
-export function EvidenceBoard({ note }: { note: string }) {
-  return <div className="board" aria-hidden="true"
+export function EvidenceBoard({ note, paused, onToggleMotion }: BoardProps) {
+  const releaseTimer = useRef<number>()
+  useEffect(() => () => window.clearTimeout(releaseTimer.current), [])
+
+  function inspectPoint(event: PointerEvent<HTMLDivElement>) {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const board = event.currentTarget
+    if (event.target instanceof Element && event.target.closest('button')) return
+    const bounds = board.getBoundingClientRect()
+    board.style.setProperty('--pointer-x', `${100 * (event.clientX - bounds.left) / bounds.width}%`)
+    board.style.setProperty('--pointer-y', `${100 * (event.clientY - bounds.top) / bounds.height}%`)
+    board.dataset.inspecting = 'true'
+    window.clearTimeout(releaseTimer.current)
+    releaseTimer.current = window.setTimeout(() => { delete board.dataset.inspecting }, 1200)
+  }
+
+  return <div className="board"
     onPointerMove={event => { if (event.pointerType === 'mouse') inspectPoint(event) }}
     onPointerDown={inspectPoint}
     onPointerLeave={event => {
       if (event.pointerType === 'mouse') {
-        event.currentTarget.style.removeProperty('--lens-x')
-        event.currentTarget.style.removeProperty('--lens-y')
+        window.clearTimeout(releaseTimer.current)
+        delete event.currentTarget.dataset.inspecting
       }
     }}>
     <EvidenceScene/>
     <div className="lens-view"><EvidenceScene/></div>
     <div className="lens-frame"><i/></div>
-    <span className="board-note">{note}</span>
+    <span className="board-note" aria-hidden="true">{note}</span>
+    <button type="button" className="motion-toggle" onClick={onToggleMotion}
+      aria-label={paused ? 'Play home animation' : 'Pause home animation'} title={paused ? 'Play animation' : 'Pause animation'}>
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+        <path fill="currentColor" d={paused ? 'M5 3 16 10 5 17Z' : 'M4 3h4v14H4zM12 3h4v14h-4z'}/>
+      </svg>
+    </button>
   </div>
 }
