@@ -40,7 +40,10 @@ function App() {
         <h1 aria-label="Fake Expert"><span className="title-fake">Fake<svg className="pencil-circle" aria-hidden="true" viewBox="0 0 240 96" preserveAspectRatio="none">
           <path pathLength="1" d="M211 15C168 -1 75 0 31 18C-14 37 0 72 47 83C104 97 203 87 229 60C250 37 225 12 183 9"/>
         </svg></span><br/><em className="title-expert">Expert</em><span className="title-dot">.</span></h1>
-        <p className="tagline"><span>Bluff the Room,</span>{' '}<span lang="hi-Latn">Sab Expert H</span></p>
+        <p className="tagline">
+          <span><span>Bluff</span> <span>the</span> <span>Room,</span></span>{' '}
+          <span lang="hi-Latn"><span>Sab</span> <span>Expert</span> <span>H</span></span>
+        </p>
         <p>One friend has a different topic. Read the live clues. Spot the fake.</p><div className="actions"><button onClick={() => setPrivateMode('create')}>Create private room →</button><button className="alt" onClick={() => setPrivateMode('join')}>Join private room</button></div></div>
       <EvidenceBoard note={caption('home',en,captionOffset)} paused={motionPaused} onToggleMotion={()=>setMotionPaused(!motionPaused)}/></div>
       <div className="lineup-title"><h2>Meet the lineup</h2><span>Pick a character to play</span></div><div className="lineup">{cast.map(([id,name,color])=><button key={id} style={{backgroundColor:color}} onClick={()=>{previewCharacter(id);setPrivateAvatar(id);setPrivateMode('create')}}><Portrait id={id}/><span>{name}</span></button>)}</div>

@@ -3,7 +3,7 @@ import { Portrait } from './characters'
 import './home-motion.css'
 
 // The same scene is painted inside the lens so the glass magnifies the artwork beneath it.
-function EvidenceScene() {
+function EvidenceScene({ note }: { note: string }) {
   return <div className="evidence-scene" aria-hidden="true">
     <svg className="evidence-thread" viewBox="0 0 100 100" preserveAspectRatio="none">
       <path pathLength="1" d="M-3 78 L8 64 L34 19 L67 29 L91 13 L104 23" />
@@ -11,6 +11,7 @@ function EvidenceScene() {
     </svg>
     <div className="pin-photo second"><Portrait id="bunty" mood="happy"/><b>Bunty</b></div>
     <div className="pin-photo first"><Portrait id="chintu" mood="suspicious"/><b>Detective Chintu</b></div>
+    <span className="board-note">{note}</span>
   </div>
 }
 
@@ -41,10 +42,9 @@ export function EvidenceBoard({ note, paused, onToggleMotion }: BoardProps) {
         delete event.currentTarget.dataset.inspecting
       }
     }}>
-    <EvidenceScene/>
-    <div className="lens-view"><EvidenceScene/></div>
+    <EvidenceScene note={note}/>
+    <div className="lens-view"><EvidenceScene note={note}/></div>
     <div className="lens-frame"><i/></div>
-    <span className="board-note" aria-hidden="true">{note}</span>
     <button type="button" className="motion-toggle" onClick={onToggleMotion}
       aria-label={paused ? 'Play home animation' : 'Pause home animation'} title={paused ? 'Play animation' : 'Pause animation'}>
       <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
