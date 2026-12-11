@@ -17,17 +17,18 @@ export const clips = {
   'oh-shit_4': 'Oh Shit',
   'original-fah': 'Original Fah',
   'what-a-good-boy': 'What a Good Boy',
-  'among-us-role-reveal-sound': 'Among Us Role Reveal'
+  'among-us-role-reveal-sound': 'Among Us Role Reveal',
+  'vaste-gana-hoiyeinnn': 'Vaste Gana Hoiyeinn'
 } as const
 
 export type Clip = keyof typeof clips
-export function isClip(value:unknown): value is Clip {
-  return typeof value==='string' && Object.hasOwn(clips,value)
+export function isClip(value: unknown): value is Clip {
+  return typeof value === 'string' && Object.hasOwn(clips, value)
 }
-export const characterClips = new Map<string,Clip>([
-  ['ACP-pendulum','cid-acp-mc'],
-  ['despression!!','depression-indian'],
-  ['laudene bhujyam..','modi-ji-bhojyam'],
-  ['jonny bhai','modi-ji-bkl'],
-  ['Binod Badmash','aree-babre']
+export const characterClips = new Map<string, Clip>([
+  ['ACP-pendulum', 'cid-acp-mc'],
+  ['despression!!', 'depression-indian'],
+  ['laudene bhujyam..', 'modi-ji-bhojyam'],
+  ['jonny bhai', 'modi-ji-bkl'],
+  ['Binod Badmash', 'aree-babre']
 ])
