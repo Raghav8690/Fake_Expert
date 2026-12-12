@@ -1,0 +1,112 @@
+:root {
+  --ink: #2e2732;
+  --paper: #fffaed;
+  --purple: #645193;
+  --lime: #dcf39b;
+  --tomato: #eb9279;
+  --lilac: #bcadd5;
+}
+* { box-sizing: border-box }
+html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Liberation Sans", sans-serif }
+#reel, .scene { position: absolute; inset: 0; overflow: hidden; width: 1080px; height: 1920px }
+.scene {
+  background-color: var(--paper);
+  background-image: radial-gradient(#39212c27 1.8px, transparent 2px);
+  background-size: 14px 14px;
+}
+.scene:not(#home) { visibility: hidden }
+.violet { background-color: var(--lilac) }
+.lime { background-color: #e0efbc }
+.coral { background-color: #f3a58e }
+.night { background-color: var(--ink); color: var(--paper); background-image: radial-gradient(#fffaed20 1.5px, transparent 2px) }
+.rail { position: absolute; display: flex; align-items: center; gap: 18px; top: 134px; left: 85px; right: 124px; height: 75px }
+.rail img { width: 70px; height: 70px; border-radius: 14px }
+.rail b { font: bold italic 46px Georgia,"Liberation Serif",serif; letter-spacing: -2px }
+.rail span { flex: 1; height: 3px; margin-left: 10px; background: currentColor }
+.rail small { font: bold 25px "Liberation Mono", monospace; text-transform: uppercase; letter-spacing: 2px }
+h1 { position: absolute; margin: 0; left: 66px; top: 272px; width: 892px; font: 700 106px/.96 Georgia,"Liberation Serif",serif; text-align: center; letter-spacing: -5px }
+h1 em { color: var(--purple) }
+.night h1 em { color: var(--lime) }
+.shot, .window, .poster, .drawpad, .token, .seal, .sticker, .ticket { position: absolute; color: var(--ink) }
+.shot { z-index: 1; box-shadow: 9px 12px var(--ink); border-radius: 24px; overflow: hidden; background: var(--paper) }
+.shot>img, .window>img { display: block; width: 100%; height: auto }
+.window { overflow: hidden; border: 4px solid var(--ink); border-radius: 36px; box-shadow: 10px 12px var(--ink); background: var(--paper) }
+.thumb { position: absolute; width: 98px; height: 98px; margin: -49px; z-index: 8; border-radius: 50%; background: #fffcf0aa; border: 7px solid #6c3684; box-shadow: 0 0 0 5px #fff7e6; opacity: 0 }
+.thumb:after { content: ""; position: absolute; inset: 22px; background: #713a8c; border-radius: 100% }
+.poster { z-index: 2; background: #fffdf6; padding: 16px; border: 4px solid var(--ink); box-shadow: 11px 14px var(--ink); text-align: center }
+.poster:before { content: ""; position: absolute; z-index: 1; top: -28px; width: 38%; left: 31%; height: 54px; background: #f4ce85dd; transform: rotate(-5deg); border: 1px solid #99764d }
+.poster strong { display: block; font: italic bold 52px/1.2 Georgia,"Liberation Serif",serif; margin-top: 12px }
+.portrait { display: block; width: 100%; height: calc(100% - 77px); overflow: hidden; background: #f2c369 }
+.portrait span { display: none }
+.portrait svg, .portrait img { width: 100%; height: 100%; object-fit: cover; display: block }
+.portrait svg { padding-top: 12px }
+.night .poster, .night .shot { box-shadow: 10px 12px var(--purple) }
+.sticker, .seal, .ticket { z-index: 3; text-align: center; background: var(--lime); border: 4px solid var(--ink); padding: 14px 22px; box-shadow: 6px 8px var(--ink); font: italic bold 50px "Liberation Serif",serif }
+.seal { color: #942f36; background: var(--paper); border: 9px double currentColor; box-shadow: none; font: 700 59px "Liberation Mono",monospace; text-transform: uppercase }
+.ticket { font: bold 39px "Liberation Mono",monospace; letter-spacing: 1px }
+.subtitle { position: absolute; z-index: 7; top: 1338px; left: 65px; width: 878px; height: 203px; display: flex; flex-direction: column; align-items: center; justify-content: center }
+.subtitle span { white-space: nowrap; font-size: 52px; line-height: 1.17; padding: 9px 22px; background: var(--ink); color: var(--paper); border-radius: 14px; font-weight: 700; letter-spacing: -1.1px }
+.subtitle span+span { margin-top: -4px; color: var(--lime) }
+.night .subtitle span { background: var(--paper); color: var(--ink) }
+.night .subtitle span+span { color: #564182 }
+.progress { position: absolute; z-index: 10; top: 1600px; left: 106px; width: 795px; height: 9px; background: #927eae4d; border-radius: 10px; overflow: hidden }
+.progress div { height: 100%; background: #8964bc; transform-origin: left center }
+#home .window { border-radius: 32px }
+#home .window img { width: 100%; transform-origin: 31% 49% }
+#home .tape { position: absolute; z-index: 2; left: 383px; top: 66px; width: 240px; height: 54px; background: #f3ca80de; transform: rotate(-4deg) }
+#clue .shot, #offer .shot { box-shadow: 8px 12px #3a2d3b }
+.mask { position: absolute; background: #fffaed }
+#clue .answer, #offer .answer { top: 29.5%; height: 6.2%; left: 11%; width: 56%; transform-origin: right }
+#clue .count, #offer .count { left: 2%; bottom: 4.3%; width: 18%; height: 5%; font: bold 25px/1.8 "Liberation Mono",monospace; text-align: center }
+#clue .blocked { position: absolute; bottom: 1.7%; left: 64%; width: 32%; height: 10.9%; border-radius: 12px; background: #fffaed88 }
+#offer .seconds { position: absolute; top: 4.3%; right: 6%; padding: 1px 8px; font: 700 32px "Liberation Sans",sans-serif; background: var(--lime) }
+#offer .scribble { position: absolute; inset: 24% auto auto 8%; width: 58%; height: 17%; overflow: visible }
+#offer .scribble path { fill: none; stroke-width: 6px; stroke: #b03940; stroke-linecap: round }
+.chat-cover { position: absolute; width: 87%; left: 7%; top: 37%; height: 39%; background: #f4efe7; transform-origin: bottom }
+#chat .tagline { position: absolute; width: 890px; left: 63px; top: 1207px; text-align: center; font: italic 700 54px Georgia,"Liberation Serif",serif; color: var(--purple) }
+.drawpad { top: 469px; left: 95px; width: 816px; padding: 32px; background: #eee8f7; border: 4px solid var(--ink); border-radius: 32px; box-shadow: 10px 12px var(--ink) }
+.drawpad img { width: 100%; display: block }
+.drawpad svg { width: 100%; background: #fff; margin-top: 20px; display: block; border: 3px solid var(--ink); border-radius: 18px }
+.drawpad path { stroke-linecap: round; stroke-linejoin: round }
+.radial { position: absolute; inset: -500px; background: repeating-conic-gradient(from 10deg at 51% 44%,transparent 0 10deg,#ffffff35 10deg 19deg) }
+.burst { position: absolute; left: 77px; width: 866px; top: 1112px; display: flex; align-items: center; justify-content: center; gap: 13px; height: 146px }
+.burst i { width: 19px; height: 108px; border-radius: 10px; background: var(--ink) }
+.night .burst i { background: var(--lime) }
+#sus .poster { box-shadow: 10px 13px #201921 }
+#escape .seal { font-size: 72px }
+#end h1 { font-size: 155px; top: 845px; line-height: .84; letter-spacing: -9px }
+#end .logo { position: absolute; left: 238px; top: 237px; width: 526px; height: 526px; border-radius: 55px; border: 5px solid var(--ink); box-shadow: 10px 13px var(--ink); transform: rotate(-5deg) }
+#end .cta { position: absolute; left: 165px; width: 690px; top: 1170px; text-align: center; font: bold 49px "Liberation Sans",sans-serif; padding: 24px; background: var(--lime); border: 4px solid var(--ink); border-radius: 20px; box-shadow: 8px 9px var(--ink) }
+.subtitle { top: 265px; height: 182px }
+.subtitle span { font-size: 50px }
+#home .tape { top: 453px }
+h1 { top: 486px; font-size: 96px }
+.drawpad { top: 633px }
+#offer .seconds { right: 5.1%; top: 5%; width: 12%; height: 5.3%; padding: 0; display: grid; place-items: center; font-size: 30px }
+#chat .tagline { top: 1418px }
+.burst { top: 1326px }
+#end .logo { top: 492px; width: 476px; height: 476px; left: 265px }
+#end h1 { top: 1020px; font-size: 148px }
+#end .cta { top: 1332px }
+/* Leave the lower third clear for Instagram's account controls. */
+.rail { top: 126px }
+.rail small { font-size: 28px }
+.progress { top: 1710px }
+#real .poster, #fake .poster { margin-top: -44px; width: 389px !important; height: 435px !important; left: 310px !important }
+#real .shot, #fake .shot { top: 947px !important }
+#clue .shot, #offer .shot { transform-origin: top center }
+#chat .tagline { display: none }
+#reaction .poster { margin-top: -10px }
+#reaction .shot { top: 880px !important }
+#escape .seal { top: 1086px !important; left: 255px !important; font-size: 63px }
+#escape .poster { top: 643px !important; height: 397px !important; width: 366px !important; left: 330px !important }
+#end .logo { width: 352px; height: 352px; left: 330px; top: 462px }
+#end h1 { top: 873px; font-size: 116px; letter-spacing: -6px }
+#end .cta { top: 1116px; padding: 18px }
+#vote h1 { top: 462px }
+#vote .shot { top: 581px !important; width: 750px !important; left: 130px !important }
+#caught .shot { top: 600px !important; width: 658px !important; left: 174px !important }
+#draw .drawpad { top: 612px; width: 764px; left: 120px }
+#lobby .sticker { top: 515px !important; left: 425px !important; font-size: 44px }
+#lobby .window { height: 894px !important }
+#lobby .thumb { top: 80% !important }

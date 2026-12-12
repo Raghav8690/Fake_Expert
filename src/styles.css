@@ -10,7 +10,7 @@ button {background:var(--lime); border:1.5px solid var(--ink);border-radius:8px;
 button:hover:enabled {filter:brightness(1.045);transform:translateY(-1px)}
 button:active:enabled {transform:translate(1px,2px);box-shadow:none}
 button:disabled {opacity:.55;cursor:default}
-button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {outline:3px solid #176cbe;outline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {outline:3px solid #176cbe;outline-offset:3px}
 header {display:flex;align-items:center;justify-content:space-between;background:var(--paper);border-bottom:2px solid var(--ink);padding:12px max(4vw,calc((100vw - 1140px)/2))}
 .brand {display:flex;align-items:center;gap:.6rem;font-family:Georgia,serif;font-style:italic;font-weight:900;font-size:1.55rem;letter-spacing:-.06em}
 .brand-logo {display:block;width:clamp(38px,5vw,52px);height:auto;border-radius:8px}
@@ -37,6 +37,8 @@ p,li,label {line-height:1.5;overflow-wrap:anywhere}
 .pitch em {color:var(--violet)}
 .title-dot {color:#e78060}
 .pitch p {font-size:1.1rem;max-width:33ch}
+.feedback-link {display:inline-flex;align-items:center;gap:.3rem;min-height:44px;margin-top:.6rem;color:var(--violet);font-size:.95rem;font-weight:700;text-underline-offset:.2em}
+.feedback-link:hover {color:var(--ink)}
 .pitch .tagline {margin:0 0 .5rem;color:var(--violet);font:bold italic clamp(1.2rem,2.5vw,1.6rem)/1.2 Georgia,serif}
 .alt {background:var(--paper)}
 .board {position:relative;min-height:355px;isolation:isolate;overflow:hidden;border-left:2px solid;background-color:#bcadd5;background-image:radial-gradient(#71618060 1px,transparent 1.5px);background-size:8px 8px}

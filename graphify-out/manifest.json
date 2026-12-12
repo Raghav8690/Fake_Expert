@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "src/main.tsx": {
-    "mtime": 1796887751.001373,
-    "seen": 1796991114.1714017,
-    "ast_hash": "bf355b7e19a9b577a28194c79c63ee23",
+    "mtime": 1797068514.459914,
+    "seen": 1797068522.7390504,
+    "ast_hash": "87e4f6e42cbd00e1b61aaa194a5b04b8",
     "semantic_hash": ""
   },
   "src/room-cache.ts": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "src/styles.css": {
-    "mtime": 1796900789.3320758,
-    "seen": 1796991114.1714044,
-    "ast_hash": "c9a8a9a0ace302f25ef5db18ce30b93b",
+    "mtime": 1797068514.5109138,
+    "seen": 1797068522.7390544,
+    "ast_hash": "7027dda2adb1171b32d55be243850413",
     "semantic_hash": ""
   },
   "tests/unit/game.test.mjs": {
@@ -240,9 +240,9 @@
     "semantic_hash": ""
   },
   "docs/private-room/lifecycle.html": {
-    "mtime": 1796991273.088784,
-    "seen": 1797049470.9252615,
-    "ast_hash": "4dbfae3d8486e9b653bd300d2be3d1e9",
+    "mtime": 1797059652.7802098,
+    "seen": 1797067952.449537,
+    "ast_hash": "2aa4d0155c8847ecce5a57fa4c63046b",
     "semantic_hash": ""
   },
   "index.html": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "docs/private-room/implementation.html": {
-    "mtime": 1796991212.3919482,
-    "seen": 1797049470.9252598,
-    "ast_hash": "f4049533146793888b66463f3fc25333",
+    "mtime": 1797063603.2399476,
+    "seen": 1797067952.4495358,
+    "ast_hash": "2ff59f461888c4858889e14c06d3dcf8",
     "semantic_hash": ""
   },
   "brag-output/composition/assets/characters/ACP-pendulum.webp": {
@@ -549,6 +549,168 @@
     "mtime": 1797049552.8943415,
     "seen": 1797049574.9271746,
     "ast_hash": "335997c2ec27e3dde7bc22851127d1ac",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/gsap.min.js": {
+    "mtime": 1797067146.6027238,
+    "seen": 1797067952.4494586,
+    "ast_hash": "ff86cb553ce59ae0ba7ece604333b233",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/hyperframes.json": {
+    "mtime": 1797067492.1895108,
+    "seen": 1797067952.4494615,
+    "ast_hash": "1782f5dbec0af5b6faa2982d1c7067bf",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/reel.css": {
+    "mtime": 1797067667.9200044,
+    "seen": 1797067952.4494634,
+    "ast_hash": "b8625fb966a4efee7aeb67aa1cf7401d",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/brag-plan.md": {
+    "mtime": 1797067150.8717089,
+    "seen": 1797067952.4495287,
+    "ast_hash": "f02a3c9a5f704e3f2bba744f921be64c",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/index.html": {
+    "mtime": 1797067667.9198859,
+    "seen": 1797067952.4495301,
+    "ast_hash": "dfe57680e9fa262ec8b8a0599202c73d",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/share-copy.txt": {
+    "mtime": 1797067846.9305162,
+    "seen": 1797067952.449531,
+    "ast_hash": "06cafd49654aba0d8b11658560cd81ef",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/ACP-pendulum.webp": {
+    "mtime": 1797067146.618927,
+    "seen": 1797067952.449552,
+    "ast_hash": "4ac6a5ce72c81d4655c6f83a53cf704f",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/Binod Badmash.webp": {
+    "mtime": 1797067146.619639,
+    "seen": 1797067952.4495537,
+    "ast_hash": "5c32b997203867c79726254d91366cc1",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/chat.png": {
+    "mtime": 1797067146.6160104,
+    "seen": 1797067952.4495552,
+    "ast_hash": "89c76baa29726e8b51d2e1e55e825e93",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/clue.png": {
+    "mtime": 1797067146.6133726,
+    "seen": 1797067952.4495566,
+    "ast_hash": "22662921e06b27e0072420c0084182b9",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/create.png": {
+    "mtime": 1797067146.6129699,
+    "seen": 1797067952.4495578,
+    "ast_hash": "812c120656bf50bc3e578194d654b69d",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/fake.png": {
+    "mtime": 1797067146.61329,
+    "seen": 1797067952.449559,
+    "ast_hash": "7cf57005612ba59f86753c2fb66e2d36",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/home.png": {
+    "mtime": 1797067146.6117237,
+    "seen": 1797067952.4495604,
+    "ast_hash": "fbefc0218c2bfa39ada90739acaaa5cb",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/jonny bhai.webp": {
+    "mtime": 1797067146.6197238,
+    "seen": 1797067952.4495614,
+    "ast_hash": "ebf1a8b8b5133973539b24c40a0b5153",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/lobby.png": {
+    "mtime": 1797067146.613118,
+    "seen": 1797067952.4495628,
+    "ast_hash": "a85942dd4e21a77310054bffa4e00b38",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/locked1.png": {
+    "mtime": 1797067471.6413562,
+    "seen": 1797067952.4495642,
+    "ast_hash": "2b288fe7df90d81820ff740157eedc81",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/locked2.png": {
+    "mtime": 1797067471.641461,
+    "seen": 1797067952.4495654,
+    "ast_hash": "150b83bd979bb0127a61e52f7fa182ce",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/locked3.png": {
+    "mtime": 1797067471.6415563,
+    "seen": 1797067952.4495666,
+    "ast_hash": "8425540125c6504af26e05316428f307",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/logo.webp": {
+    "mtime": 1797067146.6037238,
+    "seen": 1797067952.449568,
+    "ast_hash": "135b6e13369206fd5d9b564b92a370a7",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/reaction.png": {
+    "mtime": 1797067146.6161225,
+    "seen": 1797067952.4495692,
+    "ast_hash": "653eed78eabb8445aa7ae953381e5c83",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/real.png": {
+    "mtime": 1797067146.6132169,
+    "seen": 1797067952.4495707,
+    "ast_hash": "9e907177c38c8bc8212f75a0c9d90392",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/result.png": {
+    "mtime": 1797067146.616329,
+    "seen": 1797067952.4495718,
+    "ast_hash": "5bc5353e0887dc821cfa25f6d058fa40",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/tools.png": {
+    "mtime": 1797067146.6147237,
+    "seen": 1797067952.449573,
+    "ast_hash": "cba1625c49b9d3bec4dc2e96c21fa86c",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/vote.png": {
+    "mtime": 1797067146.6162179,
+    "seen": 1797067952.4495745,
+    "ast_hash": "5da92824050158a591564ac2a059dda3",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/cover.jpg": {
+    "mtime": 1797067934.9305751,
+    "seen": 1797067952.4495757,
+    "ast_hash": "c3f75decb17b3026a2dc6e8063e3d034",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/Fake-Expert-Reel.mp4": {
+    "mtime": 1797067930.4292848,
+    "seen": 1797067952.4495983,
+    "ast_hash": "435da1bb37cc0137cb8ea6de58843553",
+    "semantic_hash": ""
+  },
+  "brag-output/reel/composition/assets/narration.mp3": {
+    "mtime": 1797067150.8687088,
+    "seen": 1797067952.4496,
+    "ast_hash": "0b67833cb73ed4bc7449583415ded271",
     "semantic_hash": ""
   },
   "package-lock.json": {

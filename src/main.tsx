@@ -63,7 +63,16 @@ function App() {
           <span><span>Bluff</span> <span>the</span> <span>Room,</span></span>{' '}
           <span lang="hi-Latn"><span>Sab</span> <span>Expert</span> <span>H</span></span>
         </p>
-        <p>One friend has a different topic. Read the live clues. Spot the fake.</p><div className="actions"><button onClick={() => setPrivateMode('create')}>Create private room →</button><button className="alt" onClick={() => setPrivateMode('join')}>Join private room</button></div></div>
+        <p>One friend has a different topic. Read the live clues. Spot the fake.</p>
+        <div className="actions">
+          <button onClick={() => setPrivateMode('create')}>Create private room →</button>
+          <button className="alt" onClick={() => setPrivateMode('join')}>Join private room</button>
+        </div>
+        <a className="feedback-link" href="https://wa.me/918690616629?text=Hi%21%20I%20have%20feedback%20about%20Fake%20Expert."
+          target="_blank" rel="noopener noreferrer">
+          Feedback on WhatsApp <span aria-hidden="true">↗</span>
+        </a>
+      </div>
       <EvidenceBoard note={caption('home',en,captionOffset)} paused={motionPaused} onToggleMotion={()=>setMotionPaused(!motionPaused)}/></div>
       <div className="lineup-title"><h2>Meet the lineup</h2><span>Pick a character to play</span></div><div className="lineup">{cast.map(([id,name,color])=><button key={id} style={{backgroundColor:color}} onClick={()=>{previewCharacter(id);setPrivateAvatar(id);setPrivateMode('create')}}><Portrait id={id}/><span>{name}</span></button>)}</div>
       <details><summary>How to play</summary>
