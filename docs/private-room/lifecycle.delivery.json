@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "36d3b2d9-c18f-42e0-9d3b-9fa6df1cb8ce",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "/home/rahul/Projects/Fake_Expert/docs/private-room/lifecycle.json",
+  "output": "/home/rahul/Projects/Fake_Expert/docs/private-room/lifecycle.html",
+  "specification": {
+    "sha256": "65a32c96c61b64a55cbc849ca391076a34d4c32ba126d9df99f37dcb58fb91bc",
+    "bytes": 8194
+  },
+  "artifact": {
+    "sha256": "17ebf1004f601a80e2522f33f5b2b9edb07b243dad39cfc6ddc09874449a6ee1",
+    "bytes": 940549
+  }
+}
