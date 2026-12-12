@@ -1,17 +1,17 @@
 # Graph Report - Fake_Expert  (2026-12-12)
 
 ## Corpus Check
-- 53 files · ~118,159 words
+- 50 files · ~110,948 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .bak 1, .jsonc 1)
+- Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .jsonc 1)
 
 ## Summary
-- 480 nodes · 899 edges · 22 communities (20 shown, 2 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.87)
+- 601 nodes · 1142 edges · 34 communities (31 shown, 3 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 26 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f43bfe06`
+- Built from commit: `a1fed9a8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -38,6 +38,18 @@
 - zb
 - brag-plan.md
 - composition-brief.md
+- reel/composition/assets/gsap.min.js
+- Tween
+- ce
+- reel/composition/hyperframes.json
+- na
+- la
+- From “Create private room” to final standings
+- fb
+- Za
+- Nc
+- zb
+- Fake Expert · The discount case
 
 ## God Nodes (most connected - your core abstractions)
 1. `PrivateRoom()` - 25 edges
@@ -46,10 +58,10 @@
 4. `Codex — Token Optimization Without Sacrificing Code Quality` - 15 edges
 5. `App()` - 14 edges
 6. `occupants()` - 14 edges
-7. `Tween()` - 13 edges
-8. `Portrait()` - 13 edges
-9. `depart()` - 12 edges
-10. `Fake Expert — Desi Meme, Character & Animation Guide` - 12 edges
+7. `Portrait()` - 13 edges
+8. `Tween()` - 13 edges
+9. `Tween()` - 13 edges
+10. `depart()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Feature-by-feature match trace` --references--> `beginWriting()`  [INFERRED]
@@ -66,7 +78,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (22 total, 2 thin omitted)
+## Communities (34 total, 3 thin omitted)
 
 ### Community 0 - "PrivateRoom.tsx"
 Cohesion: 0.07
@@ -101,8 +113,8 @@ Cohesion: 0.05
 Nodes (37): Coding style and tests, Commits and pull requests, Development commands, Project structure, Repository Guidelines, 10. Final implementation decision, 1. Product direction, 2. Simplify room configuration (+29 more)
 
 ### Community 8 - "DrawingPad.tsx"
-Cohesion: 0.14
-Nodes (20): Follow one elimination, From “Create private room” to final standings, How the first player gets a lobby, What changes when someone leaves, What happens to a click during play, Who can see each piece of data?, LiveDrawing, maxCoordinates (+12 more)
+Cohesion: 0.22
+Nodes (14): LiveDrawing, maxCoordinates, maxStrokes, Sketch, Stroke, Tool, tools, validStroke() (+6 more)
 
 ### Community 9 - "gsap.min.js"
 Cohesion: 0.06
@@ -148,20 +160,64 @@ Nodes (4): ja(), Lc(), Nc(), ub()
 Cohesion: 0.50
 Nodes (4): ta(), x(), xa(), zb()
 
+### Community 22 - "reel/composition/assets/gsap.min.js"
+Cohesion: 0.06
+Nodes (17): Gc(), Hc(), he(), ia(), Md(), Nd(), oa(), Od() (+9 more)
+
+### Community 23 - "Tween"
+Cohesion: 0.18
+Nodes (21): _a(), _assertThisInitialized(), cb(), cc(), Fo(), ga(), gb(), hb() (+13 more)
+
+### Community 24 - "ce"
+Cohesion: 0.22
+Nodes (14): Ae(), ce(), $d(), ee(), ha(), ka(), le(), me() (+6 more)
+
+### Community 25 - "reel/composition/hyperframes.json"
+Cohesion: 0.20
+Nodes (9): authoringSkill, media, autoProxy, paths, assets, blocks, components, registry (+1 more)
+
+### Community 26 - "na"
+Cohesion: 0.25
+Nodes (6): Aa(), Ca(), na(), Vb(), wb(), Xb()
+
+### Community 27 - "la"
+Cohesion: 0.47
+Nodes (6): Animation(), Da(), la(), ma(), Ua(), Va()
+
+### Community 28 - "From “Create private room” to final standings"
+Cohesion: 0.33
+Nodes (6): Follow one elimination, From “Create private room” to final standings, How the first player gets a lobby, What changes when someone leaves, What happens to a click during play, Who can see each piece of data?
+
+### Community 29 - "fb"
+Cohesion: 0.40
+Nodes (5): Context(), Db(), Eb(), fb(), Lw()
+
+### Community 30 - "Za"
+Cohesion: 0.40
+Nodes (5): kb(), ob(), ra(), rb(), Za()
+
+### Community 31 - "Nc"
+Cohesion: 0.50
+Nodes (4): ja(), Lc(), Nc(), ub()
+
+### Community 32 - "zb"
+Cohesion: 0.50
+Nodes (4): ta(), x(), xa(), zb()
+
 ## Knowledge Gaps
-- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `PrivateRoom.tsx` to `DrawingPad.tsx`, `package.json`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `App()` (e.g. with `soundEnabled()` and `unlockAudio()`) actually correct?**
   _`App()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `PrivateRoom.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.06954954954954955 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07157894736842105 - nodes in this community are weakly interconnected._
 - **Why does `Fake Expert — Game Design & Development Guide` connect `Fake Expert — Game Design & Development Guide` to `Fake Expert — Essential Improvements & Simplified MVP`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
 - **Should `private-match.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11043771043771043 - nodes in this community are weakly interconnected._
 - **Should `release-pr` be split into smaller, more focused modules?**
