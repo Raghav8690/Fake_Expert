@@ -1,17 +1,17 @@
 # Graph Report - Fake_Expert  (2026-12-12)
 
 ## Corpus Check
-- 50 files · ~110,948 words
+- 51 files · ~113,409 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .jsonc 1)
 
 ## Summary
-- 601 nodes · 1142 edges · 34 communities (31 shown, 3 thin omitted)
+- 604 nodes · 1158 edges · 35 communities (32 shown, 3 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 26 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a1fed9a8`
+- Built from commit: `315d5bb4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -50,14 +50,15 @@
 - Nc
 - zb
 - Fake Expert · The discount case
+- Fake Expert
 
 ## God Nodes (most connected - your core abstractions)
 1. `PrivateRoom()` - 25 edges
 2. `Fake Expert — Game Design & Development Guide` - 17 edges
 3. `act()` - 15 edges
 4. `Codex — Token Optimization Without Sacrificing Code Quality` - 15 edges
-5. `App()` - 14 edges
-6. `occupants()` - 14 edges
+5. `occupants()` - 14 edges
+6. `App()` - 14 edges
 7. `Portrait()` - 13 edges
 8. `Tween()` - 13 edges
 9. `Tween()` - 13 edges
@@ -66,35 +67,35 @@
 ## Surprising Connections (you probably didn't know these)
 - `Feature-by-feature match trace` --references--> `beginWriting()`  [INFERRED]
   docs/private-room/README.md → worker/game/private-match.ts
-- `Feature-by-feature match trace` --references--> `finishGame()`  [INFERRED]
-  docs/private-room/README.md → worker/game/private-match.ts
 - `Feature-by-feature match trace` --references--> `startGame()`  [INFERRED]
   docs/private-room/README.md → worker/game/private-match.ts
-- `DrawingRelay` --references--> `LiveDrawing`  [EXTRACTED]
-  worker/game/live-drawing.ts → shared/drawing.ts
-- `PrivateRoom()` --calls--> `isClip()`  [EXTRACTED]
-  src/PrivateRoom.tsx → shared/sounds.ts
+- `Feature-by-feature match trace` --references--> `finishGame()`  [INFERRED]
+  docs/private-room/README.md → worker/game/private-match.ts
+- `match()` --calls--> `act()`  [EXTRACTED]
+  tests/unit/private-match.test.mjs → worker/game/private-match.ts
+- `match()` --calls--> `room()`  [EXTRACTED]
+  tests/unit/private-match.test.mjs → worker/game/private-match.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (34 total, 3 thin omitted)
+## Communities (35 total, 3 thin omitted)
 
 ### Community 0 - "PrivateRoom.tsx"
-Cohesion: 0.07
-Nodes (51): react, cast, illustratedCast, portraitFiles, uploadedCast, View, characterClips, Clip (+43 more)
+Cohesion: 0.08
+Nodes (50): react, cast, illustratedCast, portraitFiles, uploadedCast, View, characterClips, Clip (+42 more)
 
 ### Community 1 - "private-match.ts"
-Cohesion: 0.11
-Nodes (37): Feature-by-feature match trace, ClueMode, Entry, Message, Phase, Player, Round, VoteResult (+29 more)
+Cohesion: 0.09
+Nodes (42): Feature-by-feature match trace, LiveDrawing, Stroke, validStroke(), ClueMode, Entry, Message, Phase (+34 more)
 
 ### Community 2 - "release-pr"
 Cohesion: 0.06
 Nodes (37): concurrency, cancel-in-progress, group, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, GH_TOKEN, WRANGLER_ENV, jobs (+29 more)
 
 ### Community 3 - "Fake Expert — Desi Meme, Character & Animation Guide"
-Cohesion: 0.06
-Nodes (32): 10. Recommended build order and acceptance checklist, 11. Final product direction, 1. Purpose and scope, 2. Indian meme inspiration library, 3. Original playable character roster, 4. Entertainment across the existing game loop, 5. Hinglish dialogue and caption bank, 6. Reaction stickers and animation plan (+24 more)
+Cohesion: 0.07
+Nodes (28): 10. Recommended build order and acceptance checklist, 11. Final product direction, 1. Purpose and scope, 2. Indian meme inspiration library, 3. Original playable character roster, 4. Entertainment across the existing game loop, 5. Hinglish dialogue and caption bank, 6. Reaction stickers and animation plan (+20 more)
 
 ### Community 4 - "package.json"
 Cohesion: 0.09
@@ -113,8 +114,8 @@ Cohesion: 0.05
 Nodes (37): Coding style and tests, Commits and pull requests, Development commands, Project structure, Repository Guidelines, 10. Final implementation decision, 1. Product direction, 2. Simplify room configuration (+29 more)
 
 ### Community 8 - "DrawingPad.tsx"
-Cohesion: 0.22
-Nodes (14): LiveDrawing, maxCoordinates, maxStrokes, Sketch, Stroke, Tool, tools, validStroke() (+6 more)
+Cohesion: 0.25
+Nodes (12): maxCoordinates, maxStrokes, Sketch, Tool, tools, DrawingPad(), coords(), down() (+4 more)
 
 ### Community 9 - "gsap.min.js"
 Cohesion: 0.06
@@ -204,6 +205,10 @@ Nodes (4): ja(), Lc(), Nc(), ub()
 Cohesion: 0.50
 Nodes (4): ta(), x(), xa(), zb()
 
+### Community 34 - "Fake Expert"
+Cohesion: 0.50
+Nodes (4): Fake Expert, GitHub Actions deployments, One-time setup, Run locally
+
 ## Knowledge Gaps
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -211,16 +216,16 @@ Nodes (4): ta(), x(), xa(), zb()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `PrivateRoom.tsx` to `DrawingPad.tsx`, `package.json`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `App()` (e.g. with `soundEnabled()` and `unlockAudio()`) actually correct?**
-  _`App()` has 3 INFERRED edges - model-reasoned connections that need verification._
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Should `PrivateRoom.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07157894736842105 - nodes in this community are weakly interconnected._
-- **Why does `Fake Expert — Game Design & Development Guide` connect `Fake Expert — Game Design & Development Guide` to `Fake Expert — Essential Improvements & Simplified MVP`?**
-  _High betweenness centrality (0.008) - this node is a cross-community bridge._
+  _Cohesion score 0.07629107981220658 - nodes in this community are weakly interconnected._
 - **Should `private-match.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11043771043771043 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Should `release-pr` be split into smaller, more focused modules?**
   _Cohesion score 0.05832147937411095 - nodes in this community are weakly interconnected._
 - **Should `Fake Expert — Desi Meme, Character & Animation Guide` be split into smaller, more focused modules?**
-  _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._
+- **Should `package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.08994708994708994 - nodes in this community are weakly interconnected._
+- **Should `Fake Expert — Game Design & Development Guide` be split into smaller, more focused modules?**
+  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
