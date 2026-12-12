@@ -1,5 +1,6 @@
 import type { ClueMode, Message, Phase, Player, Round, View, VoteResult } from '../../shared/private-room.ts'
 import { pairs } from '../content/pairs.ts'
+import { questions } from '../content/questions.ts'
 
 type Seat = Player & { credential:string; recovery?:string; offlineUntil?:number; eliminatedIn?:number; savedVote?:{turn:number;target:string} }
 export type Room = {
@@ -9,6 +10,7 @@ export type Room = {
   lastVote?:VoteResult
   writer?:string
   runoffCandidates?:string[]
+  usedQuestions?:string[]
   game?:number; mode?:ClueMode; question?:string; scores?:Record<string,number>; awards?:Record<string,number>; departed?:string[]
 }
 export function room(now:number):Room {
@@ -22,13 +24,16 @@ function pick<T>(items:T[]) {
 function beginWriting(r:Room, now:number) {
   let available=pairs.map((_,i)=>i).filter(i=>!r.deck.includes(i))
   if (!available.length) available=pairs.map((_,i)=>i).filter(i=>i!==r.deck.at(-1))
-  r.deck.push(pick(available))
+  const index=pick(available)
+  r.deck.push(index)
   r.flipped=pick([true,false])
   r.step++; r.phase='write'
-  const prompts=['What would remind someone of your topic?', 'Where might it show up in a story?',
-    'What would make it a surprise?', 'What would you compare it to?', 'How would you describe it in a review?',
-    'What detail would a friend remember?', 'When might it catch your attention?']
-  r.question=r.mode==='question'?pick(prompts.filter(q=>q!==r.question)):''
+  if(r.mode==='question'){
+    const [,,theme]=pairs[index]
+    const used=r.usedQuestions ??= []
+    r.question=pick(questions[theme].filter(q=>q!==r.question && !used.includes(q)))
+    used.push(r.question)
+  }else r.question=''
   r.board.push({number:r.board.length+1,entries:r.players.filter(p=>p.active)
     .map(p=>({id:p.id,text:'',locked:false,edited:0}))})
   nextWriter(r,now)
@@ -118,6 +123,7 @@ function startGame(r:Room,now:number) {
   r.fake=pick(seats.filter(p=>p.id!==r.fake)).id
   for(const p of seats){p.active=true;delete p.eliminatedIn}
   r.game=(r.game || 0)+1;r.cycle=1;r.step=0;r.deck=[];r.board=[];r.votes={};r.chat=[]
+  r.usedQuestions=[]
   r.lastVote=undefined;r.awards={};r.result='';r.news='';r.expires=now+3600000
   beginWriting(r,now)
 }
@@ -243,7 +249,7 @@ export function view(r:Room,id:string):View {
   return {phase:r.phase,turn:r.turn,rounds:r.rounds,cycle:r.cycle,step:r.step,deadline:r.deadline,writer:r.writer,
     game:r.game || 1,mode:r.mode || 'free',question:r.question || '',scores:r.scores || {},awards:r.awards || {},departed:r.departed || [],
     players:r.players.map(({id,name,avatar,active,ready})=>({id,name,avatar,active,ready})),
-    host:r.host,me:id,topic:playing?pairs[r.deck.at(-1)!][Number((r.fake===id)!==r.flipped)]:'',
+    host:r.host,me:id,topic:playing?pairs[r.deck.at(-1)!][(r.fake===id)!==r.flipped?1:0]:'',
     role:playing?(r.fake===id?'Fake Expert':'Real Expert'):'',board:r.board,chat:r.chat,myVote:r.votes[id] || '',
     voteCount:Object.keys(r.votes).length,news:r.news,result:r.result,
     runoffCandidates:r.runoffCandidates ?? [],

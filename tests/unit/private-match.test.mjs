@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {act,admit,depart,expirePhase,nextWriter,occupants,room,view} from '../../worker/game/private-match.ts'
 import {DrawingRelay} from '../../worker/game/live-drawing.ts'
+import {pairs} from '../../worker/content/pairs.ts'
+import {questions} from '../../worker/content/questions.ts'
 
-function match(rounds=1,mode='free') {
+function match(rounds=1,mode='free',count=4) {
   const r=room(1000)
   r.host='0'
-  r.players=Array.from({length:4},(_,i)=>({id:String(i),name:'Player '+i,avatar:'chintu',credential:'private',
+  r.players=Array.from({length:count},(_,i)=>({id:String(i),name:'Player '+i,avatar:'chintu',credential:'private',
     ready:true,active:true}))
   act(r,'0',{type:'settings',turn:0,rounds},1000)
   act(r,'0',{type:'settings',turn:0,mode},1000)
@@ -44,6 +46,7 @@ function lockAll(r,target,now) {
 for(const mode of ['free','question','draw']){
   test(mode+' gives each player an exclusive 60-second turn before the ballot',()=>{
     const r=match(3,mode)
+    if(mode!=='question')assert.equal(view(r,r.host).question,'')
     const command=mode==='draw'?{type:'lock_drawing'}:{type:'submit',text:'My clue'}
     let now=1000
     for(const [i,player] of r.players.entries()){
@@ -149,6 +152,32 @@ test('escape awards, continuation, capture awards and final manual stop',()=>{
   act(r,host,{type:'finish',turn:r.turn},76000)
   assert.equal(r.phase,'ended')
   assert.throws(()=>act(r,host,{type:'continue',turn:r.turn},77000))
+})
+
+test('five guided rounds avoid repeats even when the same theme keeps coming up',t=>{
+  // Always take the first available option, including the first four object pairs.
+  t.mock.method(crypto,'getRandomValues',array=>array.fill(0))
+  const r=match(5,'question',8)
+  const seen=new Set()
+  for(let round=1;round<=5;round++){
+    const [left,right,theme]=pairs[r.deck.at(-1)]
+    assert.ok(questions[theme].includes(r.question))
+    assert.ok(!seen.has(r.question))
+    seen.add(r.question)
+    const active=r.players.filter(p=>p.active)
+    for(const player of active){
+      const v=view(r,player.id)
+      assert.equal(v.question,r.question)
+      assert.equal(v.topic,player.id===r.fake?left:right)
+      assert.ok(!('usedQuestions' in v))
+    }
+    submitClues(r)
+    lockAll(r,active.find(p=>p.id!==r.fake).id,1000+round)
+  }
+  assert.equal(r.phase,'intermission')
+  assert.equal(new Set(r.deck).size,5)
+  act(r,r.host,{type:'continue',turn:r.turn},2000)
+  assert.equal(r.question,[...seen][0])
 })
 
 test('guided mode sends a common question with distinct private topics',()=>{
