@@ -1,0 +1,219 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Fake Expert \u00b7 Private room lifecycle",
+    "subtitle": "Select a stage to inspect its rules and source files.",
+    "output": "docs/private-room/lifecycle.html",
+    "quality_profile": "showcase",
+    "visual_preset": "signal-flow",
+    "animation": "trace",
+    "repository": {
+      "url": "https://github.com/Raghav8690/Fake_Expert.git",
+      "revision": "f43bfe06d0b31674419b312ab836296397cf0e61"
+    },
+    "parentHref": "implementation.html"
+  },
+  "mainPath": [
+    "lobby",
+    "write",
+    "vote",
+    "results",
+    "end"
+  ],
+  "states": [
+    {
+      "id": "lobby",
+      "type": "start",
+      "label": "Lobby",
+      "sublabel": "Ready and settings",
+      "explanation": "Create starts in src/PrivateRoom.tsx with POST /api/rooms. In the configured production Worker (fake-expert), worker/index.ts checks Origin and JSON, generates six random characters and calls ROOMS.get(ROOMS.idFromName(code)). The selected PrivateRoom reads its storage key \"room\". An existing live room causes a collision retry. Otherwise room(now) creates the lobby and admit assigns the first seat as host. save writes the room and schedules an alarm. The response sets a room-scoped HttpOnly seat cookie and returns the code, seat ID and recovery token. Join uppercases the code, checks its route shape and looks up that same object. Missing or expired room data yields 404. The browser opens /socket with its seat ID; the room verifies the cookie hash before sending view(room, seatId). Host can set rounds and mode. Start requires four or more connected, ready occupants. Selecting a mapped avatar also plays its signature clip on that device.",
+      "sources": [
+        {
+          "path": "worker/index.ts",
+          "line": 4,
+          "end_line": 26
+        },
+        {
+          "path": "worker/room.ts",
+          "line": 17,
+          "end_line": 82
+        },
+        {
+          "path": "worker/game/private-match.ts",
+          "line": 184,
+          "end_line": 210
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "type": "active",
+      "label": "Clue turns",
+      "sublabel": "One minute each",
+      "explanation": "startGame picks a fake. beginWriting picks a pair, randomly swaps its orientation, and selects a shared prompt in question mode. view gives active players their own role and one topic. Players write or draw in join order. Draft deltas and strokes go live to peers. Submit, lock_drawing, timeout or writer departure advances the queue. Only text survives in clue history. The browser sends JSON with type and turn on its authenticated WebSocket. room.ts validates the seat and handles draft and ink as live deltas. A lock saves state and sends a fresh view to each player. For reactions the server sends a clip ID to audio subscribers. Each browser fetches /Audios/<clip>.mp3 on first use, decodes it and plays it with Web Audio. A writer timeout can trigger the buzzer from the snapshot.",
+      "sources": [
+        {
+          "path": "worker/game/private-match.ts",
+          "line": 22,
+          "end_line": 50
+        },
+        {
+          "path": "worker/game/private-match.ts",
+          "line": 241,
+          "end_line": 251
+        },
+        {
+          "path": "worker/room.ts",
+          "line": 119,
+          "end_line": 168
+        }
+      ]
+    },
+    {
+      "id": "vote",
+      "type": "decision",
+      "label": "Discuss and vote",
+      "sublabel": "All active seats",
+      "explanation": "The final clue opens an untimed ballot. Active players chat and lock one vote for another active player. The board shows who has voted. Each recipient sees their own target while voting. Once all eligible ballots are locked, resolveVote records the tally and the individual choices for the completed ballot. The first tie clears the ballots and limits targets to tied leaders. Every occupant votes, including eliminated spectators. A second tie eliminates a randomly selected tied leader. If fewer than two candidates remain after a departure, a fresh regular ballot opens. Chat uses the same socket. The active player sends {type: \"chat\", turn, text}. act trims and validates text, enforces six messages per discussion with two seconds between messages, then appends sender ID, text and server time to room.chat. save persists the room; notify sends a separate view to each open socket. React resolves author names from the roster and renders the log. A changed elimination result triggers the reveal sound locally.",
+      "sources": [
+        {
+          "path": "worker/game/private-match.ts",
+          "line": 146,
+          "end_line": 174
+        },
+        {
+          "path": "worker/game/private-match.ts",
+          "line": 226,
+          "end_line": 251
+        },
+        {
+          "path": "src/VoteBoard.tsx",
+          "line": 4,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "type": "success",
+      "label": "Game complete",
+      "sublabel": "Intermission",
+      "explanation": "Catching the fake awards 100 to each voter whose decisive ballot targeted the fake. If the fake reaches the final two or survives the round limit, the fake earns 100. finishGame adds awards to session totals. The result and standings are shared. The host may continue with four connected occupants, or finish.",
+      "sources": [
+        {
+          "path": "worker/game/private-match.ts",
+          "line": 115,
+          "end_line": 145
+        },
+        {
+          "path": "worker/game/private-match.ts",
+          "line": 184,
+          "end_line": 195
+        },
+        {
+          "path": "src/RoomLeaderboard.tsx",
+          "line": 4,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "success",
+      "label": "Session ended",
+      "sublabel": "Final standings",
+      "explanation": "finish changes intermission to ended. The browser displays final standings. Fresh identities cannot enter an ended room. The existing expiry still applies. Expiry closes sockets and deletes room storage, including scores.",
+      "sources": [
+        {
+          "path": "worker/game/private-match.ts",
+          "line": 188,
+          "end_line": 194
+        },
+        {
+          "path": "worker/room.ts",
+          "line": 63,
+          "end_line": 70
+        },
+        {
+          "path": "worker/room.ts",
+          "line": 86,
+          "end_line": 96
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "lobby-write",
+      "from": "lobby",
+      "to": "write",
+      "label": "start"
+    },
+    {
+      "id": "write-vote",
+      "from": "write",
+      "to": "vote",
+      "label": "last clue"
+    },
+    {
+      "id": "vote-write",
+      "from": "vote",
+      "to": "write",
+      "label": "real out, rounds left"
+    },
+    {
+      "id": "vote-results",
+      "from": "vote",
+      "to": "results",
+      "label": "caught or escaped"
+    },
+    {
+      "id": "write-results",
+      "from": "write",
+      "to": "results",
+      "label": "final two after exit"
+    },
+    {
+      "id": "results-write",
+      "from": "results",
+      "to": "write",
+      "label": "continue"
+    },
+    {
+      "id": "results-end",
+      "from": "results",
+      "to": "end",
+      "label": "finish"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Create and connect",
+      "items": [
+        "PrivateRoom.tsx posts name and avatar to /api/rooms.",
+        "worker/index.ts selects a room by its six-character code.",
+        "worker/room.ts issues the seat cookie and authenticates the socket."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Live media",
+      "items": [
+        "Text draft deltas are merged from socket attachments.",
+        "Drawing strokes live in room memory for the current turn.",
+        "Reactions go to sockets subscribed to room audio."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Room lifetime",
+      "items": [
+        "Lobby expires 30 minutes after creation.",
+        "Starting a game sets a one-hour expiry.",
+        "Game completion sets a 15-minute expiry."
+      ]
+    }
+  ]
+}
