@@ -32,7 +32,9 @@ Leaving or disconnecting frees a seat when the server detects the disconnect. Ne
 
 Rejoin the same unexpired room from the same browser profile to recover your score if a seat is available. The browser stores a room-specific recovery key and score in site storage. The server verifies the key and restores its recorded score. Clearing this site's stored player data starts a new identity at zero. A returning eliminated player spectates until the next game.
 
-For a local multiplayer walkthrough, paste the invite in a new tab and enter a different nickname. Each tab keeps its own seat through refresh. Choose “Rejoin a saved player” to move an existing seat to that tab. Invite links use the running server's address, so a localhost link works only on that computer. Rebuild after editing the client. The Worker reads private topic pairs from `worker/content/pairs.ts`. Rooms expire after 30 minutes in the lobby, one hour in play, or 15 minutes after match end.
+For a local multiplayer walkthrough, paste the invite in a new tab and enter a different nickname. Each tab keeps its own seat through refresh. Choose “Rejoin a saved player” to move an existing seat to that tab. Invite links use the running server's address, so a localhost link works only on that computer. Rebuild after editing the client. Rooms expire after 30 minutes in the lobby, one hour in play, or 15 minutes after match end.
+
+The Worker deals private topics from [pairs.ts](worker/content/pairs.ts). Guided mode draws one shared prompt from the pair’s theme in [questions.ts](worker/content/questions.ts). Pairs and prompts stay unique within a match. Append new pairs at the end because saved rooms store their positions. Check that every prompt in the theme works for both topics without naming either one.
 
 ## GitHub Actions deployments
 
