@@ -4,20 +4,25 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --local",
-    "build": "tsc --noEmit && vite build",
-    "preview": "wrangler dev --local",
+    "dev": "wrangler dev --local -c wrangler.hub.jsonc -c wrangler.jsonc",
+    "build": "tsc --noEmit && vite build && vite build --mode standalone",
+    "preview": "wrangler dev --local -c wrangler.hub.jsonc -c wrangler.jsonc",
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
-    "predev": "npm run build"
+    "predev": "npm run build",
+    "test:integration": "node --test tests/integration/*.test.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource/archivo-black": "5.3.1",
     "lenis": "1.3.30",
+    "phaser": "3.90.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@types/react": "18.3.28",
     "@types/react-dom": "18.3.7",
+    "playwright-core": "1.65.2",
     "typescript": "5.9.3",
     "vite": "6.4.6",
     "wrangler": "4.128.0"

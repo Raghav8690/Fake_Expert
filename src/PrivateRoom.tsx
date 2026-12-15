@@ -209,7 +209,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
       </div>
       {board.phase==='lobby'?<><h1>Private lobby</h1>
         <p>Share the code or invite link. Players take turns in join order, with up to 60 seconds each. After the last clue, discuss and vote.</p>
-        <button className="alt" onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+'/?room='+room);setCopied(true)}catch{setError('Share the room code '+room+' with your friends.')}}}>{copied?'Invite copied':'Copy invite'}</button>
+        <button className="alt" onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'?room='+room);setCopied(true)}catch{setError('Share the room code '+room+' with your friends.')}}}>{copied?'Invite copied':'Copy invite'}</button>
         <ul className="roster">{present.map(p=><li key={p.id}><Portrait id={p.avatar}/><b>{p.name}</b><small>{p.id===board.host?'Host · ':''}{p.ready?'Ready':'Getting ready'}</small></li>)}</ul>
         {board.host===board.me?<div className="room-settings"><label>Rounds per game<select value={board.rounds} disabled={!connected} onChange={e=>send('settings',{rounds:Number(e.target.value)})}>{[1,3,5].map(n=><option key={n}>{n}</option>)}</select></label>
           <label>Clue mode<select value={board.mode} disabled={!connected} onChange={e=>send('settings',{mode:e.target.value})}><option value="free">Free clues</option><option value="question">Guided questions</option><option value="draw">Drawing</option></select></label></div>:<p>{board.rounds} rounds · {board.mode==='draw'?'Drawing':board.mode==='question'?'Guided questions':'Free clues'}</p>}

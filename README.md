@@ -1,4 +1,21 @@
-# Fake Expert
+# Playroom
+
+Pick a game at `/` or open a game link directly. **How to play** is available on the hub and in each game.
+
+| Game | Players | Path |
+| --- | --- | --- |
+| Escape Your Past | 1 | `/games/escape-your-past/` |
+| Fake Expert | 4–8 | `/games/fake-expert/` |
+
+The [hub Worker](worker/hub/index.ts) serves Vite's static pages and forwards room API requests and WebSocket upgrades to the existing Fake Expert Worker through `FAKE_EXPERT`. The room Worker still owns `PrivateRoom`, storage and alarms. The [architecture plan](game_hub_architecture.md) covers deployment and migration.
+
+## Escape Your Past
+
+Use WASD, arrow keys or the joystick to collect diamonds. Every ten seconds, a ghost starts repeating your last route. Stay clear of dashed start markers before the next loop. Contact ends the run. The oldest path retires when the seventh ghost appears. Each diamond is worth ten points. Longer survival wins a challenge and points break ties.
+
+Use P or Escape to pause. Watch the final five seconds, retry the same seed, or share a challenge from results. Try `/games/escape-your-past/?v=1&seed=12345`. A shared target adds `t` for completed ticks and `n` for diamonds. Scores are unverified. Ghosts and replays stay in memory. Each device keeps its own best scores and sound preference. Reset records affects only this game.
+
+## Fake Expert
 
 A text-based party game for 4–8 friends. Create a private room, invite friends by code or link, and ready up. One player is randomly assigned the Fake Expert role for the match. Each writing round gives the fake a related alternative to the group's topic. Everyone sees live clues and the completed writing history.
 
@@ -12,21 +29,32 @@ An escaping Fake Expert earns 100 points and every Real Expert earns zero. If ca
 
 The [character and animation guide](Fake_Expert_Indian_Memes_Characters_and_Animations.md) defines the visual style. Pick any of thirteen characters when joining. Caption language and sound preferences persist on this device. Click one of the five uploaded characters to hear its signature clip. During clues and voting, use Room reaction to play a clip for everyone. The room hears a buzzer when a player's 60-second clue turn expires. Each elimination plays the Among Us role reveal. The Sound control mutes playback on your device.
 
-With GNU Make, Node.js 22.13 or newer, and npm installed, run this from the repository root:
+With GNU Make, Node.js 22.13 or newer and npm installed, run the following from the repository root.
 
 ```sh
 make run
 ```
 
-This installs dependencies when needed, builds the client, and starts the private-room server at `http://127.0.0.1:5184`. Press Ctrl+C to stop it. To choose another port, run `make run PORT=5190`.
+This installs dependencies when needed, builds the clients and starts both Workers at [the local hub](http://127.0.0.1:5184). Press Ctrl+C to stop it. To choose another port, run `make run PORT=5190`.
 
 | Command | Purpose |
 | --- | --- |
 | `npm ci` | Install the locked dependencies. |
 | `npm run dev` | Build the client and start the local Wrangler server with WebSockets and SQLite-backed rooms. Open the printed address. |
 | `npm test` | Run rule and phase progression tests with Node’s test runner. |
-| `npm run build` | Type-check the app and build static assets in `dist/`. |
-| `npm run preview` | Serve the existing static build and room Worker locally with Wrangler. |
+| `npm run build` | Type-check, build the hub and individual entries in `dist/`, then build standalone Fake Expert in `dist-legacy/`. |
+| `npm run preview` | Serve the existing build with both Workers locally. |
+| `npm run test:integration` | After building, run browser scenarios against an isolated local Wrangler instance. |
+
+For browser tests, set `CHROMIUM_PATH` to a local Chromium executable or install Playwright's headless browser once with `npx --no-install playwright-core install --only-shell chromium`. The tests also detect Brave installed through Snap. They use port 17983 by default. Override with `HUB_TEST_PORT`.
+
+### Adding a game
+
+Add the client under `src/games/<slug>/` and a Vite entry at `games/<slug>/index.html`. Register the path, illustration, player count, hook and instructions in [the catalogue](src/hub/catalogue.ts). Vite builds the listed pages. Keep game engines local to the entry that uses them.
+
+Include **How to play** in the game itself. Cover the objective, first move, input options and end condition. On mobile provide a visible How to play button opening a named dialog with step-by-step instructions. The browser suite checks every catalogue entry. A solo game needs no Worker binding. For a server-backed game, add its explicit route, service binding and tests in both environments.
+
+### Fake Expert rooms
 
 Leaving or disconnecting frees a seat when the server detects the disconnect. New players may join an ongoing game by code. If the fake leaves, a random remaining active player privately receives the same fake topic. If no active player remains, the next active entrant takes that role. Ballots targeting a departed player reopen. A runoff returns to a regular ballot if fewer than two candidates remain.
 
@@ -40,14 +68,16 @@ The Worker deals private topics from [pairs.ts](worker/content/pairs.ts). Guided
 
 | Event | Checks | Deployment after checks pass |
 | --- | --- | --- |
-| Push to `develop` | Unit tests, TypeScript, Vite build | Deploys to `fake-expert-development`, then opens or links the `develop` → `main` pull request |
+| Push to `develop` | Unit tests, TypeScript, both Vite builds and browser tests | Deploys `fake-expert-development`, then `game-hub-development`, then opens or links the release pull request |
 | Pull request targeting `develop` or `main` | Same checks | None |
-| Merge or push to `main` | Same checks on the resulting commit | Existing production Worker `fake-expert` |
+| Merge or push to `main` | Same checks on the resulting commit | Deploys `fake-expert` followed by `game-hub` |
+
+During migration the previous Worker still serves the standalone game. Root invitations such as `/?room=ABC234` also work on the hub. Cookies and saved identities stay on their original host. Keep active rooms on the address where they began. Validate Free account capacity and development routing before production cutover.
 
 ### One-time setup
 
 1. In Cloudflare, open the Free account containing `fake-expert` and copy its **Account ID**. If `fake-expert-development` does not exist yet, create a Worker with that exact name using the dashboard's Hello World starter. An account member with the **Workers Admin** role at the Workers product scope can create it. [Cloudflare Workers roles](https://developers.cloudflare.com/workers/authorization/workers/)
-2. Create an account API token with **Specified Workers → Editor** for both `fake-expert-development` and `fake-expert`. This lets the pipeline update both existing Workers. [Cloudflare account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)
+2. Provision `game-hub-development` and `game-hub` in the same account. Include both hubs and both Fake Expert Workers in the deployment token's **Specified Workers → Editor** scope. Verify binding permissions in development before release. [Cloudflare account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)
 3. In GitHub, open **Settings → Secrets and variables → Actions** and add two repository secrets. Set `CLOUDFLARE_ACCOUNT_ID` to the account ID and `CLOUDFLARE_API_TOKEN` to the token value.
 4. In GitHub, open **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests**, and save. The release job uses the built-in token to open the PR. [GitHub workflow permissions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests)
 5. For the first release, put the workflow and Wrangler configuration on `develop` and publish the branch with `git push -u origin develop`. The **CI/CD** run prints the development URL in the deploy step and links the release PR in the run summary. If a run already failed with “No access to the specified resource,” correct the account ID and token scope, then open that run in **Actions** and select **Re-run failed jobs**.
