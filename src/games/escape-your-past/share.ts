@@ -1,4 +1,4 @@
-import {challengePath, seconds} from './challenge.ts'
+import {challengePath, seconds, VERSION} from './challenge.ts'
 import {draw} from './draw.ts'
 import type { Frame } from './simulation.ts'
 import {LOOP} from './tracks.ts'
@@ -10,7 +10,7 @@ export function shareText(seed: number, last: Frame) {
   return {title:'Escape Your Past', text, url}
 }
 
-export async function scoreImage(seed: number, frames: Frame[]) {
+export async function scoreImage(seed: number, frames: Frame[], avatar: string) {
   const last = frames[frames.length-1]
   const canvas = document.createElement('canvas')
   canvas.width=1080
@@ -34,9 +34,9 @@ export async function scoreImage(seed: number, frames: Frame[]) {
   label(last.ghosts.length+(last.ghosts.length === 1 ? ' ghost' : ' ghosts')+'   /   '+last.points+' points',768,56)
   c.save()
   c.translate(240,810)
-  draw(c,last,frames.slice(-90),false,last.killer! - last.tick%LOOP)
+  draw(c,last,frames.slice(-90),false,avatar,last.killer! - last.killer!%LOOP)
   c.restore()
-  label('Challenge #'+seed+'   •   v1',1490,44)
+  label('Challenge #'+seed+'   •   v'+VERSION,1490,44)
   label('Can you last longer?',1740,80,'#241837')
   label(location.host+challengePath(seed),1825,34,'#241837')
   const blob = await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'))

@@ -1,5 +1,6 @@
 export type Result = {ticks: number, points: number}
 export type Challenge = {seed: number, target?: Result, notice?: string}
+export const VERSION = 2
 
 export function newSeed() {
   return crypto.getRandomValues(new Uint32Array(1))[0]
@@ -22,7 +23,10 @@ export function parseChallenge(search: string): Challenge {
   }
   if (!['v','seed','t','n'].some(key => params.has(key))) return {seed: newSeed()}
   const seed = number('seed')
-  if (number('v') !== 1 || !(seed >= 0 && seed <= 0xffffffff)) {
+  if (number('v') === 1 && seed >= 0 && seed <= 0xffffffff) {
+    return {seed,notice:'Classic arena loaded with new rules. Older scores are separate.'}
+  }
+  if (number('v') !== VERSION || !(seed >= 0 && seed <= 0xffffffff)) {
     return {seed: newSeed(), notice: 'This link is invalid or uses different rules. Try a fresh arena.'}
   }
   if (!params.has('t') && !params.has('n')) return {seed}
@@ -35,5 +39,5 @@ export function parseChallenge(search: string): Challenge {
 
 export function challengePath(seed: number, result?: Result) {
   const target = result ? '&t=' + result.ticks + '&n=' + result.points / 10 : ''
-  return '/games/escape-your-past/?v=1&seed=' + seed + target
+  return '/games/escape-your-past/?v=' + VERSION + '&seed=' + seed + target
 }

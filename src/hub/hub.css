@@ -22,7 +22,7 @@ h1 svg:last-child {transform:translateY(-.16em) rotate(12deg)}
 .shelf {display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3vw,40px)}
 .game {display:flex;flex-direction:column;text-decoration:none;background:var(--paper);border:3px solid var(--ink);border-radius:26px;box-shadow:6px 7px var(--ink);overflow:hidden;transition:transform .2s,box-shadow .2s}
 .art {overflow:hidden;border-bottom:3px solid var(--ink);background:#9569e5}
-.game+ .game .art {background:#ffc849}
+.game[data-type="Party"] .art {background:#ffc849}
 .art img {width:100%;height:auto;display:block;transition:transform .32s ease-out}
 .copy {padding:22px clamp(22px,2vw,30px) 28px;display:flex;flex:1;flex-direction:column}
 .tags {gap:10px;font-size:.93rem;font-weight:850}
@@ -32,7 +32,7 @@ h1 svg:last-child {transform:translateY(-.16em) rotate(12deg)}
 .game h2 {font-size:clamp(1.75rem,3vw,2.3rem);margin:10px 0 6px;line-height:1.1}
 p {font-size:1.13rem;line-height:1.4;color:#51485e;margin:0 0 22px;text-wrap:pretty}
 .play {margin-top:auto;background:#b89afb;min-height:52px;font-size:1.16rem}
-.game+ .game .play {background:#ffd44e}
+.game[data-type="Party"] .play {background:#ffd44e}
 @media (hover:hover) {
   .game:hover {transform:translate(-2px,-3px);box-shadow:8px 10px}
   .game:hover .art img {transform:scale(1.045)}
@@ -45,6 +45,71 @@ dialog::backdrop {background:#19132b90}
 dialog section {margin-top:22px;padding-top:20px;border-top:2px dashed #d9cfbc}
 dialog p {margin:6px 0 12px;font-size:1rem}
 dialog a {font-weight:900}
+body:has(dialog[open]) {overflow:hidden}
+.surprise {
+  width:100%;height:100dvh;max-width:none;max-height:none;overflow-x:hidden;
+  background:none;box-shadow:none;border:0;border-radius:0;padding:0
+}
+.surprise[open] {display:grid;place-items:center}
+.surprise::backdrop {background:#1d152fe6}
+.draw {width:min(86vw,440px);padding:26px 0 18px;text-align:center}
+.ribbon {
+  position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;
+  font:400 1.4rem 'Archivo Black',sans-serif;letter-spacing:-.04em;
+  background:#ffd44e;border:3px solid;border-radius:14px;padding:9px 21px;
+  box-shadow:4px 4px;transform:rotate(-4deg);margin-bottom:-12px
+}
+.ribbon svg {transform:rotate(-12deg);width:25px;height:25px}
+.ribbon::before,.ribbon::after {content:'✦';position:absolute;color:#ffd44e;font-size:2.4rem;left:-52px}
+.ribbon::after {left:auto;right:-45px;font-size:1.7rem}
+.deck {height:min(51dvh,410px);display:grid;place-items:center;perspective:900px}
+.deck div {
+  grid-area:1/1;width:80%;overflow:hidden;border-radius:20px;border:3px solid;
+  background:var(--paper);box-shadow:6px 7px;padding-bottom:14px;
+  font:400 clamp(1.1rem,5.5vw,1.65rem) 'Archivo Black',sans-serif;letter-spacing:-.05em;
+  animation:deal .45s ease-in-out 3
+}
+.deck img {display:block;width:100%;border-bottom:3px solid;margin-bottom:14px}
+.deck div+div {animation-delay:-.225s;animation-fill-mode:forwards;animation-iteration-count:3.5}
+@keyframes deal {
+  0%,100% {transform:translateZ(25px) rotate(3deg);z-index:1}
+  25% {transform:translateX(35%) rotateY(-24deg) rotate(10deg);z-index:1}
+  26%,74% {z-index:0}
+  50% {transform:translateZ(-230px) rotate(-7deg)}
+  75% {transform:translateX(-35%) rotateY(24deg) rotate(-10deg);z-index:1}
+}
+.winner {animation:pop .48s ease-out}
+.winner .game {box-shadow:7px 8px var(--ink),0 0 0 6px #ffd44e}
+.winner .copy {text-align:left;padding:18px 22px 22px}
+.winner .game h2 {margin-top:6px}
+.winner p {font-weight:650;margin:0 0 16px}
+.winner .game:focus-visible {outline:3px solid white;outline-offset:10px}
+@keyframes pop {
+  0% {transform:perspective(800px) translateZ(-400px) rotate(-9deg)}
+  55% {transform:perspective(800px) translateZ(60px) rotate(2deg)}
+  80% {transform:scale(.97) rotate(-1deg)}
+  100% {transform:none}
+}
+.options {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin-top:28px}
+.manual {color:var(--paper);text-decoration:underline;text-underline-offset:4px}
+.options button:focus-visible {outline-color:white}
+@media(max-height:690px) {
+  .draw {padding:14px 0 6px;width:min(86vw,380px)}
+  .ribbon {font-size:1.12rem;padding:5px 15px}
+  .winner .copy {padding:12px 18px 15px}
+  .winner .game h2 {font-size:1.48rem}
+  .winner p {margin:0 0 10px}
+  .winner .art img {max-height:28dvh;object-fit:cover}
+  .options {margin-top:19px}
+}
+@media(orientation:landscape) and (max-height:500px) {
+  .draw {width:min(90vw,640px);padding:10px 0}
+  .winner .game {display:grid;grid-template-columns:35% auto}
+  .winner .art {border:0;border-right:3px solid}
+  .winner .art img {height:100%;max-height:none;object-fit:cover}
+  .deck div {width:34%;font-size:1rem;padding-bottom:6px}
+  .deck img {margin-bottom:6px}
+}
 @media(max-width:760px) {
   .bar {padding:12px 16px}
   .brand {font-size:clamp(1.03rem,5vw,1.5rem);gap:5px}
@@ -63,4 +128,9 @@ dialog a {font-weight:900}
   .copy p {font-size:1rem;margin-bottom:16px}
   .play {min-height:46px}
 }
-@media(prefers-reduced-motion:reduce){* {transition:none!important}}
+@media(max-width:355px) {
+  .bar {padding-inline:10px}
+  .brand img {width:31px}
+  nav .shuffle {white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){* {transition:none!important;animation:none!important}}

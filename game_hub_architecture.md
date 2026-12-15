@@ -1,6 +1,6 @@
 # Game hub architecture
 
-**Status** · Proposed migration for the existing Fake Expert repository. No production changes.
+**Status** · The Playroom gateway, catalogue and first two games are implemented. The deployment targets below use the Playroom names.
 
 **Decision** · Give players one site and a catalogue. Use one public Cloudflare Worker as the gateway and a dedicated Worker for each game that needs a server. Serve the pages and game assets directly from the hub. Keep a solo game entirely in the browser until it needs shared state or independent hosting.
 
@@ -41,7 +41,7 @@ Use separate Vite HTML entries with directory indexes, each with its own title, 
 | --- | --- |
 | `GET /` | Static hub catalogue. A valid legacy `/?room=ABC234` opens the Fake Expert join screen via a client-side location replacement. |
 | `GET /games/fake-expert/?room=ABC234` | Static Fake Expert entry. Prefill the code. With no code, use the existing home and recovery flow. |
-| `GET /games/escape-your-past/?v=1&seed=12345` | Static solo entry. Parse only this game's challenge parameters. |
+| `GET /games/escape-your-past/?v=2&seed=12345` | Static solo entry. Parse only this game's challenge parameters. |
 | `POST /api/rooms` | Gateway → `FAKE_EXPERT` → create a room. |
 | `POST /api/rooms/:code/join` or `…/resume` | Same binding, original body, cookie and response. |
 | `GET /api/rooms/:code/socket?seat=…&audio=1` | Same binding, original upgrade. Return the upstream `101` and socket intact. |
@@ -93,20 +93,20 @@ Keep `shared/` for public protocol types. Reuse helpers once two games have a re
 | Environment | Public Worker | Its `FAKE_EXPERT` binding targets | Room storage |
 | --- | --- | --- | --- |
 | Local | Wrangler primary | Local auxiliary Worker | Local emulation |
-| Development | `game-hub-development` | `fake-expert-development` | Existing development namespace |
-| Production | `game-hub` | `fake-expert` | Existing production namespace |
+| Development | `playroom-development` | `fake-expert-development` | Existing development namespace |
+| Production | `playroom` | `fake-expert` | Existing production namespace |
 
-The hub names are proposed. [Declare bindings in each environment](https://developers.cloudflare.com/workers/wrangler/environments/). The proposed `wrangler.hub.jsonc` uses the following routing settings, alongside a tested compatibility date.
+Changing the configured Worker name targets a separate deployment. Keep previous URLs available while validating the new [workers.dev addresses](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/). [Declare bindings in each environment](https://developers.cloudflare.com/workers/wrangler/environments/). The routing settings in `wrangler.hub.jsonc` are shown below.
 
 ```json
 {
-  "name": "game-hub",
+  "name": "playroom",
   "main": "worker/hub/index.ts",
   "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
   "services": [{ "binding": "FAKE_EXPERT", "service": "fake-expert" }],
   "env": {
     "development": {
-      "name": "game-hub-development",
+      "name": "playroom-development",
       "services": [{ "binding": "FAKE_EXPERT", "service": "fake-expert-development" }]
     }
   }

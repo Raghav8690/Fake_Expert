@@ -1,3 +1,4 @@
+import {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {GameDialog} from '../GameDialog'
 import '@fontsource/archivo-black/latin.css'
@@ -18,6 +19,64 @@ function Icon({name}:{name:keyof typeof paths}) {
     strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 
+type Game = typeof games[number]
+
+function GameCard({game}:{game:Game}) {
+  return <a className="game" href={game.href} data-type={game.type}>
+    <div className="art"><img src={game.art} width="720" height="352" alt=""/></div>
+    <div className="copy">
+      <div className="tags"><span><Icon name={game.type === 'Party' ? 'group':'solo'}/>{game.players}</span><i/>{game.type}</div>
+      <h2>{game.name}</h2>
+      <p>{game.hook}</p>
+      <span className="play"><Icon name="play"/>Play now</span>
+    </div>
+  </a>
+}
+
+function Surprise() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [pick,setPick] = useState<Game>()
+  const [shuffling,setShuffling] = useState(false)
+
+  function shuffle() {
+    const choices = games.filter(game=>game!==pick)
+    setPick(choices[Math.floor(Math.random()*choices.length)] ?? games[0])
+    setShuffling(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (!dialog.current?.open) dialog.current?.showModal()
+  }
+
+  useEffect(()=>{
+    if (!pick) return
+    if (!shuffling) {
+      dialog.current?.querySelector('a')?.focus({preventScroll:true})
+      return
+    }
+    const timer = window.setTimeout(()=>setShuffling(false),1350)
+    return ()=>window.clearTimeout(timer)
+  },[pick,shuffling])
+
+  return <>
+    <button className="shuffle" aria-haspopup="dialog" onClick={shuffle}>
+      <Icon name="dice"/> Surprise me
+    </button>
+    <dialog ref={dialog} className="surprise" aria-label="Surprise me"
+      onClose={()=>{setShuffling(false);setPick(undefined)}}
+      onClick={e=>{if (e.target===e.currentTarget) e.currentTarget.close()}}>
+      <div className="draw">
+        <div className="ribbon" role="status"><Icon name="dice"/>{shuffling ? 'Shuffling…' : 'Your pick!'}</div>
+        {pick && (shuffling ? <div className="deck" aria-hidden="true">
+          {[pick,games[(games.indexOf(pick)+1)%games.length]].map((game,i)=>
+            <div key={i}><img src={game.art} alt=""/>{game.name}</div>)}
+        </div> : <div className="winner"><GameCard game={pick}/></div>)}
+        <div className="options">
+          {!shuffling && <button className="shuffle" onClick={shuffle}><Icon name="dice"/>Surprise me again</button>}
+          <button className="manual" onClick={()=>dialog.current?.close()}>Choose manually</button>
+        </div>
+      </div>
+    </dialog>
+  </>
+}
+
 function Hub() {
   return <>
     <header><div className="bar">
@@ -27,9 +86,7 @@ function Hub() {
           {games.map(game => <section key={game.href}><h3>{game.name}</h3><p>{game.instructions}</p>
             <a href={game.href}>Play {game.name} →</a></section>)}
         </GameDialog>
-        <button className="shuffle" onClick={() => location.assign(games[Math.floor(Math.random()*games.length)].href)}>
-          <Icon name="dice"/> Surprise me
-        </button>
+        <Surprise/>
       </nav>
     </div></header>
     <main>
@@ -39,15 +96,7 @@ function Hub() {
         <svg viewBox="0 0 66 72" aria-hidden="true"><path d="M30 4Q35 31 57 34Q34 37 30 64Q24 39 4 34Q24 32 30 4Z" fill="#ffcb3b" stroke="#211c2b" strokeWidth="4" strokeLinejoin="round"/></svg>
       </h1>
       <div className="shelf">
-        {games.map(game => <a className="game" href={game.href} key={game.href}>
-          <div className="art"><img src={game.art} width="720" height="352" alt=""/></div>
-          <div className="copy">
-            <div className="tags"><span><Icon name={game.type === 'Party' ? 'group':'solo'}/>{game.players}</span><i/>{game.type}</div>
-            <h2>{game.name}</h2>
-            <p>{game.hook}</p>
-            <span className="play"><Icon name="play"/>Play now</span>
-          </div>
-        </a>)}
+        {games.map(game => <GameCard key={game.href} game={game}/>)}
       </div>
     </main>
   </>

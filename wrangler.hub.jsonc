@@ -1,12 +1,12 @@
 {
-  "name": "game-hub",
+  "name": "playroom",
   "main": "worker/hub/index.ts",
   "compatibility_date": "2025-07-01",
   "assets": {"directory": "./dist", "run_worker_first": ["/api/*"]},
   "services": [{"binding": "FAKE_EXPERT", "service": "fake-expert"}],
   "env": {
     "development": {
-      "name": "game-hub-development",
+      "name": "playroom-development",
       "services": [{"binding": "FAKE_EXPERT", "service": "fake-expert-development"}]
     }
   }
