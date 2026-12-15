@@ -1,6 +1,6 @@
 # Playroom
 
-Pick a game at `/` or open a game link directly. **How to play** is available on the hub and in each game.
+Pick a game at `/` or open a game link directly. **Surprise me** shuffles the cards and highlights one game. Select **Play now**, roll again for a different game, or choose manually. Reduced motion skips the shuffle. **How to play** is available on the hub and in each game.
 
 | Game | Players | Path |
 | --- | --- | --- |
@@ -11,9 +11,13 @@ The [hub Worker](worker/hub/index.ts) serves Vite's static pages and forwards ro
 
 ## Escape Your Past
 
-Use WASD, arrow keys or the joystick to collect diamonds. Every ten seconds, a ghost starts repeating your last route. Stay clear of dashed start markers before the next loop. Contact ends the run. The oldest path retires when the seventh ghost appears. Each diamond is worth ten points. Longer survival wins a challenge and points break ties.
+Choose an emoji and an optional username before starting. On a phone, tap your player below the joystick to edit it. Use WASD, arrow keys or the joystick to collect mint diamonds worth ten points each. Longer survival wins a challenge and points break ties.
 
-Use P or Escape to pause. Watch the final five seconds, retry the same seed, or share a challenge from results. Try `/games/escape-your-past/?v=1&seed=12345`. A shared target adds `t` for completed ticks and `n` for diamonds. Scores are unverified. Ghosts and replays stay in memory. Each device keeps its own best scores and sound preference. Reset records affects only this game.
+Every ten seconds a ghost starts repeating your last route. Avoid dashed start markers. Ghosts get slower as more join, and the oldest retires when the seventh arrives. The grid starts with two diamonds and grows to five. From the second ghost, striped barriers block players. Ghosts pass through them.
+
+Touch a blue eye for **Invisibility** to pass through ghosts for five seconds. A yellow bolt gives you **Diamond Rush**, adding three diamonds for eight seconds. The pickups alternate every ten seconds from the first ghost. Watch the timers and get clear before invisibility ends. Otherwise contact ends the run with a ghost laugh. Use Sound to mute and P or Escape to pause.
+
+Watch the final five seconds, retry the same seed, or share a challenge from results. Try `/games/escape-your-past/?v=2&seed=12345`. A shared target adds `t` for completed ticks and `n` for diamonds. Scores are unverified. Classic v1 links keep the seed and skip score comparisons. Ghosts and replays stay in memory. The browser saves your player, sound preference and best scores. The image includes your emoji. Your username stays on this device. Reset records affects only this game's current rules.
 
 ## Fake Expert
 
@@ -68,16 +72,16 @@ The Worker deals private topics from [pairs.ts](worker/content/pairs.ts). Guided
 
 | Event | Checks | Deployment after checks pass |
 | --- | --- | --- |
-| Push to `develop` | Unit tests, TypeScript, both Vite builds and browser tests | Deploys `fake-expert-development`, then `game-hub-development`, then opens or links the release pull request |
+| Push to `develop` | Unit tests, TypeScript, both Vite builds and browser tests | Deploys `fake-expert-development`, then `playroom-development`, then opens or links the release pull request |
 | Pull request targeting `develop` or `main` | Same checks | None |
-| Merge or push to `main` | Same checks on the resulting commit | Deploys `fake-expert` followed by `game-hub` |
+| Merge or push to `main` | Same checks on the resulting commit | Deploys `fake-expert` followed by `playroom` |
 
 During migration the previous Worker still serves the standalone game. Root invitations such as `/?room=ABC234` also work on the hub. Cookies and saved identities stay on their original host. Keep active rooms on the address where they began. Validate Free account capacity and development routing before production cutover.
 
 ### One-time setup
 
 1. In Cloudflare, open the Free account containing `fake-expert` and copy its **Account ID**. If `fake-expert-development` does not exist yet, create a Worker with that exact name using the dashboard's Hello World starter. An account member with the **Workers Admin** role at the Workers product scope can create it. [Cloudflare Workers roles](https://developers.cloudflare.com/workers/authorization/workers/)
-2. Provision `game-hub-development` and `game-hub` in the same account. Include both hubs and both Fake Expert Workers in the deployment token's **Specified Workers → Editor** scope. Verify binding permissions in development before release. [Cloudflare account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)
+2. If the deployment token uses **Specified Workers → Editor**, have an admin provision `playroom-development` and `playroom` in the same account and include both hubs and both Fake Expert Workers in its scope. A token with permission to create Workers can deploy to the new names directly. Verify binding permissions in development before release. [Cloudflare account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)
 3. In GitHub, open **Settings → Secrets and variables → Actions** and add two repository secrets. Set `CLOUDFLARE_ACCOUNT_ID` to the account ID and `CLOUDFLARE_API_TOKEN` to the token value.
 4. In GitHub, open **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests**, and save. The release job uses the built-in token to open the PR. [GitHub workflow permissions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests)
 5. For the first release, put the workflow and Wrangler configuration on `develop` and publish the branch with `git push -u origin develop`. The **CI/CD** run prints the development URL in the deploy step and links the release PR in the run summary. If a run already failed with “No access to the specified resource,” correct the account ID and token scope, then open that run in **Actions** and select **Re-run failed jobs**.

@@ -6,6 +6,7 @@ import {Run, type Frame} from './simulation.ts'
 import {Replay} from './replay.ts'
 import {Sound} from './sound.ts'
 import {loadRecords, updateRecords, soundSetting, setSound, resetRecords} from './storage.ts'
+import {readProfile, saveProfile, type Profile} from './storage.ts'
 import {interpolate, LOOP} from './tracks.ts'
 
 type Mode = 'ready' | 'playing' | 'paused' | 'countdown' | 'over' | 'replay'
@@ -18,6 +19,7 @@ export class Session {
   records = loadRecords()
   previous = this.records
   sound = soundSetting()
+  profile = readProfile()
   mode: Mode = 'ready'
   countdown = 0
   frames: Frame[] = []
@@ -36,6 +38,14 @@ export class Session {
 
   get record() {
     return compare(this.run,this.previous.best) > 0
+  }
+
+  customize(profile: Profile) {
+    if (this.mode !== 'ready') return
+    this.profile = profile
+    saveProfile(profile)
+    this.dirty = true
+    this.refresh()
   }
 
   toggleSound() {
@@ -130,6 +140,7 @@ export class Session {
         this.change('over')
         return
       }
+      if (this.frame.vanish > prev.vanish || this.frame.rush > prev.rush) this.audio.play('power')
       if (this.frame.points !== prev.points) this.audio.play('pickup')
       if (this.frame.near && !prev.near) this.audio.play('near')
       if (this.frame.tick%LOOP === LOOP-60) this.audio.play('warning')
@@ -162,7 +173,7 @@ export class Session {
         (this.mode !== 'ready' || this.reduced.matches)) return
     this.dirty = false
     const killer = this.run.killer
-    const culprit = killer === undefined ? undefined : killer - this.run.ticks%LOOP
+    const culprit = killer === undefined ? undefined : killer - killer%LOOP
     // Smooth high-refresh displays between complete ticks. Never interpolate
     // across a teleport, a retirement or the final collision.
     let visible = this.frame
@@ -172,17 +183,22 @@ export class Session {
       visible = {
         ...visible,
         player: interpolate(prev.player, visible.player, mix),
-        ghosts: visible.ghosts.map((g,i) => ({start:g.start, ...interpolate(prev.ghosts[i],g,mix)})),
+        ghosts: visible.ghosts.map((g,i) => prev.ghosts[i].phase > g.phase ? g :
+          {...g, ...interpolate(prev.ghosts[i],g,mix)}),
       }
     }
-    draw(c,visible,this.trail,this.reduced.matches,culprit)
-    if (this.mode === 'ready') preview(c,now,this.reduced.matches)
+    draw(c,visible,this.trail,this.reduced.matches,this.profile.avatar,culprit)
+    if (this.mode === 'ready') preview(c,now,this.reduced.matches,this.profile,visible.diamonds)
   }
 
   mount(container: HTMLElement, joystick: HTMLElement) {
     const unbind = this.controls.attach(joystick,()=>this.start())
+    const unlock = () => this.audio.set(this.sound)
+    joystick.addEventListener('pointerdown',unlock)
+    joystick.addEventListener('pointerup',unlock)
     const down = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return
+      if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]') ||
+          e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
       if (this.controls.key(e.code,true)) {
         e.preventDefault()
         if (!e.repeat) this.start()
@@ -220,6 +236,8 @@ export class Session {
       this.audio.stop()
       game.destroy(true)
       unbind()
+      joystick.removeEventListener('pointerdown',unlock)
+      joystick.removeEventListener('pointerup',unlock)
       window.removeEventListener('keydown',down)
       window.removeEventListener('keyup',up)
       window.removeEventListener('blur',blur)

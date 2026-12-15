@@ -1,7 +1,7 @@
-import { CAP, LOOP, RADIUS, STEP, hits, move } from './tracks.ts'
+import { BLOCK, CAP, LOOP, RADIUS, STEP, hits, move } from './tracks.ts'
 import type { Point, Track } from './tracks.ts'
 
-export const PICKUP = RADIUS + 8
+export const PICKUP = RADIUS + 11
 const cells = Array.from({length: 64}, (_, i) => ({x: 48 + 72*(i%8), y: 48 + 72*Math.floor(i/8)}))
 
 export function shuffle(seed: number) {
@@ -15,7 +15,7 @@ export function shuffle(seed: number) {
 }
 
 export function safeDiamond(order: Point[], last: Point | null, player: Point,
-                            t: number, active: Track[], recording: Track) {
+                            t: number, active: Track[], recording: Track, blocks: Point[] = []) {
   // Even the longest approach crosses at most one loop boundary.
   // The incoming track already has the samples needed after that boundary.
   const next = [...active, recording].slice(-CAP)
@@ -40,6 +40,7 @@ export function safeDiamond(order: Point[], last: Point | null, player: Point,
         x: diagonal || x > y ? Math.sign(dx) : 0,
         y: diagonal || x < y ? Math.sign(dy) : 0,
       })
+      if (blocks.some(block => Math.abs(block.x-end.x)<BLOCK+RADIUS && Math.abs(block.y-end.y)<BLOCK+RADIUS)) return false
       if (hits(paths(i), i, p, end, 2 * RADIUS)) return false
       p = end
     }

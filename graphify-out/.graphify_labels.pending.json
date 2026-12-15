@@ -7,7 +7,7 @@
   "5": "Fake Expert — Game Design & Development Guide",
   "6": "Codex — Token Optimization Without Sacrificing Code Quality",
   "7": "Fake Expert — Essential Improvements & Simplified MVP",
-  "8": "DrawingPad.tsx",
+  "8": "simulation.ts",
   "9": "gsap.min.js",
   "10": "compilerOptions",
   "11": "Tween",
@@ -35,7 +35,7 @@
   "33": "Fake Expert · The discount case",
   "34": "Playroom",
   "35": "Session",
-  "36": "integration/hub.test.mjs",
+  "36": "4. Complete gameplay loop",
   "37": "Escape Your Past",
   "38": "Game hub architecture",
   "39": "game_hub_architecture.md",
@@ -52,5 +52,7 @@
   "50": "Viral Solo Web Games — Indie Development Guide",
   "51": "12. Viral and retention strategy",
   "52": "10. Shared system design",
-  "53": "vite-env.d.ts"
+  "53": "vite-env.d.ts",
+  "54": "From “Create private room” to final standings",
+  "55": ".createOscillator"
 }

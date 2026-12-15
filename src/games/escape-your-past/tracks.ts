@@ -2,9 +2,21 @@ export type Point = {x: number, y: number}
 export const LOOP = 600
 export const CAP = 6
 export const STAGE = 600
-export const RADIUS = 12
+export const RADIUS = 16
+export const BLOCK = 18
 export const STEP = 3
 export const centre = () => ({x: STAGE / 2, y: STAGE / 2})
+
+export const ghostSpeed = (count: number) => 100 - Math.max(0, count-1)*4
+
+// Integrate the playback rate over each completed wave in hundredths of a
+// sample. A new wave slows existing ghosts without skipping or rewinding them.
+function clock(tick: number) {
+  const wave = Math.min(CAP, Math.floor(tick / LOOP))
+  let time = (tick - wave*LOOP) * ghostSpeed(wave)
+  for (let i=0; i<wave; i++) time += LOOP * ghostSpeed(i)
+  return time
+}
 
 export class Track {
   start = 0
@@ -18,12 +30,31 @@ export class Track {
   at(k: number): Point {
     return {x: this.samples[2 * k], y: this.samples[2 * k + 1]}
   }
+
+  phase(tick: number) {
+    const age = Math.floor((clock(tick) - clock(this.start + LOOP)) / 100)
+    return ((age % LOOP) + LOOP) % LOOP
+  }
+
+  segment(tick: number) {
+    const k = this.phase(tick), next = this.phase(tick+1)
+    return {k, a:this.at(k), b:this.at(next < k ? LOOP : next)}
+  }
 }
 
-export function move(p: Point, input: Point): Point {
+export function move(p: Point, input: Point, blocks: Point[] = []): Point {
   const scale = STEP / Math.max(1, Math.hypot(input.x, input.y))
   const clamp = (v: number) => Math.max(RADIUS, Math.min(STAGE - RADIUS, v))
-  return {x: clamp(p.x + input.x * scale), y: clamp(p.y + input.y * scale)}
+  let x = clamp(p.x + input.x * scale), y = clamp(p.y + input.y * scale)
+  // Resolve one axis at a time so dragging diagonally slides along a wall.
+  const edge = BLOCK + RADIUS
+  for (const block of blocks) {
+    if (Math.abs(p.y-block.y)<edge && Math.abs(x-block.x)<edge) x = block.x + Math.sign(p.x-block.x)*edge
+  }
+  for (const block of blocks) {
+    if (Math.abs(x-block.x)<edge && Math.abs(y-block.y)<edge) y = block.y + Math.sign(p.y-block.y)*edge
+  }
+  return {x,y}
 }
 
 // First contact as a fraction of the step. Subtract the second segment
@@ -46,9 +77,9 @@ export function interpolate(a: Point, b: Point, f: number) {
 }
 
 export function hits(tracks: Track[], tick: number, a: Point, b: Point, radius: number) {
-  const k = tick % LOOP
   for (const track of tracks) {
-    if (contact(a, b, track.at(k), track.at(k+1), radius) !== Infinity) return true
+    const segment = track.segment(tick)
+    if (contact(a, b, segment.a, segment.b, radius) !== Infinity) return true
   }
   return false
 }
