@@ -79,6 +79,11 @@ function Surprise() {
 
 function Hub() {
   return <>
+    <div className="floaties" aria-hidden="true">
+      <span>🎮</span><span>👻</span><span>😜</span><span>🎲</span>
+      <span>👾</span><span>⚡</span><span>💎</span><span>😎</span>
+      <span>😂</span><span>🕹️</span><span>🚀</span><span>✨</span>
+    </div>
     <header><div className="bar">
       <div className="brand"><img src="/pad.svg" width="56" height="46" alt=""/>Playroom</div>
       <nav aria-label="Game options">
@@ -92,7 +97,7 @@ function Hub() {
     <main>
       <h1>
         <svg viewBox="0 0 56 62" aria-hidden="true"><path d="M44 20 35 3M29 32 6 20M25 46 4 50" stroke="#211c2b" strokeWidth="6" strokeLinecap="round"/></svg>
-        Pick a game<span>.</span>
+        <span>Pick</span> <span>a</span> <span>game<span>.</span></span>
         <svg viewBox="0 0 66 72" aria-hidden="true"><path d="M30 4Q35 31 57 34Q34 37 30 64Q24 39 4 34Q24 32 30 4Z" fill="#ffcb3b" stroke="#211c2b" strokeWidth="4" strokeLinejoin="round"/></svg>
       </h1>
       <div className="shelf">

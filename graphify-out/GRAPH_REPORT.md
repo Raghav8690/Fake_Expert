@@ -1,7 +1,7 @@
 # Graph Report - Fake_Expert  (2026-12-15)
 
 ## Corpus Check
-- 79 files · ~133,755 words
+- 79 files · ~134,002 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 2, .jsonc 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a68a3512`
+- Built from commit: `0841dbeb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -80,7 +80,7 @@
 7. `Codex — Token Optimization Without Sacrificing Code Quality` - 15 edges
 8. `Run` - 14 edges
 9. `occupants()` - 14 edges
-10. `seconds()` - 13 edges
+10. `Portrait()` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Feature-by-feature match trace` --references--> `beginWriting()`  [INFERRED]

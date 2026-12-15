@@ -56,15 +56,28 @@ test('hub entries stay independent, legacy invitations and errors route correctl
   const p = await page()
   await p.goto('/')
   await p.waitForSelector('.game')
+  const title=p.getByRole('heading',{name:'Pick a game.',exact:true})
+  const background=p.locator('.floaties')
+  await title.waitFor()
+  assert.equal(await background.getAttribute('aria-hidden'),'true')
+  assert.equal(await background.evaluate(el=>getComputedStyle(el).pointerEvents),'none')
+  for (const layer of [title,background]) {
+    assert(await layer.evaluate(el=>el.getAnimations({subtree:true}).some(a=>a.playState==='running')))
+  }
   const games = await p.locator('.game').evaluateAll(links=>links.map(a=>a.pathname))
   assert.equal(games.length,new Set(games).size)
   assert(games.includes(soloPath) && games.includes(roomPath))
   await capture(p,'hub')
   await button(p,'How to play').click()
+  assert(await background.evaluate(el=>el.getAnimations({subtree:true}).every(a=>a.playState==='paused')))
   await button(p,'Done').click()
   await p.setViewportSize({width:375,height:740})
   await capture(p,'mobile')
   assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  await p.emulateMedia({reducedMotion:'reduce'})
+  for (const layer of [title,background]) {
+    assert.equal(await layer.evaluate(el=>el.getAnimations({subtree:true}).length),0)
+  }
   for (const path of games) {
     await p.locator('a.game[href="'+path+'"]').click()
     await button(p,'How to play').click()
