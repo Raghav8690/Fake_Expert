@@ -864,15 +864,15 @@
     "semantic_hash": ""
   },
   "src/hub/hub.css": {
-    "mtime": 1797311705.0150163,
-    "seen": 1797311764.090403,
-    "ast_hash": "3729f303a983e830968ca4cf86a6b2c0",
+    "mtime": 1797313857.3347933,
+    "seen": 1797313877.9964728,
+    "ast_hash": "da97e8b09f1322e5a888297452f52bfc",
     "semantic_hash": ""
   },
   "src/hub/index.tsx": {
-    "mtime": 1797311282.9345095,
-    "seen": 1797311764.0904043,
-    "ast_hash": "8cef3e7f12b1547e6620ca678dc7d6f5",
+    "mtime": 1797313785.5850086,
+    "seen": 1797313877.9964752,
+    "ast_hash": "a7e8026220a885b3e830d635b0d10827",
     "semantic_hash": ""
   },
   "src/vite-env.d.ts": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "tests/integration/hub.test.mjs": {
-    "mtime": 1797311739.9448926,
-    "seen": 1797311764.0904117,
-    "ast_hash": "0a7a3c8e2c590624178c3489499cfe47",
+    "mtime": 1797313808.8869388,
+    "seen": 1797313877.9964828,
+    "ast_hash": "7e505506ff3ad37eafe1532a3dba082a",
     "semantic_hash": ""
   },
   "tests/unit/escape-your-past.test.mjs": {

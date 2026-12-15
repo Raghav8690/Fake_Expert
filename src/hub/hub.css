@@ -1,6 +1,37 @@
 * {box-sizing:border-box}
 :root {color:#211c2b;--ink:#211c2b;--paper:#fffbef;font:600 16px 'Nunito Variable',sans-serif}
 body {margin:0;background:radial-gradient(#e9dfc9 1px,transparent 1.2px) center/19px 19px,#fff8e7;min-height:100vh}
+#root {position:relative;isolation:isolate;min-height:100vh}
+.floaties {
+  position:absolute;inset:82px 0 0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;
+  font:clamp(30px,3.6vw,64px)/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
+  /* Centre the side decorations in the margins of the 1014px game shelf. */
+  --edge:max(18px,calc(25% - 254px))
+}
+.floaties span {
+  position:absolute;translate:-50% -50%;opacity:.23;rotate:-16deg;
+  animation:drift 5.5s ease-in-out infinite alternate
+}
+.floaties span:nth-child(even) {rotate:14deg;animation-duration:6.5s;animation-delay:-6s}
+.floaties span:nth-child(3n) {animation-delay:-3s;opacity:.18}
+.floaties span:nth-child(4n) {animation-delay:-9s}
+.floaties span:nth-child(1) {left:8%;top:clamp(56px,9vh,105px);font-size:1.25em}
+.floaties span:nth-child(2) {left:80%;top:clamp(46px,7vh,88px)}
+.floaties span:nth-child(3) {left:20%;top:clamp(92px,14vh,160px);font-size:.86em}
+.floaties span:nth-child(4) {left:93%;top:clamp(84px,13vh,145px);font-size:1.12em}
+.floaties span:nth-child(5) {left:var(--edge);top:34%}
+.floaties span:nth-child(6) {left:calc(100% - var(--edge));top:33%;font-size:.8em}
+.floaties span:nth-child(7) {left:calc(var(--edge) * 1.24);top:55%;font-size:.73em}
+.floaties span:nth-child(8) {left:calc(100% - var(--edge) * 1.23);top:54%;font-size:1.12em}
+.floaties span:nth-child(9) {left:var(--edge);top:76%;font-size:1.15em}
+.floaties span:nth-child(10) {left:calc(100% - var(--edge));top:78%}
+.floaties span:nth-child(11) {left:23%;top:min(95%,100% - 1.1em);font-size:.9em}
+.floaties span:nth-child(12) {left:73%;top:min(94%,100% - 1.1em)}
+@keyframes drift {
+  0% {transform:translate(-.15em,.38em) rotate(-9deg)}
+  50% {transform:translate(.18em,0) rotate(2deg)}
+  100% {transform:translate(-.08em,-.42em) rotate(11deg)}
+}
 button,a {cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}
 button {background:none;border:0}
 :focus-visible {outline:4px solid #196bbb;outline-offset:5px}
@@ -16,9 +47,23 @@ button,.play {gap:9px;font-weight:900;justify-content:center;min-height:44px;tra
 .shuffle svg {transform:rotate(-13deg)}
 main {max-width:1090px;margin:auto;padding:clamp(36px,6.4vh,84px) 38px 64px}
 h1 {font-size:clamp(3rem,5.6vw,5rem);line-height:1.08;text-align:center;margin:0 auto clamp(32px,5vh,52px)}
-h1 span {color:#f65e3a}
+h1 > span {display:inline-block;transform-origin:50% 90%;animation:hop 6s ease-in-out infinite}
+h1 > span:nth-of-type(2) {animation-delay:.11s}
+h1 > span:nth-of-type(3) {animation-delay:.22s}
+h1 span span {color:#f65e3a}
 h1 svg {width:.68em;vertical-align:.06em;margin:0 .22em}
-h1 svg:last-child {transform:translateY(-.16em) rotate(12deg)}
+h1 svg:last-child {transform:translateY(-.16em) rotate(12deg);animation:twinkle 6s .36s ease-in-out infinite}
+@keyframes hop {
+  0%,11%,100% {transform:none}
+  2% {transform:scale(1.04,.91)}
+  5% {transform:translateY(-.17em) rotate(-3deg) scale(.98,1.05)}
+  8% {transform:scale(1.02,.96)}
+}
+@keyframes twinkle {
+  0%,12%,100% {transform:translateY(-.16em) rotate(12deg)}
+  5% {transform:translateY(-.22em) rotate(39deg) scale(1.24)}
+}
+body:has(dialog[open]) :is(.floaties span,h1 > span,h1 svg) {animation-play-state:paused}
 .shelf {display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3vw,40px)}
 .game {display:flex;flex-direction:column;text-decoration:none;background:var(--paper);border:3px solid var(--ink);border-radius:26px;box-shadow:6px 7px var(--ink);overflow:hidden;transition:transform .2s,box-shadow .2s}
 .art {overflow:hidden;border-bottom:3px solid var(--ink);background:#9569e5}
@@ -110,7 +155,18 @@ body:has(dialog[open]) {overflow:hidden}
   .deck div {width:34%;font-size:1rem;padding-bottom:6px}
   .deck img {margin-bottom:6px}
 }
+@media(min-width:761px) and (max-width:1140px) {
+  .floaties span:nth-child(n+5):nth-child(-n+10) {font-size:24px}
+}
 @media(max-width:760px) {
+  .floaties {inset-block-start:70px;font-size:clamp(20px,5.4vw,30px);--edge:max(8px,25% - 127px)}
+  .floaties span:nth-child(1) {left:7%;top:33px}
+  .floaties span:nth-child(2) {left:92%;top:73px}
+  .floaties span:nth-child(3) {left:27%;top:calc(58px + min(9vw,48px));font-size:.78em}
+  .floaties span:nth-child(4) {left:75%;top:21px;font-size:.8em}
+  .floaties span:nth-child(n+5):nth-child(-n+10) {font-size:clamp(12px,10vw - 42px,24px)}
+  .floaties span:nth-child(11) {top:97%}
+  .floaties span:nth-child(12) {top:97%}
   .bar {padding:12px 16px}
   .brand {font-size:clamp(1.03rem,5vw,1.5rem);gap:5px}
   .brand img {width:38px;height:auto}
@@ -119,8 +175,8 @@ body:has(dialog[open]) {overflow:hidden}
   .help {width:42px}
   .shuffle {font-size:.87rem;padding:7px 9px;gap:6px;box-shadow:2px 2px}
   .shuffle svg {width:17px}
-  main {max-width:540px;padding:34px 20px 48px 16px}
-  h1 {font-size:clamp(1.9rem,9vw,3rem);margin-bottom:26px}
+  main {max-width:540px;padding:40px 20px 48px 16px}
+  h1 {font-size:clamp(1.9rem,9vw,3rem);margin-bottom:32px}
   .shelf {grid-template-columns:1fr;gap:28px}
   .game {border-radius:20px;box-shadow:4px 5px}
   .game h2 {font-size:clamp(1.5rem,7vw,2rem)}
