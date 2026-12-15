@@ -3,7 +3,7 @@
 body {margin:0;background:radial-gradient(#e9dfc9 1px,transparent 1.2px) center/19px 19px,#fff8e7;min-height:100vh}
 #root {position:relative;isolation:isolate;min-height:100vh}
 .floaties {
-  position:absolute;inset:82px 0 0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;
+  position:absolute;inset:102px 0 0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;
   font:clamp(30px,3.6vw,64px)/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
   /* Centre the side decorations in the margins of the 1014px game shelf. */
   --edge:max(18px,calc(25% - 254px))
@@ -36,11 +36,11 @@ button,a {cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}
 button {background:none;border:0}
 :focus-visible {outline:4px solid #196bbb;outline-offset:5px}
 header {background:var(--paper);border-bottom:2.5px solid}
-.bar,nav,.brand,button,.tags,.tags span,.play,.dialog-heading {display:flex;align-items:center}
+.bar,nav,button,.tags,.tags span,.play,.dialog-heading {display:flex;align-items:center}
 .bar,.dialog-heading {justify-content:space-between}
-.bar {max-width:1200px;margin:auto;padding:17px 36px}
-.brand,h1,h2,h3 {font-family:'Archivo Black',sans-serif;font-weight:400;letter-spacing:-.057em;margin:0}
-.brand {font-size:1.85rem;gap:10px}
+.bar {max-width:1200px;margin:auto;padding:0 36px 4px}
+h1,h2,h3 {font-family:'Archivo Black',sans-serif;font-weight:400;letter-spacing:-.057em;margin:0}
+.brand {height:auto}
 nav {gap:24px}
 button,.play {gap:9px;font-weight:900;justify-content:center;min-height:44px;transition:transform .16s,box-shadow .16s}
 .shuffle,.alt,.play {border:2px solid var(--ink);border-radius:14px;padding:9px 18px;box-shadow:3px 3px var(--ink);background:#ffd44e}
@@ -179,9 +179,8 @@ body:has(dialog[open]) {overflow:hidden}
   .floaties span:nth-child(n+5):nth-child(-n+10) {font-size:clamp(12px,10vw - 42px,24px)}
   .floaties span:nth-child(11) {top:97%}
   .floaties span:nth-child(12) {top:97%}
-  .bar {padding:12px 16px}
-  .brand {font-size:clamp(1.03rem,5vw,1.5rem);gap:5px}
-  .brand img {width:38px;height:auto}
+  .bar {padding-inline:16px}
+  .brand {width:clamp(92px,26vw,112px)}
   .help span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   nav {gap:3px}
   .help {width:42px}
@@ -198,7 +197,6 @@ body:has(dialog[open]) {overflow:hidden}
 }
 @media(max-width:355px) {
   .bar {padding-inline:10px}
-  .brand img {width:31px}
   nav .shuffle {white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){* {transition:none!important;animation:none!important}}
