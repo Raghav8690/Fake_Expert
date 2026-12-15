@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797325195.763674,
-    "seen": 1797327907.1301668,
-    "ast_hash": "eef7c3499e06fad1a7de02b914250fe7",
+    "mtime": 1797330955.0509086,
+    "seen": 1797330996.9043865,
+    "ast_hash": "cd1b354b79edb6fe0c25b979d183b802",
     "semantic_hash": ""
   },
   "phases.md": {
@@ -864,15 +864,15 @@
     "semantic_hash": ""
   },
   "src/hub/hub.css": {
-    "mtime": 1797325195.7635167,
-    "seen": 1797327907.1299677,
-    "ast_hash": "f61f7f3202633c779b80dc68093bf278",
+    "mtime": 1797330955.0529087,
+    "seen": 1797330996.904317,
+    "ast_hash": "b4da556ec1f082f12bfcfe9cd8d63d1c",
     "semantic_hash": ""
   },
   "src/hub/index.tsx": {
-    "mtime": 1797313785.5850086,
-    "seen": 1797313877.9964752,
-    "ast_hash": "a7e8026220a885b3e830d635b0d10827",
+    "mtime": 1797330955.0529087,
+    "seen": 1797330996.9043198,
+    "ast_hash": "18f45e56bf8c6830f326a6d728f8c403",
     "semantic_hash": ""
   },
   "src/vite-env.d.ts": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "tests/integration/hub.test.mjs": {
-    "mtime": 1797329348.2624805,
-    "seen": 1797329349.3523154,
-    "ast_hash": "b96dfe880794bc2a2d4f6a4d48648065",
+    "mtime": 1797330955.0539086,
+    "seen": 1797330996.9043274,
+    "ast_hash": "42f2945e2462f17f1630e871428bfb6a",
     "semantic_hash": ""
   },
   "tests/unit/escape-your-past.test.mjs": {
@@ -1047,6 +1047,96 @@
     "mtime": 1797325195.740713,
     "seen": 1797327907.130338,
     "ast_hash": "67c7e545f4c4a62fd13edc9659c386b7",
+    "semantic_hash": ""
+  },
+  "reels/README.md": {
+    "mtime": 1797329850.468411,
+    "seen": 1797330996.9043915,
+    "ast_hash": "009f2a61abba556a677c5a1e39193b95",
+    "semantic_hash": ""
+  },
+  "brand/playroom-logo.png": {
+    "mtime": 1797330637.9768186,
+    "seen": 1797330996.9044375,
+    "ast_hash": "3602325d944f6ea505003f663ec4f1ce",
+    "semantic_hash": ""
+  },
+  "brand/playroom-profile.png": {
+    "mtime": 1797330637.9787462,
+    "seen": 1797330996.9044387,
+    "ast_hash": "4066f4dce0ab152fb1f46aca7f1f9c14",
+    "semantic_hash": ""
+  },
+  "public/playroom-icon.png": {
+    "mtime": 1797330955.044078,
+    "seen": 1797330996.9044633,
+    "ast_hash": "df277aaaacb9c7064941889560111c67",
+    "semantic_hash": ""
+  },
+  "public/playroom-logo.webp": {
+    "mtime": 1797330955.0417397,
+    "seen": 1797330996.9044647,
+    "ast_hash": "05a2f3fa3dfb21e5c5515e375645bb90",
+    "semantic_hash": ""
+  },
+  "public/playroom-touch.png": {
+    "mtime": 1797330955.0457969,
+    "seen": 1797330996.9044657,
+    "ast_hash": "a84507aae0323e8149fb83c99ae9119e",
+    "semantic_hash": ""
+  },
+  "reels/01-perfect-cut.jpg": {
+    "mtime": 1797329850.4490795,
+    "seen": 1797330996.9044669,
+    "ast_hash": "b6503a150a2fcc10079a87c7f1f869b3",
+    "semantic_hash": ""
+  },
+  "reels/02-escape-your-past.jpg": {
+    "mtime": 1797329850.4536252,
+    "seen": 1797330996.9044683,
+    "ast_hash": "2f4fc8231eaec5884cea2af386696d05",
+    "semantic_hash": ""
+  },
+  "reels/03-fake-expert.jpg": {
+    "mtime": 1797329850.457608,
+    "seen": 1797330996.9044695,
+    "ast_hash": "1896dbaae6c90fd9698f6969416de8ce",
+    "semantic_hash": ""
+  },
+  "reels/04-viva-escape.jpg": {
+    "mtime": 1797329850.4634643,
+    "seen": 1797330996.9044707,
+    "ast_hash": "408c4bc2f36134cfb1316c1775382e0a",
+    "semantic_hash": ""
+  },
+  "reels/covers.jpg": {
+    "mtime": 1797329850.468556,
+    "seen": 1797330996.904472,
+    "ast_hash": "23afea94d1ac27e9c893a3e9c38d7827",
+    "semantic_hash": ""
+  },
+  "reels/01-perfect-cut.mp4": {
+    "mtime": 1797329850.4532466,
+    "seen": 1797330996.9045172,
+    "ast_hash": "264d8b8d72db224709c1d0681ebef71e",
+    "semantic_hash": ""
+  },
+  "reels/02-escape-your-past.mp4": {
+    "mtime": 1797329850.4571114,
+    "seen": 1797330996.9045184,
+    "ast_hash": "3f0c36dcc2eaedbaa3620154bea1a106",
+    "semantic_hash": ""
+  },
+  "reels/03-fake-expert.mp4": {
+    "mtime": 1797329850.4630606,
+    "seen": 1797330996.9045198,
+    "ast_hash": "0a42cf6fd3e37f87fe531a00502c9d05",
+    "semantic_hash": ""
+  },
+  "reels/04-viva-escape.mp4": {
+    "mtime": 1797329850.4681976,
+    "seen": 1797330996.904521,
+    "ast_hash": "94300e9d44bf38f4d383be26aeb527cc",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -85,7 +85,7 @@ function Hub() {
       <span>😂</span><span>🕹️</span><span>🚀</span><span>✨</span>
     </div>
     <header><div className="bar">
-      <div className="brand"><img src="/pad.svg" width="56" height="46" alt=""/>Playroom</div>
+      <img className="brand" src="/playroom-logo.webp" width="128" height="96" alt="PlayRoom"/>
       <nav aria-label="Game options">
         <GameDialog title="How to play" triggerClass="help" trigger={<><Icon name="help"/> <span>How to play</span></>}>
           {games.map(game => <section key={game.href}><h3>{game.name}</h3><p>{game.instructions}</p>
