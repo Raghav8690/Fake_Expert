@@ -28,6 +28,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npx --no-install playwright-core install --only-shell chromium
+      - run: npm run test:integration
 
       - name: Deploy to ${{ github.ref_name == 'develop' && 'development' || 'production' }}
         if: github.event_name == 'push' && !github.event.deleted
@@ -36,7 +38,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           # An empty Wrangler environment selects the existing top-level production Worker.
           WRANGLER_ENV: ${{ github.ref_name == 'develop' && 'development' || '' }}
-        run: npx --no-install wrangler deploy --env "$WRANGLER_ENV"
+        run: |
+          npx --no-install wrangler deploy -c wrangler.jsonc --env "$WRANGLER_ENV"
+          npx --no-install wrangler deploy -c wrangler.hub.jsonc --env "$WRANGLER_ENV"
 
   release-pr:
     name: Open release pull request
@@ -63,7 +67,7 @@ jobs:
             fi
             pr_url=$(gh api --method POST "$pulls" -f base=main -f head=develop \
               -f title="Release develop to main" \
-              -f body="Playtest the changes on the development Worker before merging. Merging runs the tests and build again and deploys to production." \
+              -f body="Playtest both games on the development hub before merging. Merging runs checks and deploys the room Worker and hub to production." \
               --jq '.html_url')
           fi
           echo "[Review the release pull request]($pr_url)" >> "$GITHUB_STEP_SUMMARY"

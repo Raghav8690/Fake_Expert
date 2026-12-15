@@ -4,15 +4,18 @@ Fake Expert is a private, text-based browser party game. Real Experts know the t
 
 ## Project structure
 
-The repository is at the design stage. Read [the game design](Fake_Expert_Game_Design.md) for rules and acceptance criteria, then use [the execution phases](phases.md) to find the next deliverable. Use the planned layout as implementation begins.
+Every new game needs a visible **How to play** section on its own page, including direct links. Explain the goal, controls, first move, rules and win or loss condition. Include a short guide in the hub and test that players can open the instructions on mobile.
+
+Read the [hub architecture](game_hub_architecture.md) and [README](README.md) for routing and current gameplay. See [the game design](Fake_Expert_Game_Design.md) for Fake Expert privacy and acceptance criteria, and [the execution phases](phases.md) for release checks.
 
 - Put React screens, components, hooks, styles and local UI assets in `src/`.
+- Register game entries in `src/hub/catalogue.ts`. Keep solo gameplay local to its entry. The public gateway in `worker/hub/index.ts` passes room requests to Fake Expert.
 - Route HTTP and WebSocket upgrades in `worker/index.ts`. Keep authoritative room state in `worker/room.ts` and game rules in `worker/game/`.
 - Keep topics and aliases in `worker/content/`. Limit `shared/` to public protocol types. Build snapshots for each recipient before sending them.
 
 ## Development commands
 
-The design specifies npm, Vite and Wrangler. Package scripts and configuration are pending. During scaffolding, document the local startup and test commands in the README. Configure `npm run build` to produce the static client in `dist/`. Use local Wrangler emulation to exercise room storage, alarms and WebSockets. Reserve `npx wrangler deploy` for the release phase after verifying the build and Free account.
+Use `make run` for the local hub. Run `npm test`, `npm run build` and `npm run test:integration` for checks. Preserve the hub build in `dist/` and standalone Fake Expert in `dist-legacy/` during migration. Use local Wrangler emulation to exercise room storage, alarms and WebSockets. Reserve `npx wrangler deploy` for the release phase after verifying the build and Free account.
 
 ## Coding style and tests
 
