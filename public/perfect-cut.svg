@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="352" viewBox="0 0 720 352">
+  <defs>
+    <radialGradient id="sky"><stop stop-color="#b8fff2"/><stop offset="1" stop-color="#55d7b8"/></radialGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffed80"/><stop offset="1" stop-color="#ffb823"/></linearGradient>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="3" fill="#009c88" opacity=".28"/>
+    </pattern>
+    <path id="shine" d="M0 -24Q3 -4 20 0Q3 4 0 24Q-4 4 -20 0Q-4 -4 0 -24Z"/>
+    <path id="half" d="M0 -146L47 -44L158 -35L74 40L96 143L0 92Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h720v352H0z"/>
+  <path fill="#d6fff1" opacity=".38" d="M340 183L0 21V0h75ZM361 172L500 0h106ZM366 183L720 96v56ZM355 191L720 320v32h-78ZM332 187L0 337v-56ZM350 192L201 352h-79Z"/>
+  <path fill="url(#dots)" d="M0 0h224L0 112ZM720 352H499l221-120Z"/>
+  <g stroke="#211c32" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(318 159) rotate(12) scale(-1 1)" stroke-width="7">
+      <use href="#half" y="13" fill="#dd723b"/>
+      <use href="#half" fill="url(#gold)"/>
+      <path d="M15 -79L36 -33 L96 -28" fill="none" stroke="#fffbd3" stroke-width="10"/>
+      <ellipse cx="58" cy="3" rx="18" ry="27" fill="#fffdf6"/>
+      <ellipse cx="51" cy="6" rx="8" ry="14" fill="#211c32"/>
+      <circle cx="54" cy="0" r="4" fill="white" stroke="none"/>
+      <ellipse cx="72" cy="34" rx="15" ry="8" fill="#ff8869" stroke="none"/>
+      <path d="M18 36q10 16 28 3" fill="none"/>
+    </g>
+    <g transform="translate(410 188) rotate(12)" stroke-width="7">
+      <use href="#half" y="12" fill="#cc614a"/>
+      <use href="#half" fill="#ff8c74"/>
+      <path d="M14 -79L36 -33 L95 -28" fill="none" stroke="#ffc2a1" stroke-width="10"/>
+      <path d="M39 4Q79 -28 83 12M21 33Q38 41 55 27Q57 55 38 57Q23 55 21 33Z" fill="#211c32"/>
+      <path d="M28 47Q40 38 50 45Q39 63 28 47" stroke="none" fill="#ff6786"/>
+      <ellipse cx="75" cy="26" rx="15" ry="8" fill="#f65d53" stroke="none"/>
+    </g>
+    <path d="M400 -12L319 367" stroke="white" stroke-width="19"/>
+    <path d="M400 -12L319 367" stroke-dasharray="13 14" stroke-width="6"/>
+    <g fill="#fffbd4" stroke-width="4">
+      <use href="#shine" x="111" y="204"/>
+      <use href="#shine" x="552" y="81"/>
+      <use href="#shine" x="600" y="285"/>
+    </g>
+    <g fill="none" stroke-width="7">
+      <path d="M145 105l-32-8m49-14-29-25m448 134 36-12m-21 36 48 5m-75 10 30 17"/>
+    </g>
+  </g>
+</svg>

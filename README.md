@@ -6,6 +6,7 @@ Pick a game at `/` or open a game link directly. **Surprise me** shuffles the ca
 | --- | --- | --- |
 | Escape Your Past | 1 | `/games/escape-your-past/` |
 | Fake Expert | 4–8 | `/games/fake-expert/` |
+| Perfect Cut | 1 | `/games/perfect-cut/` |
 
 The [hub Worker](worker/hub/index.ts) serves Vite's static pages and forwards room API requests and WebSocket upgrades to the existing Fake Expert Worker through `FAKE_EXPERT`. The room Worker still owns `PrivateRoom`, storage and alarms. The [architecture plan](game_hub_architecture.md) covers deployment and migration.
 
@@ -18,6 +19,14 @@ Every ten seconds a ghost starts repeating your last route. Avoid dashed start m
 Touch a blue eye for **Invisibility** to pass through ghosts for five seconds. A yellow bolt gives you **Diamond Rush**, adding three diamonds for eight seconds. The pickups alternate every ten seconds from the first ghost. Watch the timers and get clear before invisibility ends. Otherwise contact ends the run with a ghost laugh. Use Sound to mute and P or Escape to pause.
 
 Watch the final five seconds, retry the same seed, or share a challenge from results. Try `/games/escape-your-past/?v=2&seed=12345`. A shared target adds `t` for completed ticks and `n` for diamonds. Scores are unverified. Classic v1 links keep the seed and skip score comparisons. Ghosts and replays stay in memory. The browser saves your player, sound preference and best scores. The image includes your emoji. Your username stays on this device. Reset records affects only this game's current rules.
+
+## Perfect Cut
+
+Draw one line through a shape to split its area as evenly as possible. Press outside the shape and release beyond the other edge. A 50/50 split earns 100 points. Misses cost nothing. Keyboard players can focus the board, aim with the arrow keys and press Enter.
+
+**Daily five** gives everyone the same five shapes each UTC day. Try to score 500. **Practice** lets you browse 30 shapes and immediately retry a single cut. The game stores best scores and sound preferences on this device. Use the trophy to view or clear records.
+
+Share the final result as a PNG or send a challenge link for the same shapes. Try `/games/perfect-cut/?v=1&mode=five&seed=12345`. An optional `score` is an unverified target. See the [Perfect Cut brief](perfect_cut.md) for details.
 
 ## Fake Expert
 

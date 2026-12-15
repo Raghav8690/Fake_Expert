@@ -12,6 +12,7 @@ const origin = 'http://127.0.0.1:'+port
 const roomPath = '/games/fake-expert/'
 const soloPath = '/games/escape-your-past/'
 const brave = '/snap/brave/current/opt/brave.com/brave/brave'
+const cutPath = '/games/perfect-cut/'
 const errors = []
 let server, browser
 
@@ -66,7 +67,7 @@ test('hub entries stay independent, legacy invitations and errors route correctl
   }
   const games = await p.locator('.game').evaluateAll(links=>links.map(a=>a.pathname))
   assert.equal(games.length,new Set(games).size)
-  assert(games.includes(soloPath) && games.includes(roomPath))
+  assert(games.includes(soloPath) && games.includes(roomPath) && games.includes(cutPath))
   await capture(p,'hub')
   await button(p,'How to play').click()
   assert(await background.evaluate(el=>el.getAnimations({subtree:true}).every(a=>a.playState==='paused')))
@@ -105,7 +106,7 @@ test('hub entries stay independent, legacy invitations and errors route correctl
   assert.equal((await fetch(origin+'/api/rooms',{method:'POST',headers:{Origin:'https://example.org'}})).status,403)
   const solo = await (await fetch(origin+soloPath)).text()
   const bundle = solo.match(/<script[^>]*src="([^"]+)"/)[1]
-  for(const path of ['/',roomPath]) assert(!(await (await fetch(origin+path)).text()).includes(bundle))
+  for(const path of ['/',roomPath,cutPath]) assert(!(await (await fetch(origin+path)).text()).includes(bundle))
   await p.close()
 })
 
@@ -120,7 +121,7 @@ test('Surprise me shuffles without navigating and lets the player reroll, dismis
   await capture(p,'shuffle')
   await pick.waitFor()
   const first = await pick.getAttribute('href')
-  assert([roomPath,soloPath].includes(first))
+  assert([roomPath,soloPath,cutPath].includes(first))
   assert.equal(p.url(),origin+'/')
   await modal.locator('.winner').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
   await capture(p,'winner')
@@ -298,4 +299,109 @@ test('a four-player room survives refresh and plays through a decisive vote via 
     await p.getByText('Game complete',{exact:true}).waitFor()
     await p.close()
   }
+})
+
+test('Perfect Cut handles misses, retries, a seeded five and sharing offline',async()=>{
+  const p=await page()
+  const requests=[]
+  p.on('request',r=>{if(r.url().includes('/api/')) requests.push(r.url())})
+  p.on('websocket',()=>requests.push('socket'))
+  await p.addInitScript(()=>{
+    Object.defineProperty(navigator,'canShare',{value:()=>true})
+    Object.defineProperty(navigator,'share',{value:async data=>{
+      const image=await createImageBitmap(data.files[0])
+      window.shared=[data.url,image.width,image.height]
+      image.close()
+    }})
+  })
+  await p.goto(cutPath+'?v=1&mode=five&seed=12345&score=0.01')
+  const board=p.locator('canvas')
+  await board.waitFor()
+  await p.evaluate(()=>document.fonts.ready)
+  const first=await board.getAttribute('aria-label')
+  await capture(p,'cut')
+  await p.context().setOffline(true)
+  async function swipe(x) {
+    const r=await board.boundingBox()
+    const middle=r.x+r.width*x
+    await p.mouse.move(middle,r.y+r.height*.08)
+    await p.mouse.down()
+    await p.mouse.move(middle,r.y+r.height*.92,{steps:4})
+    await p.mouse.up()
+  }
+  await swipe(.04)
+  await p.getByText('Try that again').waitFor()
+  assert.equal(await p.locator('.stats strong').innerText(),'0.00')
+  for(let i=0;i<5;i++) {
+    await swipe(.5)
+    await p.locator('.result').waitFor()
+    assert.equal(await p.locator('.progress li:not(:has(svg))').count(),i+1)
+    if(i<4) await button(p,'Next cut').click()
+  }
+  const total=await p.locator('.stats strong').innerText()
+  assert(Number(total)>0 && Number(total)<=500)
+  await p.getByText('You beat the target!').waitFor()
+  await p.getByText('Save image').waitFor()
+  await button(p,'Challenge a friend').click()
+  await p.waitForFunction(()=>window.shared)
+  assert.deepEqual(await p.evaluate(()=>window.shared),[origin+cutPath+'?v=1&mode=five&seed=12345&score='+total,1080,1350])
+  await capture(p,'cut-complete')
+  await button(p,'Play again').click()
+  assert.equal(await board.getAttribute('aria-label'),first)
+  assert.equal(await p.locator('.stats strong').innerText(),'0.00')
+  await p.context().setOffline(false)
+  await p.reload()
+  await button(p,'Best '+total).click()
+  await p.getByText('Best five · '+total+' / 500').waitFor()
+  await button(p,'Done').click()
+  assert.deepEqual(requests,[])
+  await p.close()
+})
+
+test('Perfect Cut touch cancellation, portrait and landscape aim, practice controls and reset',async()=>{
+  const p=await browser.newPage({baseURL:origin,viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+  p.setDefaultTimeout(6500)
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.goto(cutPath)
+  await p.waitForSelector('canvas')
+  await capture(p,'cut-phone')
+  await button(p,'Practice').tap()
+  const canvas=p.locator('canvas')
+  const session=await p.context().newCDPSession(p)
+  const touch=(type,point)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]})
+  const r=await canvas.boundingBox()
+  const x=r.x+r.width/2
+  await touch('touchStart',{x,y:r.y+18})
+  await touch('touchMove',{x,y:r.y+r.height-18})
+  await touch('touchCancel')
+  assert.equal(await p.locator('.result').count(),0)
+  await touch('touchStart',{x,y:r.y+18})
+  await touch('touchMove',{x,y:r.y+r.height-18})
+  await capture(p,'cut-drag')
+  await touch('touchEnd')
+  await button(p,'Retry').waitFor()
+  const score=await p.locator('.stats strong').innerText()
+  assert(Number(score)>99.9)
+  if(process.env.HUB_SCREENSHOTS) await delay(460)
+  await capture(p,'cut-split')
+  await button(p,'Retry').tap()
+  await button(p,'Retry').waitFor({state:'hidden'})
+  await button(p,'Next practice shape').tap()
+  await p.locator('.browse').getByText('Pizza',{exact:true}).waitFor()
+  for(const [width,height] of [[320,568],[375,667],[568,320],[740,360]]) {
+    await p.setViewportSize({width,height})
+    assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
+    assert(await canvas.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+    await capture(p,'cut-'+width)
+  }
+  await canvas.focus()
+  await p.keyboard.press('ArrowRight')
+  await p.keyboard.press('Enter')
+  await p.locator('.result').waitFor()
+  await p.locator('button.best').tap()
+  p.once('dialog',dialog=>dialog.accept())
+  await button(p,'Reset records').tap()
+  await button(p,'Done').tap()
+  await button(p,'Best 0.00').waitFor()
+  await p.close()
 })
