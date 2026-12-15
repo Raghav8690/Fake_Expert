@@ -1,17 +1,17 @@
 # Graph Report - Fake_Expert  (2026-12-15)
 
 ## Corpus Check
-- 79 files · ~134,002 words
+- 79 files · ~134,101 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 2, .jsonc 2)
 
 ## Summary
-- 895 nodes · 1770 edges · 56 communities (50 shown, 6 thin omitted)
+- 896 nodes · 1771 edges · 57 communities (51 shown, 6 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 49 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0841dbeb`
+- Built from commit: `579f4baf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -69,6 +69,7 @@
 - 12. Viral and retention strategy
 - 10. Shared system design
 - From “Create private room” to final standings
+- integration/hub.test.mjs
 
 ## God Nodes (most connected - your core abstractions)
 1. `PrivateRoom()` - 25 edges
@@ -97,15 +98,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (56 total, 6 thin omitted)
+## Communities (57 total, 6 thin omitted)
 
 ### Community 0 - "PrivateRoom.tsx"
 Cohesion: 0.06
-Nodes (63): cast, illustratedCast, portraitFiles, uploadedCast, LiveDrawing, maxCoordinates, maxStrokes, Sketch (+55 more)
+Nodes (65): react, cast, illustratedCast, portraitFiles, uploadedCast, LiveDrawing, maxCoordinates, maxStrokes (+57 more)
 
 ### Community 1 - "private-match.ts"
-Cohesion: 0.07
-Nodes (42): Feature-by-feature match trace, ClueMode, Entry, Message, Phase, Player, Round, VoteResult (+34 more)
+Cohesion: 0.10
+Nodes (39): Feature-by-feature match trace, ClueMode, Entry, Message, Phase, Player, Round, VoteResult (+31 more)
 
 ### Community 2 - "release-pr"
 Cohesion: 0.06
@@ -205,7 +206,7 @@ Nodes (6): Animation(), Da(), la(), ma(), Ua(), Va()
 
 ### Community 28 - "scene.ts"
 Cohesion: 0.07
-Nodes (57): react, GameDialog(), Challenge, challengePath(), compare(), newSeed(), parseChallenge(), Result (+49 more)
+Nodes (55): Challenge, challengePath(), compare(), newSeed(), parseChallenge(), Result, seconds(), VERSION (+47 more)
 
 ### Community 29 - "fb"
 Cohesion: 0.40
@@ -224,11 +225,11 @@ Cohesion: 0.50
 Nodes (4): ta(), x(), xa(), zb()
 
 ### Community 34 - "Playroom"
-Cohesion: 0.25
-Nodes (8): Adding a game, Escape Your Past, Fake Expert, Fake Expert rooms, GitHub Actions deployments, One-time setup, Playroom, Run locally
+Cohesion: 0.22
+Nodes (9): Adding a game, Escape Your Past, Fake Expert, Fake Expert rooms, Find deployment logs, GitHub Actions deployments, One-time setup, Playroom (+1 more)
 
 ### Community 35 - "Session"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (8): Controls, Replay, Session, blur(), down(), visibility(), Frame, Sound
 
 ### Community 36 - "4. Complete gameplay loop"
@@ -299,6 +300,10 @@ Nodes (4): 10. Shared system design, Performance and deployment requirements, Re
 Cohesion: 0.33
 Nodes (6): Follow one elimination, From “Create private room” to final standings, How the first player gets a lobby, What changes when someone leaves, What happens to a click during play, Who can see each piece of data?
 
+### Community 56 - "integration/hub.test.mjs"
+Cohesion: 0.14
+Nodes (3): errors, fetch(), Hub
+
 ## Knowledge Gaps
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -310,12 +315,12 @@ _Questions this graph is uniquely positioned to answer:_
 - **Are the 3 inferred relationships involving `App()` (e.g. with `soundEnabled()` and `unlockAudio()`) actually correct?**
   _`App()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `PrivateRoom.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.06155950752393981 - nodes in this community are weakly interconnected._
-- **Why does `GameDialog()` connect `scene.ts` to `PrivateRoom.tsx`, `package.json`?**
+  _Cohesion score 0.06128702757916241 - nodes in this community are weakly interconnected._
+- **Why does `GameDialog()` connect `PrivateRoom.tsx` to `scene.ts`, `package.json`?**
   _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Should `private-match.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07207207207207207 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `scene.ts` to `PrivateRoom.tsx`, `package.json`?**
+  _Cohesion score 0.10403272939801286 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `PrivateRoom.tsx` to `package.json`, `scene.ts`?**
   _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Should `release-pr` be split into smaller, more focused modules?**
   _Cohesion score 0.05832147937411095 - nodes in this community are weakly interconnected._

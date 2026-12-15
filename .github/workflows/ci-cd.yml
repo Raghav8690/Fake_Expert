@@ -39,8 +39,10 @@ jobs:
           # An empty Wrangler environment selects the existing top-level production Worker.
           WRANGLER_ENV: ${{ github.ref_name == 'develop' && 'development' || '' }}
         run: |
-          npx --no-install wrangler deploy -c wrangler.jsonc --env "$WRANGLER_ENV"
-          npx --no-install wrangler deploy -c wrangler.hub.jsonc --env "$WRANGLER_ENV"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+          message="$GITHUB_REF_NAME @ ${GITHUB_SHA:0:12} | $run_url"
+          npx --no-install wrangler deploy -c wrangler.jsonc --env "$WRANGLER_ENV" --message "$message"
+          npx --no-install wrangler deploy -c wrangler.hub.jsonc --env "$WRANGLER_ENV" --message "$message"
 
   release-pr:
     name: Open release pull request

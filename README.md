@@ -78,6 +78,12 @@ The Worker deals private topics from [pairs.ts](worker/content/pairs.ts). Guided
 
 During migration the previous Worker still serves the standalone game. Root invitations such as `/?room=ABC234` also work on the hub. Cookies and saved identities stay on their original host. Keep active rooms on the address where they began. Validate Free account capacity and development routing before production cutover.
 
+### Find deployment logs
+
+In **Cloudflare → Workers & Pages**, select the Worker and open [Deployments](https://developers.cloudflare.com/workers/versions-and-deployments/). Each CI deployment message includes its branch, short commit ID and the GitHub Actions run attempt URL. Open that URL for the complete build, test and Wrangler output. For failures before deployment, go directly to **GitHub → Actions → CI/CD**.
+
+For runtime errors, open the Worker's [Observability](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) tab. Both Workers disable automatic invocation logs because WebSocket URLs can include private seat keys. Keep those URLs and private game state out of custom logs.
+
 ### One-time setup
 
 1. In Cloudflare, open the Free account containing `fake-expert` and copy its **Account ID**. If `fake-expert-development` does not exist yet, create a Worker with that exact name using the dashboard's Hello World starter. An account member with the **Workers Admin** role at the Workers product scope can create it. [Cloudflare Workers roles](https://developers.cloudflare.com/workers/authorization/workers/)
