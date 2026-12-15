@@ -78,6 +78,18 @@ body:has(dialog[open]) :is(.floaties span,h1 > span,h1 svg) {animation-play-stat
 p {font-size:1.13rem;line-height:1.4;color:#51485e;margin:0 0 22px;text-wrap:pretty}
 .play {margin-top:auto;background:#b89afb;min-height:52px;font-size:1.16rem}
 .game[data-type="Party"] .play {background:#ffd44e}
+.game[data-type="Puzzle"] :is(.play,.art) {background:#68e2c1}
+@media(min-width:1000px) {
+  main {max-width:1260px;padding-inline:6vw}
+  .shelf {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2vw,30px)}
+  .shelf .copy {padding:20px 20px 24px}
+  .shelf h2 {font-size:clamp(1.42rem,2.32vw,2rem)}
+  .shelf p {font-size:1.05rem}
+  .floaties {--edge:max(3%,25% - 315px)}
+}
+@media(min-width:761px) and (max-width:999px) {
+  .shelf .game:last-child:nth-child(odd) {grid-column:1/-1;justify-self:center;width:calc(50% - 12px)}
+}
 @media (hover:hover) {
   .game:hover {transform:translate(-2px,-3px);box-shadow:8px 10px}
   .game:hover .art img {transform:scale(1.045)}

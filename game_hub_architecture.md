@@ -1,10 +1,10 @@
 # Game hub architecture
 
-**Status** · The Playroom gateway, catalogue and first two games are implemented. The deployment targets below use the Playroom names.
+**Status** · The Playroom gateway, catalogue and first three games are implemented. The deployment targets below use the Playroom names.
 
 **Decision** · Give players one site and a catalogue. Use one public Cloudflare Worker as the gateway and a dedicated Worker for each game that needs a server. Serve the pages and game assets directly from the hub. Keep a solo game entirely in the browser until it needs shared state or independent hosting.
 
-The first hub release has **two Workers and two playable games**. Fake Expert keeps its existing room Worker. [Escape Your Past](escape_your_past.md) is the first new game. Its runs, retries and score cards make no API requests. Both games can open directly from a shared link.
+Playroom has **two Workers and three playable games**. Fake Expert keeps its room Worker. [Escape Your Past](escape_your_past.md) and [Perfect Cut](perfect_cut.md) run locally in the browser. All three games can open directly from a shared link.
 
 ## What happens when someone chooses a game
 
@@ -13,6 +13,7 @@ flowchart LR
     B[Browser] -->|Pages and files| A[Hub static assets]
     A --> H[Catalogue]
     H -->|Play solo| E[Escape Your Past in the browser]
+    H -->|Play solo| C[Perfect Cut in the browser]
     H -->|Play with friends| F[Fake Expert in the browser]
     F -->|Room HTTP and WebSocket upgrade| G[Game hub Worker]
     G -->|FAKE_EXPERT service binding| W[Fake Expert Worker]
@@ -23,7 +24,8 @@ flowchart LR
 1. At `/`, show each playable game's title, one-line hook, player count, control hints and Play link. Put Escape Your Past first and keep Fake Expert easy to find. Hide unreleased games. A catalogue visit should load neither game engine nor room client.
 2. **Escape Your Past** opens its own page. The browser reads the challenge seed, records movement, plays ghosts and stores personal bests. A friend can open the same challenge without a room or an account.
 3. **Fake Expert** opens its own page. Create, join, resume and socket requests go through the gateway to the existing Worker. That Worker selects the room. The room owns the connection and game state. Opening the menu alone creates no room.
-4. **All games** takes the player back to the catalogue. Each game handles leaving an active session, releasing input, animation, audio and sockets. Browser Back, refresh and a pasted link must work without visiting the catalogue first.
+4. **Perfect Cut** reads a daily or shared seed, clips polygons, scores each cut and draws share images in the browser. The catalogue includes its cover art and a short guide.
+5. **All games** takes the player back to the catalogue. Each game handles leaving an active session, releasing input, animation, audio and sockets. Browser Back, refresh and a pasted link must work without visiting the catalogue first.
 
 ### Why this split
 
@@ -42,6 +44,7 @@ Use separate Vite HTML entries with directory indexes, each with its own title, 
 | `GET /` | Static hub catalogue. A valid legacy `/?room=ABC234` opens the Fake Expert join screen via a client-side location replacement. |
 | `GET /games/fake-expert/?room=ABC234` | Static Fake Expert entry. Prefill the code. With no code, use the existing home and recovery flow. |
 | `GET /games/escape-your-past/?v=2&seed=12345` | Static solo entry. Parse only this game's challenge parameters. |
+| `GET /games/perfect-cut/?v=1&mode=five&seed=12345` | Static puzzle entry. The browser selects the shapes and checks the optional target. |
 | `POST /api/rooms` | Gateway → `FAKE_EXPERT` → create a room. |
 | `POST /api/rooms/:code/join` or `…/resume` | Same binding, original body, cookie and response. |
 | `GET /api/rooms/:code/socket?seat=…&audio=1` | Same binding, original upgrade. Return the upstream `101` and socket intact. |
@@ -78,6 +81,7 @@ Use this repository and npm lockfile. Keep the working Fake Expert code in place
 ```text
 src/hub/                       catalogue and navigation
 src/games/escape-your-past/     isolated solo client
+src/games/perfect-cut/         browser puzzle, scoring and share card
 games/<slug>/index.html        Vite game entry, alongside the root hub entry
 worker/hub/index.ts            public gateway
 wrangler.hub.jsonc             hub assets and service bindings
@@ -132,7 +136,7 @@ Keep the existing [Wrangler configuration](wrangler.jsonc), Worker identities, c
 
 Before release, run `npm test`, `npm run build` and the following integration checks.
 
-- [ ] Open and refresh both games directly. Test legacy invites, saved seats, two tabs, the Back button, unknown slugs and missing files.
+- [ ] Open and refresh all games directly. Test legacy invites, saved seats, two tabs, the Back button, unknown slugs and missing files.
 - [ ] Finish a four-player private match through the hub. Check role-specific payloads including the host's, locked votes, disconnect, resume, hibernation, alarms and expiry. Apply the relevant [design acceptance cases](Fake_Expert_Game_Design.md#15-testing-and-acceptance-criteria) to the [current rules](README.md).
 - [ ] Simulate a failed game binding. The hub and solo play still work. No request falls through to a different game. Development cannot reach production rooms.
 - [ ] Inspect build contents, network requests and logs. A solo retry makes no API call. Check multiplayer latency, errors and storage writes against the [release phase](phases.md#6-verify-capacity-and-release).
@@ -144,7 +148,7 @@ Follow the [priority list](viral_solo_web_games%20%281%29.md). Keep Fake Expert 
 | Priority | Games | Decision |
 | --- | --- | --- |
 | P0 | Escape Your Past | Validate the ghost mechanic, then ship retry and seeded sharing. |
-| P1 | Perfect Cut | Prototype after the P0 playtest. Reuse the static delivery path. |
+| P1 | Perfect Cut | Playtest the static prototype and compare daily scores on different devices. |
 | P2 | One Move, The Game Is Lying | Shortlist. Decide after P1 feedback. |
 | P3 | Something Has Changed, Escape the Algorithm, One Second, The Floor Is Disappearing | Backlog. Provision no infrastructure yet. |
 

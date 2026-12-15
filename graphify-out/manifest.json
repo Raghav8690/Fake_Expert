@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797314461.072981,
-    "seen": 1797314476.446164,
-    "ast_hash": "2912530c5308554a9a36e6e832e7278d",
+    "mtime": 1797327795.2479208,
+    "seen": 1797327907.1300936,
+    "ast_hash": "159d81244308f3d9f55d5c779c8b510a",
     "semantic_hash": ""
   },
   "docs/private-room/README.md": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797307066.533841,
-    "seen": 1797308591.5437977,
-    "ast_hash": "b852ab40e39c7f5f6d4276d3e2ad3451",
+    "mtime": 1797325195.763674,
+    "seen": 1797327907.1301668,
+    "ast_hash": "eef7c3499e06fad1a7de02b914250fe7",
     "semantic_hash": ""
   },
   "phases.md": {
@@ -858,15 +858,15 @@
     "semantic_hash": ""
   },
   "src/hub/catalogue.ts": {
-    "mtime": 1797311371.232197,
-    "seen": 1797311764.090402,
-    "ast_hash": "3460d28154d8dfb49778fdef09e27f7c",
+    "mtime": 1797325195.7632627,
+    "seen": 1797327907.1299639,
+    "ast_hash": "df78c49b137046c5041c2a89d288b437",
     "semantic_hash": ""
   },
   "src/hub/hub.css": {
-    "mtime": 1797313857.3347933,
-    "seen": 1797313877.9964728,
-    "ast_hash": "da97e8b09f1322e5a888297452f52bfc",
+    "mtime": 1797325195.7635167,
+    "seen": 1797327907.1299677,
+    "ast_hash": "f61f7f3202633c779b80dc68093bf278",
     "semantic_hash": ""
   },
   "src/hub/index.tsx": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "tests/integration/hub.test.mjs": {
-    "mtime": 1797313808.8869388,
-    "seen": 1797313877.9964828,
-    "ast_hash": "7e505506ff3ad37eafe1532a3dba082a",
+    "mtime": 1797329348.2624805,
+    "seen": 1797329349.3523154,
+    "ast_hash": "b96dfe880794bc2a2d4f6a4d48648065",
     "semantic_hash": ""
   },
   "tests/unit/escape-your-past.test.mjs": {
@@ -918,9 +918,9 @@
     "semantic_hash": ""
   },
   "game_hub_architecture.md": {
-    "mtime": 1797311844.2137928,
-    "seen": 1797311844.9613297,
-    "ast_hash": "29f814638a4afd4bd80a57b006c20b93",
+    "mtime": 1797327795.2497122,
+    "seen": 1797327907.1301503,
+    "ast_hash": "794929f42d61266f828eb3545104305b",
     "semantic_hash": ""
   },
   "games/escape-your-past/index.html": {
@@ -975,6 +975,78 @@
     "mtime": 1797311705.136016,
     "seen": 1797311764.090389,
     "ast_hash": "2b7032bcd20d4f0aa1ac1dd1f8f4309c",
+    "semantic_hash": ""
+  },
+  "src/games/perfect-cut/Board.tsx": {
+    "mtime": 1797327795.19542,
+    "seen": 1797327907.1299274,
+    "ast_hash": "a4ba55453ab7c12a847d87ee1ea58b4b",
+    "semantic_hash": ""
+  },
+  "src/games/perfect-cut/Share.tsx": {
+    "mtime": 1797325195.7307131,
+    "seen": 1797327907.1299314,
+    "ast_hash": "80c593380f17381a25f205ae7636e915",
+    "semantic_hash": ""
+  },
+  "src/games/perfect-cut/device.ts": {
+    "mtime": 1797325195.724713,
+    "seen": 1797327907.129935,
+    "ast_hash": "fd8f046ea09a28050ac1bc0706f37753",
+    "semantic_hash": ""
+  },
+  "src/games/perfect-cut/game.css": {
+    "mtime": 1797327795.19842,
+    "seen": 1797327907.1299384,
+    "ast_hash": "2a109c7a2df5e85a0592b96742b9e54f",
+    "semantic_hash": ""
+  },
+  "src/games/perfect-cut/index.tsx": {
+    "mtime": 1797325411.3835504,
+    "seen": 1797327907.1299422,
+    "ast_hash": "e46bcdeed9fd32857028095d7b5468d8",
+    "semantic_hash": ""
+  },
+  "src/games/perfect-cut/paint.ts": {
+    "mtime": 1797325195.718713,
+    "seen": 1797327907.1299455,
+    "ast_hash": "eab3e929289606d5292fb72d661437cb",
+    "semantic_hash": ""
+  },
+  "src/games/perfect-cut/rules.ts": {
+    "mtime": 1797327795.20542,
+    "seen": 1797327907.129949,
+    "ast_hash": "0442e32f7c139d61ce00056cfece6d48",
+    "semantic_hash": ""
+  },
+  "src/games/perfect-cut/shapes.ts": {
+    "mtime": 1797324910.9182484,
+    "seen": 1797327907.1299527,
+    "ast_hash": "bbfbc0b8a5afb13a5524f00b6d16b00e",
+    "semantic_hash": ""
+  },
+  "tests/unit/perfect-cut.test.mjs": {
+    "mtime": 1797327795.20242,
+    "seen": 1797327907.1300104,
+    "ast_hash": "1a5058afa421a239b6fe856c23946771",
+    "semantic_hash": ""
+  },
+  "games/perfect-cut/index.html": {
+    "mtime": 1797324910.9212482,
+    "seen": 1797327907.1301627,
+    "ast_hash": "f4156f9e0a3b69be0d9ec27d61bc8977",
+    "semantic_hash": ""
+  },
+  "perfect_cut.md": {
+    "mtime": 1797327795.20942,
+    "seen": 1797327907.1301703,
+    "ast_hash": "930e69c439d72a0a7a8392ae4b6fa88d",
+    "semantic_hash": ""
+  },
+  "public/perfect-cut.svg": {
+    "mtime": 1797325195.740713,
+    "seen": 1797327907.130338,
+    "ast_hash": "67c7e545f4c4a62fd13edc9659c386b7",
     "semantic_hash": ""
   },
   "package-lock.json": {
