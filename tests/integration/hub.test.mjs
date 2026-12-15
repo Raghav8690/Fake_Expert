@@ -390,6 +390,9 @@ test('Perfect Cut touch cancellation, portrait and landscape aim, practice contr
   await p.locator('.browse').getByText('Pizza',{exact:true}).waitFor()
   for(const [width,height] of [[320,568],[375,667],[568,320],[740,360]]) {
     await p.setViewportSize({width,height})
+    // Chromium can deliver resize after setViewportSize resolves. Let the board
+    // cancel unfinished strokes before checking layout or starting a new aim.
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)))
     assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
     assert(await canvas.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
     await capture(p,'cut-'+width)

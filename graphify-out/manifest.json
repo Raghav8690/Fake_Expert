@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "tests/integration/hub.test.mjs": {
-    "mtime": 1797327904.6485057,
-    "seen": 1797327907.1299934,
-    "ast_hash": "533ef202c3acb84edf60bbf5c2c03bfb",
+    "mtime": 1797329348.2624805,
+    "seen": 1797329349.3523154,
+    "ast_hash": "b96dfe880794bc2a2d4f6a4d48648065",
     "semantic_hash": ""
   },
   "tests/unit/escape-your-past.test.mjs": {
