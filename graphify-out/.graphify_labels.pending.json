@@ -54,5 +54,6 @@
   "52": "10. Shared system design",
   "53": "vite-env.d.ts",
   "54": "From “Create private room” to final standings",
-  "55": ".createOscillator"
+  "55": ".createOscillator",
+  "56": "integration/hub.test.mjs"
 }
