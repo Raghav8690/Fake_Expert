@@ -79,15 +79,16 @@ p {font-size:1.13rem;line-height:1.4;color:#51485e;margin:0 0 22px;text-wrap:pre
 .play {margin-top:auto;background:#b89afb;min-height:52px;font-size:1.16rem}
 .game[data-type="Party"] .play {background:#ffd44e}
 .game[data-type="Puzzle"] :is(.play,.art) {background:#68e2c1}
-@media(min-width:1000px) {
-  main {max-width:1260px;padding-inline:6vw}
-  .shelf {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2vw,30px)}
+.game[data-type="Physics"] :is(.play,.art) {background:#ff9969}
+@media(min-width:1120px) {
+  main {max-width:1480px;padding-inline:4vw}
+  .shelf {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2vw,30px)}
   .shelf .copy {padding:20px 20px 24px}
-  .shelf h2 {font-size:clamp(1.42rem,2.32vw,2rem)}
+  .shelf h2 {font-size:clamp(1.36rem,1.94vw,1.88rem)}
   .shelf p {font-size:1.05rem}
-  .floaties {--edge:max(3%,25% - 315px)}
+  .floaties {--edge:max(2%,25% - 370px)}
 }
-@media(min-width:761px) and (max-width:999px) {
+@media(min-width:761px) and (max-width:1119px) {
   .shelf .game:last-child:nth-child(odd) {grid-column:1/-1;justify-self:center;width:calc(50% - 12px)}
 }
 @media (hover:hover) {

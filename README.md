@@ -7,6 +7,7 @@ Pick a game at `/` or open a game link directly. **Surprise me** shuffles the ca
 | Escape Your Past | 1 | `/games/escape-your-past/` |
 | Fake Expert | 4–8 | `/games/fake-expert/` |
 | Perfect Cut | 1 | `/games/perfect-cut/` |
+| One Move | 1 | `/games/one-move/` |
 
 The [hub Worker](worker/hub/index.ts) serves Vite's static pages and forwards room API requests and WebSocket upgrades to the existing Fake Expert Worker through `FAKE_EXPERT`. The room Worker still owns `PrivateRoom`, storage and alarms. The [architecture plan](game_hub_architecture.md) covers deployment and migration.
 
@@ -29,6 +30,16 @@ Draw one line through a shape to split its area as evenly as possible. Press out
 **Daily five** gives everyone the same five shapes each UTC day. Try to score 500. **Practice** lets you browse 30 shapes and immediately retry a single cut. The game stores best scores and sound preferences on this device. Use the trophy to view or clear records.
 
 Share the final result as a PNG or send a challenge link for the same shapes. Try `/games/perfect-cut/?v=1&mode=five&seed=12345`. An optional `score` is an unverified target. See the [Perfect Cut brief](perfect_cut.md) for details.
+
+## One Move
+
+Fire one marble to reach the hit goal. Drag in any direction and release, or tap to shoot. The white dots show the launch path. Gold dots estimate the first bounce off a wall or the ceiling. Keyboard players can focus the board, aim with ← or →, hold Shift for 10° steps and press Space or Enter. Use the face button to pick one of eight looks. Every ball has the same radius.
+
+Each domino and gold star scores once. A star kicks nearby pieces with a little variation. Keep hits within 0.8 seconds to build a combo. The round ends when the pieces settle, every target scores or nine seconds of game time pass. Retry keeps your angle.
+
+Clear the current level to unlock the next one. Tap the level name to replay unlocked levels. **Skip** copies a game link and opens an invitation. Choose to share or continue without sharing. Skipped levels stay marked until you clear them. Progress, best scores and your face stay on this device.
+
+**Challenge a friend** sends the level, star impulse seed and an unverified score. Try `/games/one-move/?v=2&board=1&score=500&seed=0`. Locked levels still require a clear or skip on earlier boards. See the [One Move brief](one_move.md).
 
 ## Fake Expert
 
