@@ -43,7 +43,7 @@ Use separate Vite HTML entries with directory indexes, each with its own title, 
 | --- | --- |
 | `GET /` | Static hub catalogue. A valid legacy `/?room=ABC234` opens the Fake Expert join screen via a client-side location replacement. |
 | `GET /games/fake-expert/?room=ABC234` | Static Fake Expert entry. Prefill the code. With no code, use the existing home and recovery flow. |
-| `GET /games/escape-your-past/?v=2&seed=12345` | Static solo entry. Parse only this game's challenge parameters. |
+| `GET /games/escape-your-past/?v=3&seed=12345` | Static solo entry. Parse only this game's challenge parameters. |
 | `GET /games/perfect-cut/?v=1&mode=five&seed=12345` | Static puzzle entry. The browser selects the shapes and checks the optional target. |
 | `POST /api/rooms` | Gateway → `FAKE_EXPERT` → create a room. |
 | `POST /api/rooms/:code/join` or `…/resume` | Same binding, original body, cookie and response. |

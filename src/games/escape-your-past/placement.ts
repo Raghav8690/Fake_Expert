@@ -1,8 +1,35 @@
-import { BLOCK, CAP, LOOP, RADIUS, STEP, hits, move } from './tracks.ts'
+import { BLOCK, CAP, HEIGHT, WIDTH, LOOP, RADIUS, STEP, hits, move } from './tracks.ts'
 import type { Point, Track } from './tracks.ts'
 
 export const PICKUP = RADIUS + 11
-const cells = Array.from({length: 64}, (_, i) => ({x: 48 + 72*(i%8), y: 48 + 72*Math.floor(i/8)}))
+export const TILE = 72
+const cols = Math.floor(WIDTH / TILE), rows = Math.floor(HEIGHT / TILE)
+const cells = Array.from({length: cols*rows}, (_, i) => ({
+  x: (WIDTH % TILE + TILE)/2 + TILE*(i%cols),
+  y: (HEIGHT % TILE + TILE)/2 + TILE*Math.floor(i/cols),
+}))
+
+export function inside(p:Point, inset:number) {
+  return Math.min(p.x,p.y,WIDTH-p.x,HEIGHT-p.y) > inset
+}
+
+// Keep an open perimeter at the tightest wall position. A flood fill rejects
+// even a single isolated pocket, including a diamond behind a diagonal pinch.
+export function connected(blocks:Point[], inset:number) {
+  const free = new Set(cells.filter(p=>inside(p,inset) && !blocks.some(b=>p.x===b.x && p.y===b.y)))
+  const start = free.values().next().value
+  if (!start) return false
+  const queue = [start]
+  free.delete(start)
+  for (const p of queue) {
+    const i = cells.indexOf(p)
+    for (const j of [i-1,i+1,i-cols,i+cols]) {
+      const next = cells[j]
+      if (next && Math.abs(p.x-next.x)<=TILE && free.delete(next)) queue.push(next)
+    }
+  }
+  return !free.size
+}
 
 export function shuffle(seed: number) {
   const order = [...cells]

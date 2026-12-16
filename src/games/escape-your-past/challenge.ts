@@ -1,6 +1,6 @@
 export type Result = {ticks: number, points: number}
 export type Challenge = {seed: number, target?: Result, notice?: string}
-export const VERSION = 2
+export const VERSION = 3
 
 export function newSeed() {
   return crypto.getRandomValues(new Uint32Array(1))[0]
@@ -23,7 +23,7 @@ export function parseChallenge(search: string): Challenge {
   }
   if (!['v','seed','t','n'].some(key => params.has(key))) return {seed: newSeed()}
   const seed = number('seed')
-  if (number('v') === 1 && seed >= 0 && seed <= 0xffffffff) {
+  if ([1,2].includes(number('v')) && seed >= 0 && seed <= 0xffffffff) {
     return {seed,notice:'Classic arena loaded with new rules. Older scores are separate.'}
   }
   if (number('v') !== VERSION || !(seed >= 0 && seed <= 0xffffffff)) {

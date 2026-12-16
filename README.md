@@ -12,13 +12,15 @@ The [hub Worker](worker/hub/index.ts) serves Vite's static pages and forwards ro
 
 ## Escape Your Past
 
-Choose an emoji and an optional username before starting. On a phone, tap your player below the joystick to edit it. Use WASD, arrow keys or the joystick to collect mint diamonds worth ten points each. Longer survival wins a challenge and points break ties.
+Choose an emoji and an optional username before starting. On a phone, tap your player below the board to edit it. Drag anywhere on the board or use WASD or arrow keys to collect mint diamonds worth ten points each. Longer survival wins a challenge and points break ties.
 
-Every ten seconds a ghost starts repeating your last route. Avoid dashed start markers. Ghosts get slower as more join, and the oldest retires when the seventh arrives. The grid starts with two diamonds and grows to five. From the second ghost, striped barriers block players. Ghosts pass through them.
+Every ten seconds a ghost starts repeating your last route. Avoid dashed start markers. Ghosts get slower as more join, and the oldest retires when the seventh arrives. The grid starts with two diamonds and grows to five. Horned blocks start arriving after five seconds. They stay until you leave that board. Ghosts pass through them.
 
-Touch a blue eye for **Invisibility** to pass through ghosts for five seconds. A yellow bolt gives you **Diamond Rush**, adding three diamonds for eight seconds. The pickups alternate every ten seconds from the first ghost. Watch the timers and get clear before invisibility ends. Otherwise contact ends the run with a ghost laugh. Use Sound to mute and P or Escape to pause.
+Steer into the gold spiral on the edge when it opens. Your time and points carry over, and the next board gives you five clear seconds. Orbit Arcade introduces blocks, Crush Club closes the walls, Slip City has ice, Gust Town adds wind and Chaos Core combines all three hazards. The five boards then repeat with faster block arrivals.
 
-Watch the final five seconds, retry the same seed, or share a challenge from results. Try `/games/escape-your-past/?v=2&seed=12345`. A shared target adds `t` for completed ticks and `n` for diamonds. Scores are unverified. Classic v1 links keep the seed and skip score comparisons. Ghosts and replays stay in memory. The browser saves your player, sound preference and best scores. The image includes your emoji. Your username stays on this device. Reset records affects only this game's current rules.
+Touch a blue eye for **Invisibility** to pass through ghosts for five seconds. A yellow bolt gives you **Diamond Rush**, adding three diamonds for eight seconds. The pickups alternate every ten seconds from the first ghost. Watch the timers and get clear before invisibility ends. Otherwise contact ends the run with a ghost laugh. Use the speaker to mute and the three dots, P or Escape to pause.
+
+Watch the final five seconds, retry the same seed, or share a challenge from results. Try `/games/escape-your-past/?v=3&seed=12345`. A shared target adds `t` for completed ticks and `n` for diamonds. Scores are unverified. Classic v1 and v2 links keep the seed and skip score comparisons. Ghosts and replays stay in memory. The browser saves your player, sound preference and best scores. The image includes your emoji. Your username stays on this device. Reset records affects only this game's current rules.
 
 ## Perfect Cut
 

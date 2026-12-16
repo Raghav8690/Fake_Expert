@@ -6,6 +6,7 @@ const directions = [...left,...right,...up,...down]
 
 export class Controls {
   private held = new Set<string>()
+  private resetKnob?: () => void
   private stick = {x:0, y:0}
   private touch?: Point & {id:number}
 
@@ -24,12 +25,17 @@ export class Controls {
 
   clear() {
     this.held.clear()
+    this.resetKnob?.()
     this.touch = undefined
     this.stick = {x:0, y:0}
   }
 
   attach(area: HTMLElement, start: () => void) {
     const knob = area.firstElementChild as HTMLElement
+    this.resetKnob = () => {
+      knob.removeAttribute('style')
+      delete area.dataset.active
+    }
     const update = (event: PointerEvent) => {
       if (this.touch?.id !== event.pointerId) return
       const x = event.clientX-this.touch.x, y = event.clientY-this.touch.y
@@ -53,8 +59,7 @@ export class Controls {
       if (this.touch && this.touch.id !== e.pointerId) return
       this.touch = undefined
       this.stick = {x:0,y:0}
-      knob.removeAttribute('style')
-      delete area.dataset.active
+      this.resetKnob?.()
     }
     area.onpointercancel = area.onlostpointercapture = area.onpointerup = release
     return () => {

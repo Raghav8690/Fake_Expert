@@ -23,14 +23,12 @@ function Editor({session:s}:{session:Session}) {
 }
 
 export function Player({session:s}:{session:Session}) {
-  const ready = s.mode==='ready'
   return <div className="player">
-    {ready && <div className="wide-editor"><Editor session={s}/></div>}
+    <div className="wide-editor"><Editor session={s}/></div>
     <div className="player-row">
-      {ready ? <GameDialog triggerClass="edit-player" title="Edit player" trigger={<>
+      <GameDialog triggerClass="edit-player" title="Edit player" trigger={<>
         <span className="face">{s.profile.avatar}</span><span className="name">{displayName(s.profile)}</span><span className="sr-only">Edit player</span><Icon name="edit"/>
       </>}><Editor session={s}/></GameDialog>
-        : <b className="current"><span className="face">{s.profile.avatar}</span><span className="name">{displayName(s.profile)}</span></b>}
       <GameDialog triggerClass="best" title="Personal best" onOpen={()=>s.pause()} trigger={<>
         <Icon name="trophy"/>Best {seconds(s.records.best.ticks)} s
       </>}>
