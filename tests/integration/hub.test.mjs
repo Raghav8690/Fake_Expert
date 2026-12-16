@@ -95,6 +95,8 @@ test('hub entries stay independent, legacy invitations and errors route correctl
       assert.match(help,/Barriers/)
       assert.match(help,/gold tunnel/)
       assert.match(help,/Chaos Core/)
+      assert.match(help,/100 diamonds per board/)
+      assert.match(help,/Shift or Space/)
     }
     await capture(p,path.split('/')[2]+'-guide')
     await button(p,'Done').click()
@@ -177,7 +179,7 @@ test('solo movement, pause, loss, replay, sharing, retry and storage work offlin
       card.close()
     }})
   })
-  await p.goto(soloPath+'?v=3&seed=12345&t=2844&n=9')
+  await p.goto(soloPath+'?v=4&seed=12345&t=2844&n=9')
   await p.waitForSelector('canvas')
   await p.waitForFunction(()=>document.querySelector('canvas').getContext('2d').getImageData(1,1,1,1).data[3] > 0)
   await p.getByRole('textbox',{name:'Username'}).pressSequentially('Wasp')
@@ -201,7 +203,7 @@ test('solo movement, pause, loss, replay, sharing, retry and storage work offlin
   await button(p,'Done').click()
   assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
   await p.context().setOffline(true)
-  const stick = await p.locator('.joystick').boundingBox()
+  const stick = await p.locator('.surface').boundingBox()
   await p.mouse.move(stick.x+70,stick.y+45)
   await p.mouse.down()
   await p.mouse.move(stick.x+130,stick.y+45)
@@ -221,7 +223,7 @@ test('solo movement, pause, loss, replay, sharing, retry and storage work offlin
   await p.getByText('Save image').waitFor()
   await button(p,'Challenge a friend').click()
   await p.waitForFunction(()=>window.shared)
-  assert.deepEqual(await p.evaluate(()=>window.shared),[origin+soloPath+'?v=3&seed=12345&t=600&n=0',1080,1920])
+  assert.deepEqual(await p.evaluate(()=>window.shared),[origin+soloPath+'?v=4&seed=12345&t=600&n=0',1080,1920])
   await button(p,'Watch last 5 s').click()
   await button(p,'Stop replay').click()
   await button(p,'Try again').click()
@@ -249,9 +251,9 @@ test('solo movement, pause, loss, replay, sharing, retry and storage work offlin
 test('touch input works in landscape and a cancelled gesture returns to neutral',async()=>{
   const p=await browser.newPage({baseURL:origin, viewport:{width:740,height:360},hasTouch:true,isMobile:true})
   p.setDefaultTimeout(6000)
-  await p.goto(soloPath+'?v=3&seed=12345')
+  await p.goto(soloPath+'?v=4&seed=12345')
   await p.waitForSelector('canvas')
-  const stick = await p.locator('.joystick').boundingBox()
+  const stick = await p.locator('.surface').boundingBox()
   const session = await p.context().newCDPSession(p)
   const touch = (type,x) => session.send('Input.dispatchTouchEvent',{type,
     touchPoints:x ? [{x:stick.x+x,y:stick.y+45}] : []})
@@ -259,7 +261,26 @@ test('touch input works in landscape and a cancelled gesture returns to neutral'
   await touch('touchMove',120)
   await button(p,'Pause').waitFor()
   await touch('touchCancel')
-  await p.waitForFunction(()=>!document.querySelector('.joystick').dataset.active)
+  await p.waitForFunction(()=>!document.querySelector('.surface').dataset.active)
+  const pad=await p.locator('.joystick').boundingBox()
+  const boost=button(p,'Hold to boost')
+  const turbo=await boost.boundingBox()
+  assert(pad.y+pad.height<=360 && turbo.y+turbo.height<=360)
+  const thumb={id:2,x:pad.x+pad.width/2+22,y:pad.y+pad.height/2}
+  const finger={id:3,x:turbo.x+turbo.width/2,y:turbo.y+turbo.height/2}
+  const multi=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+  await multi('touchStart',thumb)
+  await multi('touchStart',thumb,finger)
+  await p.waitForSelector('.booster[aria-pressed="true"]')
+  await capture(p,'boost')
+  await multi('touchEnd',finger)
+  await p.waitForSelector('.booster[aria-pressed="false"]')
+  assert.equal(await p.locator('.joystick').getAttribute('data-active'),'true')
+  await multi('touchStart',thumb,finger)
+  await p.waitForSelector('.booster[aria-pressed="true"]')
+  await multi('touchCancel')
+  await p.waitForSelector('.booster[aria-pressed="false"]')
+  assert.equal(await p.locator('.joystick').getAttribute('data-active'),null)
   await capture(p,'landscape')
   assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
   assert(await p.locator('.effects').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
@@ -269,35 +290,62 @@ test('touch input works in landscape and a cancelled gesture returns to neutral'
   await p.close()
 })
 
-test('a player can steer into the edge tunnel and emerge on an empty second board',async()=>{
+test('100 diamonds unlock the tunnel and a slow frame on arrival does not pause play',async()=>{
   const p=await page(390,820)
-  // Advance the browser clock in intervals below the game's 250 ms stall guard.
   const start=new Date('2026-01-01T00:00:00Z')
   await p.clock.install({time:start})
   await p.clock.pauseAt(new Date(+start+10000))
-  await p.goto(soloPath+'?v=3&seed=8')
+  await p.goto(soloPath+'?v=4&seed=1')
   await p.clock.runFor(100)
-  const hold=async (key,ms)=>{
-    await p.keyboard.down(key)
-    for(let elapsed=0;elapsed<ms;elapsed+=200) await p.clock.fastForward(200)
-    await p.keyboard.up(key)
+
+  // Recorded route for seed 1, one direction per 200 ms. Drive the real game
+  // through keyboard input, including boost, pickups, ghosts and the crossing.
+  const moves='↗↑←↙↖↑↗↑↗↙↙→→↙←↙↓↓↗→→↓↙↙↙↖←→↘→↗↗↘→↘↑↑↑→←↙←←←↑↗↗↙↙←↙←↙→↓↓↓↘↓↓' +
+    '↖↖↗↑↗↙↙↓↓↓→→↗↗→↗↗↖↖↑↗↗→↘↘↘↙←↓→↑↑↑←←↙←←↓↖↖↙↓↘→↘↙↓←→↘↘←←←←←↗→↗' +
+    '↘↑↗↑→↑↗↑←←↑↖↑←↘↓→→↗→↑↗↗↑→↑↑←↑←←↖←←→→↓↘→→↓↗↗←↖←↘↓↘↓↓↓↓↓→↙↓↘↓←' +
+    '↗↑↗↑↖↓↓↘↙↙↖↑↖←↙←↓↓↓↙↘↓↖↗↖←↖↙↙'
+  const keys={'←':'a','→':'d','↑':'w','↓':'s','↖':'aw','↗':'dw','↙':'as','↘':'ds'}
+  const count=p.locator('[title="Board diamonds"]')
+  await p.keyboard.down('Shift')
+  let held=''
+  for(const [i,move] of [...moves].entries()) {
+    for(const key of held) if(!keys[move].includes(key)) await p.keyboard.up(key)
+    for(const key of keys[move]) if(!held.includes(key)) await p.keyboard.down(key)
+    held=keys[move]
+    await p.clock.fastForward(200)
+    if(i===moves.length-4) {
+      assert.match(await count.textContent(),/99\/100/)
+      assert.doesNotMatch(await p.locator('.effects').innerText(),/gold tunnel/)
+    }
+    if(i===moves.length-2) {
+      assert.match(await count.textContent(),/100\/100/)
+      assert.match(await p.locator('.effects').innerText(),/gold tunnel/)
+      await capture(p,'tunnel')
+    }
   }
-  await hold('ArrowLeft',9000)
-  await hold('ArrowDown',10000)
-  await hold('ArrowRight',7400)
-  assert.match(await p.locator('.effects').innerText(),/gold tunnel/)
-  await capture(p,'tunnel')
-  await hold('ArrowUp',1000)
+  for(const key of held) await p.keyboard.up(key)
+  await p.keyboard.up('Shift')
   assert.match(await p.locator('.destination').innerText(),/Crush Club/)
-  const time = p.locator('[title="Survival time"]')
-  const frozen = await time.innerText()
-  await capture(p,'crossing')
+  const time=p.locator('[title="Survival time"]')
+  const frozen=await time.innerText()
   await p.clock.fastForward(200)
   assert.equal(await time.innerText(),frozen)
-  await hold('ArrowUp',1200)
+  await capture(p,'crossing')
+  for(let i=0;i<8;i++) await p.clock.fastForward(200)
   assert.match(await p.locator('.map').innerText(),/Crush Club/)
   assert.equal(await p.locator('.destination').count(),0)
+  assert.equal(await count.textContent(),'Diamonds0/100')
+  assert.equal(await p.locator('.score').innerText(),'1000 pts')
   assert.match(await p.locator('[title="Ghosts"]').textContent(),/0\/6/)
+  await p.clock.fastForward(800)
+  assert.equal(await p.locator('main').getAttribute('class'),'playing')
+  await p.keyboard.down('Space')
+  await p.keyboard.down('ArrowUp')
+  await p.clock.fastForward(200)
+  assert.equal(await p.locator('.booster').getAttribute('aria-pressed'),'true')
+  await p.keyboard.up('Space')
+  await p.clock.fastForward(200)
+  assert.equal(await p.locator('.booster').getAttribute('aria-pressed'),'false')
   assert.notEqual(await time.innerText(),frozen)
   await capture(p,'second-board')
   await p.close()

@@ -72,8 +72,9 @@ function ghost(c: Brush, p: Point, danger: boolean, size=1) {
   c.restore()
 }
 
-function hero(c:Brush, p:Point, {vanish,near}:Frame, avatar:string) {
+function hero(c:Brush, p:Point, {vanish,near,boosting}:Frame, avatar:string) {
   c.save()
+  if (boosting) disc(c,p,RADIUS+5,'#58deff')
   if (vanish) {
     disc(c,p,RADIUS+3,'#76dcff')
     disc(c,p,RADIUS,'#232351')
@@ -109,7 +110,12 @@ export function draw(c: Brush, frame: Frame, trail: Frame[], reduced: boolean, a
   backdrop(c,w,h,level,time,inset)
   if (wind) breeze(c,w,h,{...wind,...view(wind)},time)
   for (const b of frame.blocks) block(c,view(b),reduced ? 18 : age-b.born,level)
-  for (const gem of frame.diamonds) diamond(c,view(gem))
+  for (const gem of frame.diamonds) {
+    const p = view(gem)
+    // Keep the ready screen clear behind its title and play button.
+    if (demo!==undefined && Math.abs(p.x-w/2)<245 && Math.abs(p.y-h/2)<h*.32) continue
+    diamond(c,p)
+  }
   if (frame.power) power(c,{...frame.power,...view(frame.power)})
   if (tunnel) portal(c,view(tunnel),w,h,time)
   if (demo!==undefined) {
@@ -118,7 +124,7 @@ export function draw(c: Brush, frame: Frame, trail: Frame[], reduced: boolean, a
     return
   }
   if (!reduced) {
-    line(c,trail.map(f=>view(f.player)),frame.vanish ? '#76dcff88' : '#ffc74266',8)
+    line(c,trail.map(f=>view(f.player)),frame.boosting ? '#52deffbd' : frame.vanish ? '#76dcff88' : '#ffc74266',frame.boosting ? 13 : 8)
     for (const g of ghosts) {
       c.setLineDash([5,6])
       // Each ghost now loops on its own clock. Never draw across a reset.

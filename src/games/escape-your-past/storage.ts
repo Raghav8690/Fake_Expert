@@ -45,7 +45,7 @@ export const loadRecords = read
 export const resetRecords = () => save(empty())
 export function soundSetting() {
   try {
-    return (localStorage.getItem(key+'sound') ?? localStorage.getItem('escape-your-past:v2:sound') ?? localStorage.getItem('escape-your-past:v1:sound')) !== 'off'
+    return (localStorage.getItem(key+'sound') ?? localStorage.getItem('escape-your-past:v3:sound') ?? localStorage.getItem('escape-your-past:v2:sound') ?? localStorage.getItem('escape-your-past:v1:sound')) !== 'off'
   } catch { return true }
 }
 export function setSound(value: boolean) {

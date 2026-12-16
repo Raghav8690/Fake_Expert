@@ -7,7 +7,7 @@ import {scoreImage, shareText} from './share.ts'
 import {CAP, LOOP} from './tracks.ts'
 import {displayName} from './storage.ts'
 import {Instructions} from './guide.tsx'
-import {CLEAR, opensAt, theme} from './boards.ts'
+import {CLEAR, TARGET, theme} from './boards.ts'
 import {Icon} from './icons.tsx'
 import {Player} from './player.tsx'
 import '@fontsource/archivo-black/latin.css'
@@ -74,18 +74,19 @@ function Effects({session:s}:{session:Session}) {
   if (s.mode==='over') return <div className="effects">{board.joke}</div>
   if (s.mode==='ready') return <div className="effects">
     {notice || (target ? 'Friend’s target · '+seconds(target.ticks)+' s · '+target.points+' pts'
-      : 'Collect diamonds. Dodge your ghosts. Find the tunnel.')}
+      : 'Grab '+TARGET+' diamonds to unlock the gold tunnel.')}
   </div>
-  const remaining = opensAt(f.level)-f.age
+  const remaining = TARGET-f.collected
   return <div className="effects">
     <span className="hint">{f.warp ? 'See you on the other side…'
       : f.tunnel ? <b className="rush">Enter the gold tunnel!</b>
       : f.age<CLEAR && f.level>0 ? <>{board.tip} · {Math.ceil((CLEAR-f.age)/60)} s</>
       : f.wind ? <b className="warning">{f.wind.active?'Push against the wind!':'Gust incoming!'}</b>
       : f.warnings.length ? <b className="warning">Dodge the dashed circles!</b>
-      : f.age<CLEAR ? 'First ghost at 10 s. Keep moving!'
-      : board.tip}</span>
-    {!f.warp && !f.tunnel && <b className="gate-clock"><Icon name="portal"/>Tunnel in {Math.ceil(remaining/60)} s</b>}
+      : remaining<=10 ? <b className="rush">Final {remaining}! Keep moving!</b>
+      : f.age<CLEAR ? 'First ghost at 10 s'
+      : <>{remaining} more for the tunnel</>}</span>
+    {!f.warp && !f.vanish && !f.rush && <b className="score">{f.points} pts</b>}
     {f.vanish>0 && <b className="vanish"><Icon name="vanish"/>Invisible {Math.ceil(f.vanish/6)/10} s</b>}
     {f.rush>0 && <b className="rush"><Icon name="rush"/>Rush {Math.ceil(f.rush/6)/10} s</b>}
   </div>
@@ -94,10 +95,11 @@ function Effects({session:s}:{session:Session}) {
 function Game() {
   const [s] = useState(()=>new Session())
   const [,update] = useReducer(n=>n+1,0)
-  const board = useRef<HTMLDivElement>(null), stick = useRef<HTMLDivElement>(null)
+  const board = useRef<HTMLDivElement>(null), surface = useRef<HTMLDivElement>(null)
+  const pad = useRef<HTMLDivElement>(null), boost = useRef<HTMLButtonElement>(null)
   useEffect(()=>{
     s.refresh = update
-    return s.mount(board.current!,stick.current!)
+    return s.mount(board.current!,surface.current!,pad.current!,boost.current!)
   },[s])
   const {mode,frame:f} = s
   const remaining = LOOP-f.age%LOOP
@@ -112,10 +114,10 @@ function Game() {
       </div>
       <div className="stats">
         <b title="Survival time"><Icon name="time"/><span className="sr-only">Time</span>{seconds(f.tick)}<small>s</small></b>
-        <b title="Diamond points"><Icon name="diamond"/><span className="sr-only">Points</span>{f.points}</b>
+        <b title="Board diamonds"><Icon name="diamond"/><span className="sr-only">Diamonds</span>{f.collected}<small>/{TARGET}</small></b>
         <b title="Ghosts"><Icon name="ghost"/><span className="sr-only">Ghosts</span>{f.ghosts.length}<small>/{CAP}</small></b>
         <b title="Next ghost" className={remaining<=60?'warning':''}><Icon name="next"/><span className="sr-only">Next ghost</span>{Math.ceil(remaining/6)/10}<small>s</small></b>
-        <div className="meter"><i style={{width:(100*remaining/LOOP)+'%'}}/></div>
+        <div className="meter"><i style={{width:(100*f.collected/TARGET)+'%'}}/></div>
       </div>
       <div className="actions">
         <button aria-label={s.sound?'Sound on':'Sound off'} title="Sound" aria-pressed={s.sound} onClick={()=>s.toggleSound()}>
@@ -129,12 +131,12 @@ function Game() {
     </header>
     <div className="stage">
       <div ref={board} className="canvas" role="img" aria-label={arena.name+'. Move your emoji to collect mint diamonds, blue eyes and yellow bolts. Avoid ghosts and head into the gold tunnel.'}/>
-      <div ref={stick} className="joystick" hidden={!playing && !ready} aria-label="Drag to move"><i/></div>
+      <div ref={surface} className="surface" hidden={!playing && !ready} aria-label="Drag to move"><i/></div>
       {ready && <div className="opening">
         <h1>Escape <em>Your Past</em></h1>
         <div className="launch">
           <button className="primary" aria-label="Play" title="Play" onClick={()=>s.start()}><Icon name="play"/></button>
-          <div><span className="keys">WASD · Arrow keys · </span>Drag anywhere to move</div>
+          <div><span className="keys">WASD / Arrows · Shift to boost · </span>Drag to move</div>
         </div>
       </div>}
       {mode==='paused' && <div className="overlay"><h2>Paused</h2>
@@ -152,6 +154,13 @@ function Game() {
       <span>The red ghost is you at {seconds(s.run.killer!)} s.</span>
       <button className="primary" onClick={()=>s.finishReplay()}>Stop replay</button>
     </div> : <Effects session={s}/>}
+    <div className="pilot" hidden={!playing}>
+      <div ref={pad} className="joystick" aria-label="Steering joystick"><i/></div>
+      <button className="booster" ref={boost} aria-label="Hold to boost" aria-pressed={f.boosting}
+        title="Hold to boost · Shift or Space">
+        <Icon name="boost"/><span>Hold<br/>Boost</span>
+      </button>
+    </div>
     {ready && <footer>
       <Player session={s}/>
       <button className="shuffle-arena" aria-label="New arena" title="New arena" onClick={()=>s.retry(true)}><Icon name="shuffle"/><span>New arena</span></button>

@@ -1,17 +1,17 @@
 # Graph Report - PlayRoom  (2026-12-16)
 
 ## Corpus Check
-- 93 files · ~141,980 words
+- 93 files · ~142,995 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 2, .zip 2, .jsonc 2)
 
 ## Summary
-- 1023 nodes · 2112 edges · 63 communities (56 shown, 7 thin omitted)
+- 1027 nodes · 2122 edges · 64 communities (58 shown, 6 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 52 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1e704bfa`
+- Built from commit: `9d4f3dab`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,7 +44,7 @@
 - reel/composition/hyperframes.json
 - na
 - la
-- hub/index.tsx
+- scene.ts
 - fb
 - Za
 - Nc
@@ -64,16 +64,17 @@
 - 7. Escape the Algorithm
 - 8. One Second
 - 9. The Floor Is Disappearing
-- scene.ts
+- draw.ts
 - Viral Solo Web Games — Indie Development Guide
 - 12. Viral and retention strategy
 - 10. Shared system design
-- dependencies
+- .step
 - integration/hub.test.mjs
-- scripts
+- escape-your-past/index.tsx
 - Copy-ready captions
 - Make the loss worth sharing
 - PlayRoom • English reels
+- From “Create private room” to final standings
 - Perfect Cut
 - Repository Guidelines
 
@@ -83,7 +84,7 @@
 3. `theme()` - 21 edges
 4. `Session` - 20 edges
 5. `draw()` - 18 edges
-6. `Run` - 17 edges
+6. `Run` - 18 edges
 7. `Fake Expert — Game Design & Development Guide` - 17 edges
 8. `GameDialog()` - 16 edges
 9. `App()` - 15 edges
@@ -98,21 +99,21 @@
   docs/private-room/README.md → worker/game/private-match.ts
 - `walk()` --calls--> `Run`  [EXTRACTED]
   tests/unit/escape-your-past.test.mjs → src/games/escape-your-past/simulation.ts
-- `DrawingRelay` --references--> `LiveDrawing`  [EXTRACTED]
-  worker/game/live-drawing.ts → shared/drawing.ts
+- `touches()` --calls--> `contact()`  [EXTRACTED]
+  src/games/escape-your-past/simulation.ts → src/games/escape-your-past/tracks.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (63 total, 7 thin omitted)
+## Communities (64 total, 6 thin omitted)
 
 ### Community 0 - "PrivateRoom.tsx"
-Cohesion: 0.06
-Nodes (63): cast, illustratedCast, portraitFiles, uploadedCast, maxCoordinates, maxStrokes, Sketch, Stroke (+55 more)
+Cohesion: 0.08
+Nodes (51): react, cast, illustratedCast, portraitFiles, uploadedCast, View, characterClips, Clip (+43 more)
 
 ### Community 1 - "private-match.ts"
 Cohesion: 0.08
-Nodes (47): Feature-by-feature match trace, Follow one elimination, From “Create private room” to final standings, How the first player gets a lobby, What changes when someone leaves, What happens to a click during play, Who can see each piece of data?, LiveDrawing (+39 more)
+Nodes (53): Feature-by-feature match trace, LiveDrawing, maxCoordinates, maxStrokes, Sketch, Stroke, Tool, tools (+45 more)
 
 ### Community 2 - "release-pr"
 Cohesion: 0.06
@@ -123,8 +124,8 @@ Cohesion: 0.07
 Nodes (28): 10. Recommended build order and acceptance checklist, 11. Final product direction, 1. Purpose and scope, 2. Indian meme inspiration library, 3. Original playable character roster, 4. Entertainment across the existing game loop, 5. Hinglish dialogue and caption bank, 6. Reaction stickers and animation plan (+20 more)
 
 ### Community 4 - "package.json"
-Cohesion: 0.15
-Nodes (17): devDependencies, playwright-core@1.65.2, @types/react@18.3.28, @types/react-dom@18.3.7, typescript@5.9.3, vite@6.4.6, wrangler@4.128.0, name (+9 more)
+Cohesion: 0.06
+Nodes (44): dependencies, @fontsource/archivo-black@5.3.1, @fontsource-variable/nunito@5.3.1, lenis@1.3.30, phaser@3.90.0, react@18.3.1, react-dom@18.3.1, devDependencies (+36 more)
 
 ### Community 5 - "Fake Expert — Game Design & Development Guide"
 Cohesion: 0.07
@@ -139,8 +140,8 @@ Cohesion: 0.08
 Nodes (25): 10. Final implementation decision, 1. Product direction, 2. Simplify room configuration, 3.1 Answer submission, 3.2 Natural interrogation with optional quick prompts, 3.3 Lightweight emoji reactions, 3.4 Secret voting, 3.5 Last-chance topic guess (+17 more)
 
 ### Community 8 - "simulation.ts"
-Cohesion: 0.07
-Nodes (54): boards, CLEAR, insetAt(), interval(), opensAt(), progress(), steer(), tunnelAt() (+46 more)
+Cohesion: 0.10
+Nodes (39): boards, BOOST, CLEAR, steer(), TARGET, tunnelAt(), WARP, Wind (+31 more)
 
 ### Community 9 - "gsap.min.js"
 Cohesion: 0.06
@@ -210,9 +211,9 @@ Nodes (6): Aa(), Ca(), na(), Vb(), wb(), Xb()
 Cohesion: 0.47
 Nodes (6): Animation(), Da(), la(), ma(), Ua(), Va()
 
-### Community 28 - "hub/index.tsx"
-Cohesion: 0.26
-Nodes (8): games, Game, GameCard(), Hub(), Icon(), invites, paths, Surprise()
+### Community 28 - "scene.ts"
+Cohesion: 0.14
+Nodes (23): Challenge, compare(), newSeed(), parseChallenge(), Result, VERSION, Replay, Mode (+15 more)
 
 ### Community 29 - "fb"
 Cohesion: 0.40
@@ -235,12 +236,12 @@ Cohesion: 0.20
 Nodes (10): Adding a game, Escape Your Past, Fake Expert, Fake Expert rooms, Find deployment logs, GitHub Actions deployments, One-time setup, Perfect Cut (+2 more)
 
 ### Community 35 - "Session"
-Cohesion: 0.13
-Nodes (9): Controls, release(), Replay, Session, blur(), down(), visibility(), Frame (+1 more)
+Cohesion: 0.08
+Nodes (13): boostKeys, Controls, release(), directions, down, left, right, up (+5 more)
 
 ### Community 36 - "perfect-cut/index.tsx"
 Cohesion: 0.08
-Nodes (50): react, Board(), cancel(), keyboard(), render(), submit(), position(), Stroke (+42 more)
+Nodes (49): Board(), cancel(), keyboard(), render(), submit(), position(), Stroke, chime() (+41 more)
 
 ### Community 37 - "Escape Your Past"
 Cohesion: 0.18
@@ -286,9 +287,9 @@ Nodes (6): 8. One Second, Game idea and rules, MVP, Tech stack and implementatio
 Cohesion: 0.33
 Nodes (6): 9. The Floor Is Disappearing, Game idea and rules, MVP, Tech stack and implementation, Validate, Viral part
 
-### Community 49 - "scene.ts"
-Cohesion: 0.06
-Nodes (71): GameDialog(), arrow, backdrop(), block(), breeze(), brow, Brush, disc() (+63 more)
+### Community 49 - "draw.ts"
+Cohesion: 0.13
+Nodes (30): arrow, backdrop(), block(), breeze(), brow, Brush, disc(), horns (+22 more)
 
 ### Community 50 - "Viral Solo Web Games — Indie Development Guide"
 Cohesion: 0.40
@@ -302,13 +303,17 @@ Nodes (5): 12. Viral and retention strategy, Analytics and success criteria, Dis
 Cohesion: 0.50
 Nodes (4): 10. Shared system design, Performance and deployment requirements, Recommended common stack, Suggested project structure
 
-### Community 54 - "dependencies"
-Cohesion: 0.17
-Nodes (12): dependencies, @fontsource/archivo-black@5.3.1, @fontsource-variable/nunito@5.3.1, lenis@1.3.30, phaser@3.90.0, react@18.3.1, react-dom@18.3.1, @fontsource/archivo-black (+4 more)
+### Community 54 - ".step"
+Cohesion: 0.16
+Nodes (12): insetAt(), pace(), windAt(), connected(), inside(), Run, touches(), centre() (+4 more)
 
-### Community 57 - "scripts"
-Cohesion: 0.29
-Nodes (7): scripts, build, dev, predev, preview, test, test:integration
+### Community 56 - "integration/hub.test.mjs"
+Cohesion: 0.13
+Nodes (3): errors, fetch(), Hub
+
+### Community 57 - "escape-your-past/index.tsx"
+Cohesion: 0.24
+Nodes (17): theme(), challengePath(), seconds(), Instructions(), Pickups(), Icon(), shapes, Effects() (+9 more)
 
 ### Community 58 - "Copy-ready captions"
 Cohesion: 0.25
@@ -322,6 +327,10 @@ Nodes (4): Challenge a friend, Make the loss worth sharing, Replay the mistake, 
 Cohesion: 0.50
 Nodes (3): One Quick Game, PlayRoom • English reels, Study Group
 
+### Community 61 - "From “Create private room” to final standings"
+Cohesion: 0.33
+Nodes (6): Follow one elimination, From “Create private room” to final standings, How the first player gets a lobby, What changes when someone leaves, What happens to a click during play, Who can see each piece of data?
+
 ### Community 62 - "Perfect Cut"
 Cohesion: 0.33
 Nodes (6): Build and validation, Controls and accessibility, First move and scoring, Perfect Cut, Two ways to play, What makes it fun to share
@@ -331,21 +340,21 @@ Cohesion: 0.40
 Nodes (5): Coding style and tests, Commits and pull requests, Development commands, Project structure, Repository Guidelines
 
 ## Knowledge Gaps
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Viral Solo Web Games — Indie Development Guide` connect `Viral Solo Web Games — Indie Development Guide` to `game_hub_architecture.md`, `2. Escape Your Past`, `3. The Game Is Lying`, `4. One Move`, `5. Perfect Cut`, `6. Something Has Changed`, `7. Escape the Algorithm`, `8. One Second`, `9. The Floor Is Disappearing`, `12. Viral and retention strategy`, `10. Shared system design`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
 - **Should `PrivateRoom.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.057711950970377936 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `perfect-cut/index.tsx` to `PrivateRoom.tsx`, `package.json`, `scene.ts`, `dependencies`, `hub/index.tsx`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+  _Cohesion score 0.07785602503912363 - nodes in this community are weakly interconnected._
+- **Why does `GameDialog()` connect `PrivateRoom.tsx` to `escape-your-past/index.tsx`, `perfect-cut/index.tsx`, `package.json`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Should `private-match.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08472344161545214 - nodes in this community are weakly interconnected._
-- **Why does `GameDialog()` connect `scene.ts` to `PrivateRoom.tsx`, `perfect-cut/index.tsx`, `hub/index.tsx`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _Cohesion score 0.07578947368421053 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `PrivateRoom.tsx` to `private-match.ts`, `package.json`, `perfect-cut/index.tsx`, `escape-your-past/index.tsx`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `release-pr` be split into smaller, more focused modules?**
   _Cohesion score 0.05832147937411095 - nodes in this community are weakly interconnected._
 - **Should `Fake Expert — Desi Meme, Character & Animation Guide` be split into smaller, more focused modules?**

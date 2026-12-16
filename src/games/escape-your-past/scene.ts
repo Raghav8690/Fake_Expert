@@ -130,7 +130,7 @@ export class Session {
       if (this.index === this.frames.length-1) { this.finishReplay(); return }
       this.frame = this.frames[++this.index]
     } else {
-      this.frame = this.run.step(project(this.controls.value(),this.wide.matches))
+      this.frame = this.run.step(project(this.controls.value(),this.wide.matches),this.controls.boosting)
       this.replay.push(this.frame)
       if (this.frame.killer !== undefined) {
         this.frames = this.replay.read()
@@ -165,13 +165,12 @@ export class Session {
       if (count <= 0) this.change('playing')
       else if (count !== this.countdown) { this.countdown = count; this.refresh() }
     } else if (this.mode === 'playing' || this.mode === 'replay') {
-      if (elapsed > 250) this.pause()
-      else {
-        this.accumulator += elapsed
-        while (this.accumulator >= stepMs) {
-          this.accumulator -= stepMs
-          this.advance()
-        }
+      // A slow foreground frame (e.g. painting a new board) isn't a pause.
+      // Discard the stall so the player can't be caught during unseen time.
+      this.accumulator += elapsed>250 ? stepMs : elapsed
+      while (this.accumulator >= stepMs) {
+        this.accumulator -= stepMs
+        this.advance()
       }
     }
     if (this.mode !== 'playing' && this.mode !== 'replay' && !this.dirty &&
@@ -195,17 +194,19 @@ export class Session {
       this.wide.matches,this.mode==='ready' ? now*.06 : undefined)
   }
 
-  mount(container: HTMLElement, joystick: HTMLElement) {
-    const unbind = this.controls.attach(joystick,()=>this.start())
+  mount(container: HTMLElement, surface: HTMLElement, pad: HTMLElement, boost: HTMLElement) {
+    const unbind = this.controls.attach(surface,pad,boost,()=>this.start())
     const unlock = () => this.audio.set(this.sound)
-    joystick.addEventListener('pointerdown',unlock)
-    joystick.addEventListener('pointerup',unlock)
+    surface.addEventListener('pointerdown',unlock)
+    surface.addEventListener('pointerup',unlock)
     const down = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]') ||
           e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (this.controls.key(e.code,true)) {
+      if (e.code==='Space' && this.mode!=='playing' && this.mode!=='countdown') return
+      const action = this.controls.key(e.code,true)
+      if (action) {
         e.preventDefault()
-        if (!e.repeat) this.start()
+        if (action==='move' && !e.repeat) this.start()
       } else if (!e.repeat) {
         if (e.code === 'KeyP' || e.code === 'Escape') {
           if (this.mode === 'paused') this.resume()
@@ -214,7 +215,9 @@ export class Session {
       }
     }
     const up = (e: KeyboardEvent) => this.controls.key(e.code,false)
-    const blur = () => this.pause()
+    // Mobile browser chrome can briefly blur the window while the page stays visible.
+    const blur = () => this.controls.clear()
+    const leave = () => this.pause()
     const visibility = () => { if (document.hidden) this.pause() }
     const canvas = document.createElement('canvas')
     container.append(canvas)
@@ -240,18 +243,18 @@ export class Session {
     window.addEventListener('keydown',down)
     window.addEventListener('keyup',up)
     window.addEventListener('blur',blur)
-    window.addEventListener('pagehide',blur)
+    window.addEventListener('pagehide',leave)
     document.addEventListener('visibilitychange',visibility)
     return () => {
       this.audio.stop()
       game.destroy(true)
       unbind()
-      joystick.removeEventListener('pointerdown',unlock)
-      joystick.removeEventListener('pointerup',unlock)
+      surface.removeEventListener('pointerdown',unlock)
+      surface.removeEventListener('pointerup',unlock)
       window.removeEventListener('keydown',down)
       window.removeEventListener('keyup',up)
       window.removeEventListener('blur',blur)
-      window.removeEventListener('pagehide',blur)
+      window.removeEventListener('pagehide',leave)
       document.removeEventListener('visibilitychange',visibility)
     }
   }

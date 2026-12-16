@@ -42,10 +42,10 @@ export function shuffle(seed: number) {
 }
 
 export function safeDiamond(order: Point[], last: Point | null, player: Point,
-                            t: number, active: Track[], recording: Track, blocks: Point[] = []) {
+                            t: number, active: Track[], recording: Track, blocks: Point[] = [], cap = CAP) {
   // Even the longest approach crosses at most one loop boundary.
   // The incoming track already has the samples needed after that boundary.
-  const next = [...active, recording].slice(-CAP)
+  const next = [...active, recording].slice(-cap)
   const reset = t + LOOP - t%LOOP
   const paths = (tick: number) => tick < reset ? active : next
 

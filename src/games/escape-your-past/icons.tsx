@@ -1,4 +1,5 @@
 const shapes = {
+  boost: <path d="M3 5l7 7-7 7m10-14 7 7-7 7" strokeWidth="3.5"/>,
   back: <path d="m14 5-7 7 7 7M7 12h14"/>,
   help: <><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 3c-.8.2-1 .7-1 1.6M12 17h.01"/></>,
   sound: <><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14"/></>,
