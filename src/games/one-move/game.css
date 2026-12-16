@@ -1,0 +1,244 @@
+* { box-sizing:border-box }
+:root {
+  --ink:#211b33;--cream:#fff9e8;--gold:#ffdb42;
+  color:var(--ink);font:800 16px/1.3 'Nunito Variable',sans-serif;
+  background:#ffae64
+}
+body {
+  margin:0;min-height:100dvh;
+  background:radial-gradient(#b4472429 1.3px,transparent 1.5px) center/17px 17px,
+    repeating-conic-gradient(from 6deg at 48% 49%,transparent 0 12deg,#ffdf8c35 12deg 22deg),
+    radial-gradient(ellipse,#ffdc88,#ffa459 82%)
+}
+button,a {
+  color:inherit;font:950 1rem/1.15 'Nunito Variable',sans-serif;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  text-decoration:none;min-width:44px;min-height:44px;border:2.5px solid var(--ink);
+  border-radius:15px;box-shadow:0 4px var(--ink);background:var(--cream);padding:8px;
+  transition:transform .14s,box-shadow .14s;touch-action:manipulation
+}
+@media (hover:hover) {
+  button:enabled:hover,a:hover {transform:translateY(-2px);box-shadow:0 6px var(--ink)}
+}
+button:active,a:active {transform:translateY(3px);box-shadow:0 1px var(--ink)}
+:focus-visible {outline:4px solid #2247b8;outline-offset:5px}
+h1,h2,strong,b,.primary {font:400 1.65rem/1.1 'Archivo Black',sans-serif;letter-spacing:-.045em;margin:0}
+header,nav,.selector,.details,.options,.dialog-heading {display:flex;align-items:center;justify-content:space-between;gap:12px}
+header {grid-area:top}
+a,.help,.alt {padding-inline:15px}
+h1 {
+  position:relative;transform:rotate(-3deg) skew(-6deg);
+  font-size:clamp(2.3rem,5vw,3.8rem);text-transform:uppercase;color:var(--cream);white-space:nowrap;
+  -webkit-text-stroke:.12em var(--ink);paint-order:stroke fill;text-shadow:0 .09em var(--ink)
+}
+em {font-style:normal;color:var(--gold)}
+h1::before,h1::after {content:'✦';font-size:.54em;color:var(--gold);position:absolute;left:-1.15em;top:.05em}
+h1::after {color:var(--cream);left:auto;right:-1.18em;top:.75em}
+main {display:contents}
+.selector {grid-area:selector;text-align:center;gap:6px}
+.selector .name {border:none;padding:0;min-height:0;box-shadow:none;background:transparent;font:inherit;letter-spacing:inherit;gap:1px}
+.name svg {width:18px}
+.name:disabled {cursor:default}
+.name:disabled svg {visibility:hidden}
+.selector .portrait {padding:2px 7px}
+.portrait canvas {width:36px;height:36px}
+.clock {font:1.1rem 'Archivo Black',sans-serif;min-width:50px}
+.skip {padding-inline:11px}
+small {display:block;font-size:.8rem;letter-spacing:.105em;font-weight:1000;text-transform:uppercase}
+h2 {margin-top:5px;font-size:clamp(1.32rem,2.2vw,1.7rem)}
+.stats,.ticket,dialog {background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px var(--ink)}
+.stats {grid-area:stats;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;text-align:center}
+.stats div {position:relative;padding:16px 0}
+.stats div+div {border-top:2px solid}
+.stats div:last-child {border-left:2px solid}
+.stats .hit {grid-column:1/-1;background:#ffdf65}
+.hit.cleared {background:#5eebc9}
+.hit i {position:absolute;left:0;bottom:0;height:6px;background:#f15838;transition:width .14s}
+.stats b {display:block;margin-top:3px}
+.hit b {font-size:2.15rem}
+.details {grid-area:details;font-weight:950;padding:2px 4px}
+.details span {display:flex;align-items:center;gap:5px}
+.actions {grid-area:actions;text-align:center;min-height:110px}
+.actions button {width:100%;min-height:58px;font-size:1.26rem}
+.primary {background:var(--gold);font-size:1.2rem;gap:12px}
+.primary span {font:1000 .92rem 'Nunito Variable',sans-serif;background:#251b3512;padding:4px 8px;border-radius:10px}
+p {margin:0 0 15px}
+#controls span {display:block;font-size:.9rem;margin-top:3px}
+.field {
+  grid-area:field;position:relative;align-self:center;
+  background:radial-gradient(#b7c3ff25 1.3px,transparent 1.6px) center/24px 24px,
+    radial-gradient(ellipse at 50% 3%,#3e3a74,#272747 64%,#20203e);
+  border-radius:26px;border:4px solid var(--ink);box-shadow:0 0 0 5px var(--cream),0 0 0 8px var(--ink),0 8px 0 8px var(--ink);
+}
+.field canvas {display:block;width:100%;height:auto;border-radius:21px;cursor:crosshair;touch-action:none}
+.field canvas:focus-visible {outline-color:#2d57e0;outline-offset:10px}
+.playing .field canvas {cursor:default;touch-action:auto}
+.summary {
+  position:absolute;inset:0;border-radius:20px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;
+  background:#181126ba;overflow:auto;padding:12px
+}
+.ticket {text-align:center;min-width:0;width:min(100%,350px);padding:22px 14px;animation:pop .32s ease-out}
+.ticket h2 {font-size:clamp(1.35rem,6.5vw,2rem);margin:10px 0 5px}
+.ticket strong {display:block;color:#e34523;font-size:clamp(1.95rem,9vw,2.65rem)}
+.ticket p {margin:5px 0;font-size:.96rem}
+@keyframes pop {0% {transform:scale(.7) rotate(-8deg)} 76% {transform:scale(1.04) rotate(1deg)}}
+.options {justify-content:center;margin:16px 0 8px}
+.options button {flex:1}
+.share {background:none;border:none;box-shadow:none;font-size:.94rem}
+.share:hover {box-shadow:none;text-decoration:underline}
+input {width:100%;padding:5px;font:inherit}
+dialog {width:min(92vw,460px);max-height:90dvh;color:inherit;padding:22px}
+dialog::backdrop {background:#15132ba8}
+.dialog-heading h2 {margin:0}
+ol {padding-left:22px;margin-bottom:0;font-weight:650}
+li {margin-top:12px}
+li b {font:1000 1rem 'Nunito Variable',sans-serif;letter-spacing:normal}
+body:has(dialog[open]) {overflow:hidden}
+
+.dialog-heading button {font-size:1.6rem;line-height:1;padding:2px 6px}
+dialog p {margin:12px auto 0}
+.faces {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.faces button {display:grid;justify-items:center;padding:8px 3px;font-size:.86rem}
+.faces canvas {width:min(13vw,60px);height:auto}
+.faces button[aria-pressed=true],.levels button[aria-current] {background:var(--gold)}
+.levels {display:grid;gap:10px;margin-top:18px}
+.levels button {justify-content:space-between;padding-inline:12px;text-align:left}
+.levels button:disabled {cursor:default;opacity:.6;box-shadow:none}
+.levels small {font-size:.67rem}
+.invite {display:grid;gap:12px;margin-top:14px}
+.invite .whatsapp {background:#087948;color:white;font-size:1.06rem;gap:9px;padding:9px 6px}
+.invite .whatsapp svg {flex-shrink:0}
+@media (max-height:700px) {
+  .invite img {max-height:114px;object-fit:cover}
+}
+@media (max-height:600px) {
+  .invite img {display:none}
+}
+.invite img {width:100%;border-radius:16px;border:2px solid var(--ink)}
+.invite p {margin:0}
+.invite [role=status] {font-size:.9rem}
+.invite .link {display:flex;gap:8px}
+.invite input {min-width:0;border-radius:10px;font-size:.9rem}
+.pending {grid-area:pending;text-align:center;font-size:.9rem;margin:0}
+#root {
+  display:grid;align-content:center;align-items:center;justify-content:center;
+  min-height:100dvh;padding:14px 20px 22px;
+  grid-template-columns:min(710px,calc(77.4dvh - 27px),57vw) minmax(280px,356px);
+  grid-template-areas:'field top' 'field selector' 'field stats' 'field details' 'field actions';
+  gap:16px clamp(28px,5vw,74px)
+}
+#root:has(.pending) {grid-template-areas:'field top' 'field selector' 'field stats' 'field details' 'field actions' 'field pending'}
+@media (min-width:761px), (min-width:560px) and (max-height:520px) {
+  header {display:grid;grid-template-columns:auto auto;row-gap:clamp(18px,4dvh,48px)}
+  nav {justify-self:end}
+  h1 {grid-row:2;grid-column:1/-1;justify-self:center;font-size:clamp(2.3rem,4.7vw,3.12rem)}
+  h2 {font-size:1.4rem}
+}
+@media (max-width:910px), (max-height:670px) {
+  header a span {display:none}
+  h2 {font-size:1.2rem}
+  h1::before,h1::after {display:none}
+  .actions {min-height:0}
+  .actions button {min-height:44px}
+  #controls {margin:0 0 7px;font-size:.94rem}
+  #controls span {display:none}
+  .selector button {padding:5px;font-size:.88rem}
+  .selector .name {font:inherit;padding:0}
+  .selector .portrait {padding:2px 4px}
+  .details {font-size:.92rem}
+  .stats div {padding:8px 0}
+  .stats b {font-size:1.3rem}
+  .hit b {font-size:1.55rem}
+  .ticket {padding:10px}
+  .ticket strong {font-size:1.7rem}
+  .ticket h2 {font-size:1.3rem}
+  .options {margin:7px 0 2px}
+}
+@media (max-width:760px), (max-height:580px) {
+  .stats {grid-template-columns:1.15fr 1fr 1fr;border-radius:16px;box-shadow:0 3px var(--ink)}
+  .stats .hit {grid-column:auto}
+  .stats div {padding:5px 0}
+  .stats div+div {border-top:none;border-left:2px solid}
+  .stats b,.hit b {font-size:1.2rem;margin-top:1px}
+  .hit i {height:4px}
+  .stats small {font-size:.68rem}
+}
+@media (max-width:760px) and (min-height:521px), (max-width:559px) {
+  #root,#root:has(.pending) {
+    grid-template-columns:min(100%,550px);
+    grid-template-areas:'top' 'selector' 'stats' 'field' 'details' 'actions' 'pending';
+    padding:12px 13px 14px;gap:12px;align-content:start
+  }
+  header {gap:6px}
+  header a {padding-inline:8px}
+  nav {gap:7px}
+  .help {white-space:nowrap;padding-inline:8px;font-size:.85rem}
+  h1 {font-size:clamp(1rem,calc(15vw - 2.2rem),2.15rem)}
+  h2 {margin-top:0;font-size:clamp(1.14rem,5.6vw,1.46rem)}
+  small {font-size:.69rem}
+  .selector {padding-inline:3px}
+  .field {width:min(100%,max(244px,77.4dvh - 287px));justify-self:center;margin:6px auto 9px}
+  .actions button {min-height:50px}
+}
+@media (max-width:760px) and (min-height:521px) and (max-height:805px), (max-width:559px) and (max-height:805px) {
+  #root,#root:has(.pending) {
+    grid-template-columns:min(51%,260px) min(49%,250px);
+    grid-template-areas:'top top' 'selector selector' 'stats stats' 'field field' 'details launch' 'controls launch' 'pending pending';
+    gap:6px 0;padding-block:7px 10px
+  }
+  .selector {margin-top:3px}
+  .stats div {display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 0}
+  .stats b,.hit b {font-size:1rem;margin:0}
+  .stats small {font-size:.6rem;letter-spacing:.06em}
+  .selector button {min-height:40px}
+  .selector .portrait canvas {width:32px;height:32px}
+  .selector .name {min-height:0}
+  .field {width:min(100%,max(234px,77.4dvh - 185px));margin:9px auto 13px}
+  .actions {display:contents}
+  .actions button {grid-area:launch;min-height:46px;font-size:1.06rem;gap:6px}
+  .actions button svg {width:17px}
+  .details {padding:0;gap:4px;font-size:.78rem;justify-content:start;flex-wrap:wrap}
+  .details svg {width:17px;height:17px}
+  .details .solo {display:none}
+  .details .target {margin-left:4px}
+  .details .target::before {content:"·"}
+  #controls {grid-area:controls;font-size:clamp(.68rem,3vw,.85rem);margin:0;text-align:left}
+  .summary {padding:6px}
+  .ticket {padding:9px 6px}
+  .ticket small {font-size:.64rem}
+  .ticket strong {font-size:1.7rem}
+  .ticket h2 {font-size:1.26rem;margin:6px 0}
+  .ticket p {font-size:.82rem}
+  .options {margin:9px 0 4px;gap:8px}
+  .ticket button {font-size:.94rem;padding:4px;gap:4px}
+}
+@media (max-width:380px) {
+  button.help {font-size:.79rem;padding-inline:6px}
+  nav button {min-width:40px}
+  .primary svg {display:none}
+  .details {font-size:.74rem}
+  dialog {padding:15px}
+  .faces {grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:560px) and (max-height:520px) {
+  #root {grid-template-columns:calc(77.4dvh - 26px) minmax(238px,322px);gap:8px 28px}
+  header {display:flex;gap:4px}
+  header a {padding-inline:6px}
+  nav {gap:6px}
+  nav .help {font-size:.8rem;padding-inline:5px}
+  h1 {font-size:clamp(.92rem,calc(10vw - 2.55rem),1.3rem)}
+  .selector button {min-width:38px;min-height:38px}
+  .selector .portrait canvas {width:32px;height:32px}
+  .selector small,.details {font-size:.8rem}
+  .summary {padding:3px}
+  #controls {margin-bottom:3px;font-size:.88rem}
+  .ticket {padding:5px}
+  .ticket small,.share svg {display:none}
+  .ticket p {font-size:.78rem;margin:1px}
+  .ticket h2 {font-size:1.1rem;margin:3px 0}
+  .ticket strong {font-size:1.4rem}
+  .ticket button {min-height:38px;font-size:.88rem;gap:3px;padding:4px}
+}
+@media (prefers-reduced-motion:reduce) {
+  * {transition:none!important;animation:none!important}
+}

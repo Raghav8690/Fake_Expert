@@ -14,4 +14,9 @@ export const games = [
     players: '1 player', type: 'Puzzle', hook: 'One swipe. Two halves. How close can you get to 50/50?',
     instructions: 'Drag from outside the shape through to the opposite side. A perfect half earns 100 points. Try five daily cuts for 500 points or practice any of the 30 shapes.',
   },
+  {
+    href: '/games/one-move/', name: 'One Move', art: '/one-move.svg',
+    players: '1 player', type: 'Physics', hook: 'One marble. A wall of dominoes. How big can you make the chain reaction?',
+    instructions: 'Drag in any direction to aim and release to launch. Use the walls and ceiling to bank shots, or aim with the arrow keys and press Space. Gold stars scatter the pieces. Hit the goal in one shot to unlock the next level. Use the face button to change your look. Skip lets you invite a friend or continue without sharing.',
+  },
 ]

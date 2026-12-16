@@ -1,10 +1,10 @@
 # Game hub architecture
 
-**Status** · The Playroom gateway, catalogue and first three games are implemented. The deployment targets below use the Playroom names.
+**Status** · The Playroom gateway, catalogue and first four games are implemented. The deployment targets below use the Playroom names.
 
 **Decision** · Give players one site and a catalogue. Use one public Cloudflare Worker as the gateway and a dedicated Worker for each game that needs a server. Serve the pages and game assets directly from the hub. Keep a solo game entirely in the browser until it needs shared state or independent hosting.
 
-Playroom has **two Workers and three playable games**. Fake Expert keeps its room Worker. [Escape Your Past](escape_your_past.md) and [Perfect Cut](perfect_cut.md) run locally in the browser. All three games can open directly from a shared link.
+Playroom has **two Workers and four playable games**. Fake Expert keeps its room Worker. [Escape Your Past](escape_your_past.md), [Perfect Cut](perfect_cut.md) and [One Move](one_move.md) run locally in the browser. All four games can open directly from a shared link.
 
 ## What happens when someone chooses a game
 
@@ -14,6 +14,7 @@ flowchart LR
     A --> H[Catalogue]
     H -->|Play solo| E[Escape Your Past in the browser]
     H -->|Play solo| C[Perfect Cut in the browser]
+    H -->|Play solo| M[One Move in the browser]
     H -->|Play with friends| F[Fake Expert in the browser]
     F -->|Room HTTP and WebSocket upgrade| G[Game hub Worker]
     G -->|FAKE_EXPERT service binding| W[Fake Expert Worker]
@@ -25,7 +26,8 @@ flowchart LR
 2. **Escape Your Past** opens its own page. The browser reads the challenge seed, records movement, plays ghosts and stores personal bests. A friend can open the same challenge without a room or an account.
 3. **Fake Expert** opens its own page. Create, join, resume and socket requests go through the gateway to the existing Worker. That Worker selects the room. The room owns the connection and game state. Opening the menu alone creates no room.
 4. **Perfect Cut** reads a daily or shared seed, clips polygons, scores each cut and draws share images in the browser. The catalogue includes its cover art and a short guide.
-5. **All games** takes the player back to the catalogue. Each game handles leaving an active session, releasing input, animation, audio and sockets. Browser Back, refresh and a pasted link must work without visiting the catalogue first.
+5. **One Move** loads ten fixed boards and simulates a single marble launch with Matter. The browser stores clears, skips and face preferences. A local invitation screen lets the player share a game link or skip without sharing.
+6. **All games** takes the player back to the catalogue. Each game handles leaving an active session, releasing input, animation, audio and sockets. Browser Back, refresh and a pasted link must work without visiting the catalogue first.
 
 ### Why this split
 
@@ -44,6 +46,7 @@ Use separate Vite HTML entries with directory indexes, each with its own title, 
 | `GET /` | Static hub catalogue. A valid legacy `/?room=ABC234` opens the Fake Expert join screen via a client-side location replacement. |
 | `GET /games/fake-expert/?room=ABC234` | Static Fake Expert entry. Prefill the code. With no code, use the existing home and recovery flow. |
 | `GET /games/escape-your-past/?v=4&seed=12345` | Static solo entry. Parse only this game's challenge parameters. |
+| `GET /games/one-move/?v=2&board=1&score=500&seed=0` | Static physics game. The browser checks local unlocks before opening the seeded challenge. |
 | `GET /games/perfect-cut/?v=1&mode=five&seed=12345` | Static puzzle entry. The browser selects the shapes and checks the optional target. |
 | `POST /api/rooms` | Gateway → `FAKE_EXPERT` → create a room. |
 | `POST /api/rooms/:code/join` or `…/resume` | Same binding, original body, cookie and response. |
@@ -82,6 +85,7 @@ Use this repository and npm lockfile. Keep the working Fake Expert code in place
 src/hub/                       catalogue and navigation
 src/games/escape-your-past/     isolated solo client
 src/games/perfect-cut/         browser puzzle, scoring and share card
+src/games/one-move/            launch physics, board layouts and scoring
 games/<slug>/index.html        Vite game entry, alongside the root hub entry
 worker/hub/index.ts            public gateway
 wrangler.hub.jsonc             hub assets and service bindings
@@ -149,7 +153,8 @@ Follow the [priority list](viral_solo_web_games%20%281%29.md). Keep Fake Expert 
 | --- | --- | --- |
 | P0 | Escape Your Past | Validate the ghost mechanic, then ship retry and seeded sharing. |
 | P1 | Perfect Cut | Playtest the static prototype and compare daily scores on different devices. |
-| P2 | One Move, The Game Is Lying | Shortlist. Decide after P1 feedback. |
+| P2 | One Move | Playtest all ten boards, touch controls and score challenges. |
+| P2 | The Game Is Lying | Next on the shortlist. |
 | P3 | Something Has Changed, Escape the Algorithm, One Second, The Floor Is Disappearing | Backlog. Provision no infrastructure yet. |
 
 For the next game, create a temporary `<game_name>.md`, register its page and assets, decide whether it needs a service and add acceptance tests. Every game must include a **How to play** section on its own page. Explain the goal, controls, first move, key rules and how to win or lose. Include a short guide in the catalogue as well. Check that a new player can open the game directly on a phone and find the instructions before starting. Enable the card once its link and guide work. Move durable decisions into maintained documentation and tests before retiring the temporary brief.

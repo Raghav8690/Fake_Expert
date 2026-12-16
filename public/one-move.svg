@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 352" width="720" height="352">
+  <defs>
+    <pattern id="dots" width="21" height="21" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="2.5" fill="#8d2d30" opacity=".22"/>
+    </pattern>
+    <g id="tile" stroke="#201932" stroke-width="9" stroke-linejoin="round">
+      <path d="M-45 6V-185L-31-194H42L51-183V-7L39 6Z" fill="#201932"/>
+      <rect x="-47" y="-191" width="82" height="196" rx="14"/>
+      <path d="M-32-173H18" stroke="white" stroke-width="7" opacity=".65" stroke-linecap="round"/>
+      <path d="M-33-94H20" stroke-width="5"/>
+      <g fill="#201932" stroke="none">
+        <circle cx="-19" cy="-147" r="10"/><circle cx="7" cy="-121" r="10"/>
+        <circle cx="-6" cy="-46" r="15"/>
+      </g>
+    </g>
+    <path id="spark" d="M0-39Q5-6 31 0Q4 6 0 39Q-6 6-31 0Q-5-6 0-39Z" fill="#fff9da" stroke="#211a31" stroke-width="6" stroke-linejoin="round"/>
+  </defs>
+  <path fill="#ff9660" d="M0 0H720V352H0Z"/>
+  <path d="M290 162 0 48V0H62ZM290 162 180 0H262ZM290 162 342 0H441ZM290 162 630 0H720V26ZM290 162 720 135V197ZM290 162 720 310V352H553ZM290 162 406 352H320ZM290 162 196 352H60ZM290 162 0 306V221Z" fill="#ffbc62"/>
+  <path fill="url(#dots)" d="M0 0H720V352H0Z"/>
+  <ellipse cx="421" cy="297" rx="263" ry="16" fill="#7d273a" opacity=".32"/>
+  <use xlink:href="#tile" fill="#a184ff" transform="translate(581 287) rotate(7)"/>
+  <use xlink:href="#tile" fill="#54e9d2" transform="translate(450 287) rotate(22)"/>
+  <use xlink:href="#tile" fill="#ff6a8d" transform="translate(292 275) rotate(41)"/>
+  <g transform="rotate(16 175 145)" stroke="#201932" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M178 95H-48m172 44H-7m175 54H44" stroke-width="14"/>
+    <path d="M168 119H-29M141 166H22" stroke="#fff5d2" stroke-width="14"/>
+    <circle cx="190" cy="141" r="91" fill="#ff9920"/>
+    <circle cx="197" cy="133" r="77" fill="#ffdc3f" stroke="none"/>
+    <path d="M143 108Q154 87 180 84" stroke="white" stroke-width="13"/>
+    <path d="M192 119v16m46-19v16" stroke-width="15"/>
+    <path d="M185 156Q222 167 241 151C240 195 192 196 185 156" fill="#201932"/>
+    <path d="M199 176Q212 165 227 176Q216 189 199 176" fill="#ff6a8d" stroke="none"/>
+    <path d="M166 147h8m79-4h5" stroke="#ff8857"/>
+  </g>
+  <use xlink:href="#spark" x="310" y="73"/>
+  <use xlink:href="#spark" x="100" y="266"/>
+  <use xlink:href="#spark" transform="translate(541 47) scale(.64)"/>
+  <use xlink:href="#spark" transform="translate(674 238) scale(.67)"/>
+</svg>

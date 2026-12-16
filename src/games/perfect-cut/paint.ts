@@ -44,7 +44,7 @@ export function paint(c:Brush,shape:Shape,result?:Cut,progress=1) {
     c.translate(0,10)
     if(mask) {
       c.strokeStyle=ink
-      c.lineWidth=6
+      c.lineWidth=3
       c.stroke(mask)
     }
     c.restore()
@@ -62,17 +62,17 @@ export function drawLine(c:Brush,start:Point,end:Point) {
   c.beginPath()
   c.moveTo(...start)
   c.lineTo(...end)
-  c.lineWidth=6
+  c.lineWidth=2.6
   c.strokeStyle='white'
   c.stroke()
   c.setLineDash([8,7])
   c.strokeStyle=ink
-  c.lineWidth=3
+  c.lineWidth=1.3
   c.stroke()
   c.setLineDash([])
   for(const p of [start,end]) {
     c.beginPath()
-    c.arc(...p,7,0,Math.PI*2)
+    c.arc(...p,5,0,Math.PI*2)
     c.fillStyle='#ff7053'
     c.fill()
     c.stroke()
