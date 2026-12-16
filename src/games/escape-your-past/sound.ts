@@ -11,7 +11,7 @@ export class Sound {
     } catch { /* Silent play */ }
   }
 
-  play(cue: 'pickup'|'warning'|'death'|'near'|'power') {
+  play(cue: 'pickup'|'warning'|'death'|'near'|'power'|'gate'|'warp') {
     const ctx = this.ctx
     if (!this.enabled || !ctx || ctx.state !== 'running') return
     if (cue === 'death') {
@@ -37,7 +37,8 @@ export class Sound {
       chirp(.68,190,310,90,.31)
       return
     }
-    const notes = {pickup:[660,990], warning:[330,330], near:[880],power:[523,659,784,1046]}[cue]
+    const notes = {pickup:[660,990], warning:[330,330], near:[880],power:[523,659,784,1046],
+      gate:[440,660,880,1320], warp:[987,740,493,329,247,329,493,740,987,1480]}[cue]
     notes.forEach((hz,index) => {
       const at = ctx.currentTime + index*.11
       const tone = ctx.createOscillator(), volume = ctx.createGain()

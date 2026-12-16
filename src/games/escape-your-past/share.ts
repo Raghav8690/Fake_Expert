@@ -1,11 +1,11 @@
 import {challengePath, seconds, VERSION} from './challenge.ts'
 import {draw} from './draw.ts'
 import type { Frame } from './simulation.ts'
-import {LOOP} from './tracks.ts'
+import {theme} from './boards.ts'
 
 export function shareText(seed: number, last: Frame) {
   const url = location.origin + challengePath(seed, {ticks:last.tick, points:last.points})
-  const text = 'I lost to myself at '+seconds(last.tick)+' seconds. '+last.ghosts.length+
+  const text = 'I lost to myself at '+seconds(last.tick)+' seconds on board '+(last.level+1)+' ('+theme(last.level).name+'). '+last.ghosts.length+
     (last.ghosts.length === 1 ? ' ghost, ' : ' ghosts, ')+last.points+' points. Can you last longer?'
   return {title:'Escape Your Past', text, url}
 }
@@ -33,8 +33,10 @@ export async function scoreImage(seed: number, frames: Frame[], avatar: string) 
   label(seconds(last.tick)+' s',680,146,'#ffdc47')
   label(last.ghosts.length+(last.ghosts.length === 1 ? ' ghost' : ' ghosts')+'   /   '+last.points+' points',768,56)
   c.save()
-  c.translate(240,810)
-  draw(c,last,frames.slice(-90),false,avatar,last.killer! - last.killer!%LOOP)
+  label('Board '+(last.level+1)+'   •   '+theme(last.level).name,854,49,theme(last.level).accent)
+  c.translate(108,900)
+  c.scale(.9,.9)
+  draw(c,last,frames.slice(-90),false,avatar,last.culprit,true)
   c.restore()
   label('Challenge #'+seed+'   •   v'+VERSION,1490,44)
   label('Can you last longer?',1740,80,'#241837')

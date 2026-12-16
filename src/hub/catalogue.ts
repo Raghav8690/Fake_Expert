@@ -1,8 +1,8 @@
 export const games = [
   {
     href: '/games/escape-your-past/', name: 'Escape Your Past', art: '/escape.svg',
-    players: '1 player', type: 'Arcade', hook: 'Collect diamonds and dodge the ghosts of your past moves.',
-    instructions: 'Use WASD, arrows or the joystick to collect diamonds. Every ten seconds a ghost repeats your last route. Dodge ghosts and slide around barriers. The blue eye makes you invisible for 5 seconds. The yellow bolt adds three diamonds for 8 seconds. Survive as long as you can.',
+    players: '1 player', type: 'Arcade', hook: 'Outrun your own ghosts through five changing worlds.',
+    instructions: 'Use the joystick, drag or use WASD or arrows. Hold Boost, Shift or Space for speed. Collect 100 diamonds on each board to open the tunnel. Every 10 seconds a ghost repeats your route. Dodge ghosts, slide past permanent blocks and enter the gold tunnel to escape each board. Watch for closing walls, ice and wind. Blue eyes hide you for 5 seconds. Yellow bolts add three diamonds for 8 seconds. Survive as long as you can.',
   },
   {
     href: '/games/fake-expert/', name: 'Fake Expert', art: '/bluff.svg',

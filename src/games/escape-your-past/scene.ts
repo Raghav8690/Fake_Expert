@@ -1,13 +1,13 @@
 import Phaser from 'phaser'
 import {compare, newSeed, challengePath, parseChallenge} from './challenge.ts'
 import {Controls} from './input.ts'
-import {draw, preview} from './draw.ts'
+import {draw, project} from './draw.ts'
 import {Run, type Frame} from './simulation.ts'
 import {Replay} from './replay.ts'
 import {Sound} from './sound.ts'
 import {loadRecords, updateRecords, soundSetting, setSound, resetRecords} from './storage.ts'
 import {readProfile, saveProfile, type Profile} from './storage.ts'
-import {interpolate, LOOP} from './tracks.ts'
+import {HEIGHT, WIDTH, interpolate, LOOP} from './tracks.ts'
 
 type Mode = 'ready' | 'playing' | 'paused' | 'countdown' | 'over' | 'replay'
 const stepMs = 1000/60
@@ -35,6 +35,7 @@ export class Session {
   private endCountdown = 0
   private reduced = matchMedia('(prefers-reduced-motion: reduce)')
   private dirty = true
+  private wide = matchMedia('(orientation: landscape)')
 
   get record() {
     return compare(this.run,this.previous.best) > 0
@@ -129,7 +130,7 @@ export class Session {
       if (this.index === this.frames.length-1) { this.finishReplay(); return }
       this.frame = this.frames[++this.index]
     } else {
-      this.frame = this.run.step(this.controls.value())
+      this.frame = this.run.step(project(this.controls.value(),this.wide.matches),this.controls.boosting)
       this.replay.push(this.frame)
       if (this.frame.killer !== undefined) {
         this.frames = this.replay.read()
@@ -143,12 +144,16 @@ export class Session {
       if (this.frame.vanish > prev.vanish || this.frame.rush > prev.rush) this.audio.play('power')
       if (this.frame.points !== prev.points) this.audio.play('pickup')
       if (this.frame.near && !prev.near) this.audio.play('near')
-      if (this.frame.tick%LOOP === LOOP-60) this.audio.play('warning')
+      if (this.frame.age%LOOP === LOOP-60 && !this.frame.warp) this.audio.play('warning')
+      if (!prev.tunnel && this.frame.tunnel) this.audio.play('gate')
+      if (!prev.warp && this.frame.warp) this.audio.play('warp')
     }
-    this.previousFrame = prev
+    const changed = prev.level!==this.frame.level
+    if (changed) this.trail = []
+    this.previousFrame = changed ? undefined : prev
     this.trail.push(this.frame)
     if (this.trail.length > 20) this.trail.shift()
-    if (this.frame.tick%3 === 0 || this.frame.points !== prev.points) this.refresh()
+    if (changed || this.frame.warp===1 || (!this.frame.warp && this.frame.age%3===0) || this.frame.points !== prev.points) this.refresh()
   }
 
   private render(c: CanvasRenderingContext2D) {
@@ -160,25 +165,23 @@ export class Session {
       if (count <= 0) this.change('playing')
       else if (count !== this.countdown) { this.countdown = count; this.refresh() }
     } else if (this.mode === 'playing' || this.mode === 'replay') {
-      if (elapsed > 250) this.pause()
-      else {
-        this.accumulator += elapsed
-        while (this.accumulator >= stepMs) {
-          this.accumulator -= stepMs
-          this.advance()
-        }
+      // A slow foreground frame (e.g. painting a new board) isn't a pause.
+      // Discard the stall so the player can't be caught during unseen time.
+      this.accumulator += elapsed>250 ? stepMs : elapsed
+      while (this.accumulator >= stepMs) {
+        this.accumulator -= stepMs
+        this.advance()
       }
     }
     if (this.mode !== 'playing' && this.mode !== 'replay' && !this.dirty &&
         (this.mode !== 'ready' || this.reduced.matches)) return
     this.dirty = false
-    const killer = this.run.killer
-    const culprit = killer === undefined ? undefined : killer - killer%LOOP
+    const culprit = this.frames.at(-1)?.culprit
     // Smooth high-refresh displays between complete ticks. Never interpolate
     // across a teleport, a retirement or the final collision.
     let visible = this.frame
     const prev = this.previousFrame
-    if (prev && visible.tick % LOOP !== 0 && visible.killer === undefined) {
+    if (prev && !visible.warp && visible.age % LOOP !== 0 && visible.killer === undefined) {
       const mix = this.accumulator / stepMs
       visible = {
         ...visible,
@@ -187,21 +190,23 @@ export class Session {
           {...g, ...interpolate(prev.ghosts[i],g,mix)}),
       }
     }
-    draw(c,visible,this.trail,this.reduced.matches,this.profile.avatar,culprit)
-    if (this.mode === 'ready') preview(c,now,this.reduced.matches,this.profile,visible.diamonds)
+    draw(c,visible,this.trail,this.reduced.matches,this.profile.avatar,culprit,
+      this.wide.matches,this.mode==='ready' ? now*.06 : undefined)
   }
 
-  mount(container: HTMLElement, joystick: HTMLElement) {
-    const unbind = this.controls.attach(joystick,()=>this.start())
+  mount(container: HTMLElement, surface: HTMLElement, pad: HTMLElement, boost: HTMLElement) {
+    const unbind = this.controls.attach(surface,pad,boost,()=>this.start())
     const unlock = () => this.audio.set(this.sound)
-    joystick.addEventListener('pointerdown',unlock)
-    joystick.addEventListener('pointerup',unlock)
+    surface.addEventListener('pointerdown',unlock)
+    surface.addEventListener('pointerup',unlock)
     const down = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]') ||
           e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (this.controls.key(e.code,true)) {
+      if (e.code==='Space' && this.mode!=='playing' && this.mode!=='countdown') return
+      const action = this.controls.key(e.code,true)
+      if (action) {
         e.preventDefault()
-        if (!e.repeat) this.start()
+        if (action==='move' && !e.repeat) this.start()
       } else if (!e.repeat) {
         if (e.code === 'KeyP' || e.code === 'Escape') {
           if (this.mode === 'paused') this.resume()
@@ -210,18 +215,26 @@ export class Session {
       }
     }
     const up = (e: KeyboardEvent) => this.controls.key(e.code,false)
-    const blur = () => this.pause()
+    // Mobile browser chrome can briefly blur the window while the page stays visible.
+    const blur = () => this.controls.clear()
+    const leave = () => this.pause()
     const visibility = () => { if (document.hidden) this.pause() }
     const canvas = document.createElement('canvas')
     container.append(canvas)
     const ratio = Math.min(window.devicePixelRatio || 1,2)
     const ctx = canvas.getContext('2d')!
     const game = new Phaser.Game({
-      parent:container, canvas, type:Phaser.CANVAS, width:600*ratio, height:600*ratio,
+      parent:container, canvas, type:Phaser.CANVAS, width:WIDTH*ratio, height:HEIGHT*ratio,
       banner:false, input:false, audio:{noAudio:true}, autoFocus:false,
       render:{clearBeforeRender:false}, transparent:true,
       callbacks:{postBoot: engine => {
         engine.events.on(Phaser.Core.Events.POST_RENDER, () => {
+          const w = (this.wide.matches ? HEIGHT : WIDTH)*ratio
+          const h = (this.wide.matches ? WIDTH : HEIGHT)*ratio
+          if (canvas.width!==Math.round(w) || canvas.height!==Math.round(h)) {
+            engine.scale.resize(Math.round(w),Math.round(h))
+            this.dirty = true
+          }
           ctx.setTransform(ratio,0,0,ratio,0,0)
           this.render(ctx)
         })
@@ -230,18 +243,18 @@ export class Session {
     window.addEventListener('keydown',down)
     window.addEventListener('keyup',up)
     window.addEventListener('blur',blur)
-    window.addEventListener('pagehide',blur)
+    window.addEventListener('pagehide',leave)
     document.addEventListener('visibilitychange',visibility)
     return () => {
       this.audio.stop()
       game.destroy(true)
       unbind()
-      joystick.removeEventListener('pointerdown',unlock)
-      joystick.removeEventListener('pointerup',unlock)
+      surface.removeEventListener('pointerdown',unlock)
+      surface.removeEventListener('pointerup',unlock)
       window.removeEventListener('keydown',down)
       window.removeEventListener('keyup',up)
       window.removeEventListener('blur',blur)
-      window.removeEventListener('pagehide',blur)
+      window.removeEventListener('pagehide',leave)
       document.removeEventListener('visibilitychange',visibility)
     }
   }

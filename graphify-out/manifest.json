@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797327795.2479208,
-    "seen": 1797327907.1300936,
-    "ast_hash": "159d81244308f3d9f55d5c779c8b510a",
+    "mtime": 1797412994.1225367,
+    "seen": 1797413016.8033361,
+    "ast_hash": "b0b1778728bb013fa1d8969edaed37a5",
     "semantic_hash": ""
   },
   "docs/private-room/README.md": {
@@ -780,39 +780,39 @@
     "semantic_hash": ""
   },
   "src/games/escape-your-past/challenge.ts": {
-    "mtime": 1797310747.2991245,
-    "seen": 1797311764.0903757,
-    "ast_hash": "d60c34fee88aa730890cc3165e1f8df5",
+    "mtime": 1797412669.434573,
+    "seen": 1797413016.803257,
+    "ast_hash": "ddd939a3e12c8d612cb0185abd6597c8",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/draw.ts": {
-    "mtime": 1797311705.0560162,
-    "seen": 1797311764.0903778,
-    "ast_hash": "5c2c8b7b29e6198a1301280b5d53f415",
+    "mtime": 1797412876.4227211,
+    "seen": 1797413016.8032587,
+    "ast_hash": "08217815349f538465d4ff2e0895bce5",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/game.css": {
-    "mtime": 1797311705.1750157,
-    "seen": 1797311764.0903792,
-    "ast_hash": "97747bbc76ee1511800b2af5b5aeeabd",
+    "mtime": 1797412994.1244142,
+    "seen": 1797413016.8032598,
+    "ast_hash": "3badebeafbebdc46885c71527ac64719",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/index.tsx": {
-    "mtime": 1797311739.9937015,
-    "seen": 1797311764.0903845,
-    "ast_hash": "b0cc4112744ab67b6a4effbced2ce053",
+    "mtime": 1797412876.422791,
+    "seen": 1797413016.8032641,
+    "ast_hash": "5832ede891411c1a6fbfaf5e1743188a",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/input.ts": {
-    "mtime": 1797307349.363152,
-    "seen": 1797308591.5435505,
-    "ast_hash": "aac720d67c64d4ecd4d865605850ef67",
+    "mtime": 1797412669.4347057,
+    "seen": 1797413016.8032656,
+    "ast_hash": "39b1bf2a3d5ecc48fe469e16aa864005",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/placement.ts": {
-    "mtime": 1797310714.082212,
-    "seen": 1797311764.0903878,
-    "ast_hash": "161ff8faed8fa4b9d5330924f5387633",
+    "mtime": 1797412669.434725,
+    "seen": 1797413016.8032668,
+    "ast_hash": "ec87367af765534d5c8f0d3351592001",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/replay.ts": {
@@ -822,45 +822,45 @@
     "semantic_hash": ""
   },
   "src/games/escape-your-past/scene.ts": {
-    "mtime": 1797311371.1871972,
-    "seen": 1797311764.090392,
-    "ast_hash": "44e90c65f8dc4d383104db9e616e6a61",
+    "mtime": 1797412669.434744,
+    "seen": 1797413016.8032715,
+    "ast_hash": "4a575dba7d22ed284b3982bbc46d70ed",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/share.ts": {
-    "mtime": 1797310747.3741243,
-    "seen": 1797311764.0903935,
-    "ast_hash": "cd4c95309666d2107b88c88170c13ad7",
+    "mtime": 1797397079.5285418,
+    "seen": 1797397474.9416394,
+    "ast_hash": "5a9b55f88a722137826f0a5e410d88af",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/simulation.ts": {
-    "mtime": 1797311705.096016,
-    "seen": 1797311764.090395,
-    "ast_hash": "54bf78b2d3ae59a9a177b8a784fe4038",
+    "mtime": 1797412669.4347665,
+    "seen": 1797413016.8032742,
+    "ast_hash": "337b3120ac853438f90ab21238937256",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/sound.ts": {
-    "mtime": 1797310762.9550834,
-    "seen": 1797311764.0903962,
-    "ast_hash": "4d727cfad2875cbadcc47e9c789e2420",
+    "mtime": 1797397079.5286024,
+    "seen": 1797397474.9416423,
+    "ast_hash": "3f068ae9c29dbbfec1ef2ce0193b04c7",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/storage.ts": {
-    "mtime": 1797310747.3371243,
-    "seen": 1797311764.0903974,
-    "ast_hash": "17f59341ba41c61a6c059f53355c3170",
+    "mtime": 1797412669.4347918,
+    "seen": 1797413016.8032768,
+    "ast_hash": "e5964e41edf477c04ebc2d49de64e232",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/tracks.ts": {
-    "mtime": 1797310670.7023258,
-    "seen": 1797311764.0903988,
-    "ast_hash": "e7cf7b15254fa9c0483fb371cb8853a4",
+    "mtime": 1797412669.434811,
+    "seen": 1797413016.803278,
+    "ast_hash": "017658ee19cb72c17be8658ace1e5e6f",
     "semantic_hash": ""
   },
   "src/hub/catalogue.ts": {
-    "mtime": 1797325195.7632627,
-    "seen": 1797327907.1299639,
-    "ast_hash": "df78c49b137046c5041c2a89d288b437",
+    "mtime": 1797412669.434811,
+    "seen": 1797413016.8032932,
+    "ast_hash": "728e14ce6bbf6d124fd58d612ea4eff2",
     "semantic_hash": ""
   },
   "src/hub/hub.css": {
@@ -882,15 +882,15 @@
     "semantic_hash": ""
   },
   "tests/integration/hub.test.mjs": {
-    "mtime": 1797330955.0539086,
-    "seen": 1797330996.9043274,
-    "ast_hash": "42f2945e2462f17f1630e871428bfb6a",
+    "mtime": 1797412994.1244583,
+    "seen": 1797413016.8033032,
+    "ast_hash": "dc885b9dc0f8a7583387605bd6ee9c54",
     "semantic_hash": ""
   },
   "tests/unit/escape-your-past.test.mjs": {
-    "mtime": 1797311739.904893,
-    "seen": 1797311764.090413,
-    "ast_hash": "48356d80ad6281081a70e489fe1c02a6",
+    "mtime": 1797412876.422791,
+    "seen": 1797413016.8033044,
+    "ast_hash": "91f5a571f0d00b260deb8cd16bb397b1",
     "semantic_hash": ""
   },
   "tests/unit/hub.test.mjs": {
@@ -912,15 +912,15 @@
     "semantic_hash": ""
   },
   "escape_your_past.md": {
-    "mtime": 1797311705.2236078,
-    "seen": 1797311764.0904603,
-    "ast_hash": "ad2a8dc7577d5ea0d8d19b65131e9fe6",
+    "mtime": 1797412994.1225367,
+    "seen": 1797413016.8033538,
+    "ast_hash": "a761d52933a45017f041a5352b61a523",
     "semantic_hash": ""
   },
   "game_hub_architecture.md": {
-    "mtime": 1797327795.2497122,
-    "seen": 1797327907.1301503,
-    "ast_hash": "794929f42d61266f828eb3545104305b",
+    "mtime": 1797412994.1225367,
+    "seen": 1797413016.803355,
+    "ast_hash": "9b9545a02481b3372a599458ec95fc09",
     "semantic_hash": ""
   },
   "games/escape-your-past/index.html": {
@@ -960,21 +960,21 @@
     "semantic_hash": ""
   },
   "src/games/escape-your-past/guide.tsx": {
-    "mtime": 1797310893.0177414,
-    "seen": 1797311764.0903811,
-    "ast_hash": "47a89e1f5d1ca1f68b1d0337f70b0cf0",
+    "mtime": 1797412994.1244583,
+    "seen": 1797413016.8032615,
+    "ast_hash": "f5901ed46e98495048dac81ed766d8b0",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/icons.tsx": {
-    "mtime": 1797310893.0107415,
-    "seen": 1797311764.0903828,
-    "ast_hash": "ee81fb2304d3a20d7554dd7510f4fbce",
+    "mtime": 1797412669.4346635,
+    "seen": 1797413016.803263,
+    "ast_hash": "943d980170090ed550c05ba711923751",
     "semantic_hash": ""
   },
   "src/games/escape-your-past/player.tsx": {
-    "mtime": 1797311705.136016,
-    "seen": 1797311764.090389,
-    "ast_hash": "2b7032bcd20d4f0aa1ac1dd1f8f4309c",
+    "mtime": 1797397079.5284696,
+    "seen": 1797397474.9416351,
+    "ast_hash": "1608e8053f06e79cec82473df86240a3",
     "semantic_hash": ""
   },
   "src/games/perfect-cut/Board.tsx": {
@@ -1137,6 +1137,48 @@
     "mtime": 1797329850.4681976,
     "seen": 1797330996.904521,
     "ast_hash": "94300e9d44bf38f4d383be26aeb527cc",
+    "semantic_hash": ""
+  },
+  "src/games/escape-your-past/art.ts": {
+    "mtime": 1797397455.9451506,
+    "seen": 1797397474.9416184,
+    "ast_hash": "c0344b78ab4e6768a956a37dff6edc02",
+    "semantic_hash": ""
+  },
+  "src/games/escape-your-past/boards.ts": {
+    "mtime": 1797412669.433741,
+    "seen": 1797413016.8032546,
+    "ast_hash": "0b7039b879c21418b5ccec361e30a2dd",
+    "semantic_hash": ""
+  },
+  "reels/05-06-captions.md": {
+    "mtime": 1797394547.8944788,
+    "seen": 1797397474.941736,
+    "ast_hash": "022d6c8a0f9cd9fe1cdcb69eb1502e97",
+    "semantic_hash": ""
+  },
+  "reels/05-one-quick-game.jpg": {
+    "mtime": 1797394547.8688557,
+    "seen": 1797397474.9418213,
+    "ast_hash": "ddb2e3ff19a6f702c0c2807f5bce1a27",
+    "semantic_hash": ""
+  },
+  "reels/06-study-group.jpg": {
+    "mtime": 1797394547.8942301,
+    "seen": 1797397474.941823,
+    "ast_hash": "d8f7ce971ba117f3d677ff4e16216ef8",
+    "semantic_hash": ""
+  },
+  "reels/05-one-quick-game.mp4": {
+    "mtime": 1797394547.8678555,
+    "seen": 1797397474.941878,
+    "ast_hash": "1ec7d6cfdc562dc066618d42b9881202",
+    "semantic_hash": ""
+  },
+  "reels/06-study-group.mp4": {
+    "mtime": 1797394547.8932204,
+    "seen": 1797397474.9418793,
+    "ast_hash": "dcc007fc9968f93ad361941068dfa666",
     "semantic_hash": ""
   },
   "package-lock.json": {

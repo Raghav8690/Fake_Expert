@@ -1,16 +1,16 @@
 export type Point = {x: number, y: number}
 export const LOOP = 600
 export const CAP = 6
-export const STAGE = 600
+export const WIDTH = 600, HEIGHT = 960
 export const RADIUS = 16
-export const BLOCK = 18
+export const BLOCK = 29
 export const STEP = 3
-export const centre = () => ({x: STAGE / 2, y: STAGE / 2})
+export const centre = () => ({x: WIDTH / 2, y: HEIGHT / 2})
 
 export const ghostSpeed = (count: number) => 100 - Math.max(0, count-1)*4
 
 // Integrate the playback rate over each completed wave in hundredths of a
-// sample. A new wave slows existing ghosts without skipping or rewinding them.
+// sample. Later waves slow existing ghosts without skipping or rewinding them.
 function clock(tick: number) {
   const wave = Math.min(CAP, Math.floor(tick / LOOP))
   let time = (tick - wave*LOOP) * ghostSpeed(wave)
@@ -42,10 +42,10 @@ export class Track {
   }
 }
 
-export function move(p: Point, input: Point, blocks: Point[] = []): Point {
-  const scale = STEP / Math.max(1, Math.hypot(input.x, input.y))
-  const clamp = (v: number) => Math.max(RADIUS, Math.min(STAGE - RADIUS, v))
-  let x = clamp(p.x + input.x * scale), y = clamp(p.y + input.y * scale)
+export function move(p: Point, input: Point, blocks: Point[] = [], inset = 0, speed = STEP): Point {
+  const scale = speed / Math.max(1, Math.hypot(input.x, input.y))
+  const clamp = (v: number, size: number) => Math.max(inset + RADIUS, Math.min(size - inset - RADIUS, v))
+  let x = clamp(p.x + input.x * scale, WIDTH), y = clamp(p.y + input.y * scale, HEIGHT)
   // Resolve one axis at a time so dragging diagonally slides along a wall.
   const edge = BLOCK + RADIUS
   for (const block of blocks) {

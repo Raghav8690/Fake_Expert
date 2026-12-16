@@ -4,9 +4,10 @@ import {GameDialog} from '../../GameDialog'
 import {compare, seconds} from './challenge.ts'
 import {Session} from './scene.ts'
 import {scoreImage, shareText} from './share.ts'
-import {CAP, ghostSpeed, LOOP} from './tracks.ts'
+import {CAP, LOOP} from './tracks.ts'
 import {displayName} from './storage.ts'
-import {Instructions, Pickups} from './guide.tsx'
+import {Instructions} from './guide.tsx'
+import {CLEAR, TARGET, theme} from './boards.ts'
 import {Icon} from './icons.tsx'
 import {Player} from './player.tsx'
 import '@fontsource/archivo-black/latin.css'
@@ -50,6 +51,7 @@ function Results({session:s}:{session:Session}) {
     <div className="loser"><span>{s.profile.avatar}</span> {displayName(s.profile)}</div>
     <h2>Caught by your past!</h2>
     <strong className="result">{seconds(s.run.ticks)} s</strong>
+    <b className="board-result">Board {s.frame.level+1} · {theme(s.frame.level).name} · {s.frame.points} pts</b>
     <p>That was your move at {seconds(s.run.killer!)} s.</p>
     <p>{s.record ? 'New personal best! ' : ''}Previous best {seconds(s.previous.best.ticks)} s.</p>
     {difference !== undefined && <b className="highlight">{difference > 0 ? 'Challenge won!' : difference < 0 ? 'Your friend won this time.' : 'It’s a draw.'}</b>}
@@ -67,89 +69,103 @@ function Results({session:s}:{session:Session}) {
 
 function Effects({session:s}:{session:Session}) {
   const f = s.frame
-  const warning = f.warnings.length>0
-  const target = s.challenge.target
+  const board = theme(f.level)
+  const {target,notice} = s.challenge
+  if (s.mode==='over') return <div className="effects">{board.joke}</div>
+  if (s.mode==='ready') return <div className="effects">
+    {notice || (target ? 'Friend’s target · '+seconds(target.ticks)+' s · '+target.points+' pts'
+      : 'Grab '+TARGET+' diamonds to unlock the gold tunnel.')}
+  </div>
+  const remaining = TARGET-f.collected
   return <div className="effects">
+    <span className="hint">{f.warp ? 'See you on the other side…'
+      : f.tunnel ? <b className="rush">Enter the gold tunnel!</b>
+      : f.age<CLEAR && f.level>0 ? <>{board.tip} · {Math.ceil((CLEAR-f.age)/60)} s</>
+      : f.wind ? <b className="warning">{f.wind.active?'Push against the wind!':'Gust incoming!'}</b>
+      : f.warnings.length ? <b className="warning">Dodge the dashed circles!</b>
+      : remaining<=10 ? <b className="rush">Final {remaining}! Keep moving!</b>
+      : f.age<CLEAR ? 'First ghost at 10 s'
+      : <>{remaining} more for the tunnel</>}</span>
+    {!f.warp && !f.vanish && !f.rush && <b className="score">{f.points} pts</b>}
     {f.vanish>0 && <b className="vanish"><Icon name="vanish"/>Invisible {Math.ceil(f.vanish/6)/10} s</b>}
     {f.rush>0 && <b className="rush"><Icon name="rush"/>Rush {Math.ceil(f.rush/6)/10} s</b>}
-    {!f.vanish && !f.rush && (s.mode==='ready'
-      ? s.challenge.notice || (target ? 'Friend’s target · '+seconds(target.ticks)+' s · '+target.points+' pts' : 'Grab diamonds. Dodge your ghosts.')
-      : warning ? <b className="warning">Avoid the dashed circles!</b>
-      : f.ghosts.length ? <><Icon name="speed"/>Ghost speed {ghostSpeed(f.ghosts.length)}%</> : 'Your first ghost appears at 10 s')}
   </div>
 }
 
 function Game() {
   const [s] = useState(()=>new Session())
   const [,update] = useReducer(n=>n+1,0)
-  const board = useRef<HTMLDivElement>(null), stick = useRef<HTMLDivElement>(null)
+  const board = useRef<HTMLDivElement>(null), surface = useRef<HTMLDivElement>(null)
+  const pad = useRef<HTMLDivElement>(null), boost = useRef<HTMLButtonElement>(null)
   useEffect(()=>{
     s.refresh = update
-    return s.mount(board.current!,stick.current!)
+    return s.mount(board.current!,surface.current!,pad.current!,boost.current!)
   },[s])
   const {mode,frame:f} = s
-  const remaining = LOOP-f.tick%LOOP
+  const remaining = LOOP-f.age%LOOP
   const playing = mode==='playing', ready = mode==='ready'
-  return <>
+  const arena = theme(f.level)
+  return <main className={mode} style={{'--accent':arena.accent} as React.CSSProperties}>
     <header>
-      <a href="/" aria-label="All games"><Icon name="back"/><span>All games</span></a>
-      <h1><Icon name="ghost"/>Escape Your <em>Past</em></h1>
-      <button aria-label={s.sound?'Sound on':'Sound off'} aria-pressed={s.sound} onClick={()=>s.toggleSound()}>
-        <Icon name={s.sound?'sound':'mute'}/><span>Sound {s.sound?'on':'off'}</span>
-      </button>
-    </header>
-    <main className={mode}>
-      <div className="arena">
-        <div className="stats">
-          <div><span><Icon name="time"/>Time</span><b>{seconds(f.tick)} s</b></div>
-          <div><span><Icon name="diamond"/>Points</span><b>{f.points}</b></div>
-          <div><span><Icon name="ghost"/>Ghosts</span><b>{f.ghosts.length} / {CAP}</b></div>
-          <div className={remaining<=60?'warning':''}><span><Icon name="next"/>Next <i>ghost</i></span><b>{Math.ceil(remaining/6)/10} s</b></div>
-        </div>
-        <div className="meter"><i style={{width:(100*remaining/LOOP)+'%'}}/></div>
-        <div className="stage">
-          <div ref={board} className="canvas" role="img" aria-label="Arena. Move your emoji to collect mint diamonds, blue invisibility eyes and yellow lightning bolts. Avoid purple ghosts."/>
-          {mode==='paused' && <div className="overlay"><h2>Paused</h2>
-            <button className="primary" autoFocus onClick={()=>s.resume()}><Icon name="play"/>Resume</button>
-            <button onClick={()=>s.retry()}>Restart</button>
-          </div>}
-          {mode==='countdown' && <div className="overlay"><strong className="result">{s.countdown}</strong></div>}
-          {mode==='replay' && <div className="replay-label">Replay · {seconds(f.tick)} s</div>}
-        </div>
+      <a href="/" aria-label="All games" title="All games"><Icon name="back"/></a>
+      <div className="map" aria-live="polite">
+        <strong>{String(f.level+1).padStart(2,'0')}</strong>
+        <b><small>Board</small>{arena.name}</b>
       </div>
-      <Effects session={s}/>
-      <aside>
-        <div ref={stick} className="joystick" hidden={!playing && !ready} aria-label="Drag to move">
-          <i/><span>Drag to move</span>
+      <div className="stats">
+        <b title="Survival time"><Icon name="time"/><span className="sr-only">Time</span>{seconds(f.tick)}<small>s</small></b>
+        <b title="Board diamonds"><Icon name="diamond"/><span className="sr-only">Diamonds</span>{f.collected}<small>/{TARGET}</small></b>
+        <b title="Ghosts"><Icon name="ghost"/><span className="sr-only">Ghosts</span>{f.ghosts.length}<small>/{CAP}</small></b>
+        <b title="Next ghost" className={remaining<=60?'warning':''}><Icon name="next"/><span className="sr-only">Next ghost</span>{Math.ceil(remaining/6)/10}<small>s</small></b>
+        <div className="meter"><i style={{width:(100*f.collected/TARGET)+'%'}}/></div>
+      </div>
+      <div className="actions">
+        <button aria-label={s.sound?'Sound on':'Sound off'} title="Sound" aria-pressed={s.sound} onClick={()=>s.toggleSound()}>
+          <Icon name={s.sound?'sound':'mute'}/>
+        </button>
+        <GameDialog triggerClass="help" title="How to play" trigger={<><Icon name="help"/><span>How to play</span></>} onOpen={()=>s.pause()}>
+          <Instructions/>
+        </GameDialog>
+        {playing && <button className="pause" aria-label="Pause" title="Pause" onClick={()=>s.pause()}><Icon name="dots"/></button>}
+      </div>
+    </header>
+    <div className="stage">
+      <div ref={board} className="canvas" role="img" aria-label={arena.name+'. Move your emoji to collect mint diamonds, blue eyes and yellow bolts. Avoid ghosts and head into the gold tunnel.'}/>
+      <div ref={surface} className="surface" hidden={!playing && !ready} aria-label="Drag to move"><i/></div>
+      {ready && <div className="opening">
+        <h1>Escape <em>Your Past</em></h1>
+        <div className="launch">
+          <button className="primary" aria-label="Play" title="Play" onClick={()=>s.start()}><Icon name="play"/></button>
+          <div><span className="keys">WASD / Arrows · Shift to boost · </span>Drag to move</div>
         </div>
-        {mode==='over' ? <div className="panel results"><Results session={s}/></div> : mode==='replay' ?
-          <div className="panel results">
-            <h2>Last 5 seconds</h2>
-            <p>The red ghost is your move at {seconds(s.run.killer!)} s.</p>
-            <button className="primary" onClick={()=>s.finishReplay()}>Stop replay</button>
-          </div> : <>
-          <div className="panel controls">
-            <Player session={s}/>
-            <div className="actions">
-              {ready && <button className="primary" onClick={()=>s.start()}><Icon name="play"/>Play</button>}
-              {playing && <button className="primary" onClick={()=>s.pause()}><Icon name="pause"/>Pause</button>}
-              <GameDialog triggerClass="help" title="How to play" trigger={<><Icon name="help"/>How to play</>} onOpen={()=>s.pause()}>
-                <Instructions/>
-              </GameDialog>
-            </div>
-          </div>
-          <section className="panel guide">
-            <h2>On the grid</h2>
-            <Pickups/>
-          </section>
-          <div className="foot">
-            <span>Move with WASD or arrows</span>
-            {ready && <button onClick={()=>s.retry(true)}><Icon name="shuffle"/>New arena</button>}
-          </div>
-        </>}
-      </aside>
-    </main>
-  </>
+      </div>}
+      {mode==='paused' && <div className="overlay"><h2>Paused</h2>
+        <button className="primary" aria-label="Resume" title="Resume" autoFocus onClick={()=>s.resume()}><Icon name="play"/></button>
+        <button onClick={()=>s.retry()}>Restart</button>
+      </div>}
+      {mode==='countdown' && <div className="overlay"><strong className="result">{s.countdown}</strong></div>}
+      {playing && !!f.warp && <div className="destination" role="status">
+        <small>Board {f.level+2}</small>{theme(f.level+1).name}
+      </div>}
+      {mode==='replay' && <div className="replay-label">Replay · {seconds(f.tick)} s</div>}
+      {mode==='over' && <div className="overlay"><div className="results"><Results session={s}/></div></div>}
+    </div>
+    {mode==='replay' ? <div className="effects">
+      <span>The red ghost is you at {seconds(s.run.killer!)} s.</span>
+      <button className="primary" onClick={()=>s.finishReplay()}>Stop replay</button>
+    </div> : <Effects session={s}/>}
+    <div className="pilot" hidden={!playing}>
+      <div ref={pad} className="joystick" aria-label="Steering joystick"><i/></div>
+      <button className="booster" ref={boost} aria-label="Hold to boost" aria-pressed={f.boosting}
+        title="Hold to boost · Shift or Space">
+        <Icon name="boost"/><span>Hold<br/>Boost</span>
+      </button>
+    </div>
+    {ready && <footer>
+      <Player session={s}/>
+      <button className="shuffle-arena" aria-label="New arena" title="New arena" onClick={()=>s.retry(true)}><Icon name="shuffle"/><span>New arena</span></button>
+    </footer>}
+  </main>
 }
 
 createRoot(document.getElementById('root')!).render(<Game/>)
