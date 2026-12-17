@@ -26,6 +26,12 @@ These are automated on-page findings. Google indexing, keyword positions, real-u
 
 The optional **HTML tag** method uses the GitHub Actions repository variable `GOOGLE_SITE_VERIFICATION`. Only set it when using that separate method. Its value is the tag’s `content` value without quotes.
 
+## Google Tag Manager
+
+The [shared Vite build](../vite.config.ts) inserts `GTM-NJ894ZQ5` once at the start of each page’s `<head>`, including the standalone Fake Expert build. New catalogue pages inherit the tag. Keep individual game templates free of duplicate snippets.
+
+The same container runs on local, development and production pages. To measure only production traffic, restrict the relevant triggers to the hostname `playroom.gamingworld.workers.dev`. Keep room codes, player names and private game data out of analytics. After deployment, use [Tag Manager Preview](https://support.google.com/tagmanager/answer/6107056?hl=en) to check which tags fire on the homepage and game links.
+
 ## Check changes locally
 
 Run `npm run build` followed by `npm run seo:check`. The optional command runs the installed [Claude SEO plugin](https://github.com/AgriciDaniel/claude-seo) on the built HTML without sending data to a keyword provider. It reports findings and fails for high or critical issues. The local command omits HTTP response checks. Use `npm run test:integration` after the build to test actual HTTP responses, the sitemap, social images and navigation with JavaScript disabled.
