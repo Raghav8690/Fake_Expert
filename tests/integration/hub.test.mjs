@@ -14,6 +14,7 @@ const soloPath = '/games/escape-your-past/'
 const brave = '/snap/brave/current/opt/brave.com/brave/brave'
 const cutPath = '/games/perfect-cut/'
 const movePath = '/games/one-move/'
+const cloudflareBeacon = 'https://static.cloudflareinsights.com/beacon.min.js'
 const errors = []
 let server, browser
 
@@ -43,8 +44,9 @@ after(async () => {
 
 async function page(width = 1280,height = 860,options = {}) {
   const p = await browser.newPage({baseURL:origin, viewport:{width,height},...options})
-  // Exercise the inline setup without sending test visits or room URLs to Google.
+  // Exercise the tags without sending test visits or room URLs to analytics providers.
   await p.route('https://www.googletagmanager.com/**',route=>route.fulfill({contentType:'application/javascript',body:''}))
+  await p.route(cloudflareBeacon,route=>route.fulfill({contentType:'application/javascript',body:''}))
   p.setDefaultTimeout(8000)
   p.on('pageerror',e=>errors.push(e.message))
   return p
@@ -66,20 +68,28 @@ test('Google Search Console can fetch the original verification file without a r
   assert(!existsSync('dist-legacy/'+file))
 })
 
-test('the homepage and games load one Google container and initialize the data layer once',async()=>{
+test('the homepage and games load Google Tag Manager and Cloudflare Web Analytics once each',async()=>{
   const src='https://www.googletagmanager.com/gtm.js?id=GTM-NJ894ZQ5'
   const p=await page()
   const requests=[]
-  p.on('request',r=>{if(r.url().startsWith('https://www.googletagmanager.com/')) requests.push(r.url())})
+  p.on('request',r=>{
+    if(r.url().startsWith('https://www.googletagmanager.com/') || r.url()===cloudflareBeacon) requests.push(r.url())
+  })
   for(const path of ['/',soloPath,roomPath,cutPath,movePath]){
     await p.goto(path)
-    assert.deepEqual(requests.splice(0),[src])
+    assert.deepEqual(requests.splice(0).sort(),[cloudflareBeacon,src])
+    const beacon=p.locator('body > script[data-cf-beacon]')
+    assert.equal(await beacon.count(),1)
+    assert.equal(await beacon.getAttribute('src'),cloudflareBeacon)
+    assert.equal(await beacon.getAttribute('type'),'module')
+    assert.deepEqual(JSON.parse(await beacon.getAttribute('data-cf-beacon')),{token:'90e134e7b53e4efb8ed909e2bc972cc4'})
     assert.equal(await p.locator('head > script[async]:first-child').getAttribute('src'),src)
     assert(await p.evaluate(()=>window.dataLayer.length===1 && window.dataLayer[0][0]==='js' &&
       window.dataLayer[0][1] instanceof Date && typeof window.gtag==='function'))
   }
   const legacy=readFileSync('dist-legacy/index.html','utf8')
   assert.equal(legacy.split(src).length-1,1)
+  assert.equal(legacy.split(cloudflareBeacon).length-1,1)
   await p.close()
 })
 
@@ -195,7 +205,7 @@ test('hub entries stay independent, legacy invitations and errors route correctl
     await guide.waitFor()
     assert((await guide.getByRole('listitem').count()) >= 2)
     if (path === soloPath) {
-      soloBundle=await p.locator('script[type="module"][src]').getAttribute('src')
+      soloBundle=await p.locator('script[type="module"][src^="/assets/"]').getAttribute('src')
       const help = await guide.innerText()
       assert.match(help,/Invisibility · 5 s/)
       assert.match(help,/Diamond Rush · 8 s/)

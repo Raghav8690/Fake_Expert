@@ -1,0 +1,6 @@
+Tell me the idea you keep moving to "after exams". One sentence is enough.
+
+PlayRoom started with one rule for a party game. Now it's a home for 4 free browser games with no ads. This is the build diary, including the bits that broke.
+
+PlayRoom 01/14 - @playroom.gamingworld
+#PlayRoom #BuildInPublic #GameDevIndia
