@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "tests/integration/hub.test.mjs": {
-    "mtime": 1797482030.3990057,
-    "seen": 1797482082.7662768,
-    "ast_hash": "3dc786835ba91d10006f634d66f4b8d7",
+    "mtime": 1797483189.092247,
+    "seen": 1797483226.2036462,
+    "ast_hash": "f2fb94e56be4d4d5ad9decfadee8a57e",
     "semantic_hash": ""
   },
   "tests/unit/escape-your-past.test.mjs": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "vite.config.ts": {
-    "mtime": 1797482030.3580055,
-    "seen": 1797482082.7662933,
-    "ast_hash": "c43c9d65f9d9b1b166586899956d3c94",
+    "mtime": 1797483085.751144,
+    "seen": 1797483226.2036917,
+    "ast_hash": "0fce80d9cf44135262f2912f3306a248",
     "semantic_hash": ""
   },
   "worker/hub/index.ts": {
@@ -1314,9 +1314,9 @@
     "semantic_hash": ""
   },
   "docs/seo.md": {
-    "mtime": 1797482080.79609,
-    "seen": 1797482082.7663333,
-    "ast_hash": "89ef9c05af65d2bac15a63b5fb68fb2c",
+    "mtime": 1797483210.0582678,
+    "seen": 1797483226.2038555,
+    "ast_hash": "fad09165096dd2454a49f3c88f11c9d1",
     "semantic_hash": ""
   },
   "public/share/bluff.png": {

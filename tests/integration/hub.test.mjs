@@ -41,8 +41,10 @@ after(async () => {
   assert.deepEqual(errors,[])
 })
 
-async function page(width = 1280,height = 860) {
-  const p = await browser.newPage({baseURL:origin, viewport:{width,height}})
+async function page(width = 1280,height = 860,options = {}) {
+  const p = await browser.newPage({baseURL:origin, viewport:{width,height},...options})
+  // Exercise the inline setup without sending test visits or room URLs to Google.
+  await p.route('https://www.googletagmanager.com/**',route=>route.fulfill({contentType:'application/javascript',body:''}))
   p.setDefaultTimeout(8000)
   p.on('pageerror',e=>errors.push(e.message))
   return p
@@ -64,9 +66,26 @@ test('Google Search Console can fetch the original verification file without a r
   assert(!existsSync('dist-legacy/'+file))
 })
 
+test('the homepage and games load one Google container and initialize the data layer once',async()=>{
+  const src='https://www.googletagmanager.com/gtm.js?id=GTM-NJ894ZQ5'
+  const p=await page()
+  const requests=[]
+  p.on('request',r=>{if(r.url().startsWith('https://www.googletagmanager.com/')) requests.push(r.url())})
+  for(const path of ['/',soloPath,roomPath,cutPath,movePath]){
+    await p.goto(path)
+    assert.deepEqual(requests.splice(0),[src])
+    assert.equal(await p.locator('head > script[async]:first-child').getAttribute('src'),src)
+    assert(await p.evaluate(()=>window.dataLayer.length===1 && window.dataLayer[0][0]==='js' &&
+      window.dataLayer[0][1] instanceof Date && typeof window.gtag==='function'))
+  }
+  const legacy=readFileSync('dist-legacy/index.html','utf8')
+  assert.equal(legacy.split(src).length-1,1)
+  await p.close()
+})
+
 test('the public HTML and sitemap expose the same playable games without JavaScript',async()=>{
   const site='https://playroom.gamingworld.workers.dev'
-  const p=await browser.newPage({baseURL:origin,javaScriptEnabled:false,viewport:{width:375,height:740}})
+  const p=await page(375,740,{javaScriptEnabled:false})
   const robots=await fetch(origin+'/robots.txt')
   assert.equal(robots.status,200)
   assert.match(await robots.text(),/Sitemap: https:\/\/playroom\.gamingworld\.workers\.dev\/sitemap\.xml/)
@@ -163,6 +182,7 @@ test('hub entries stay independent, legacy invitations and errors route correctl
   for (const layer of [title,background]) {
     assert.equal(await layer.evaluate(el=>el.getAnimations({subtree:true}).length),0)
   }
+  let soloBundle
   for (const path of games) {
     await p.locator('a.game[href="'+path+'"]').click()
     await button(p,'How to play').click()
@@ -170,6 +190,7 @@ test('hub entries stay independent, legacy invitations and errors route correctl
     await guide.waitFor()
     assert((await guide.getByRole('listitem').count()) >= 2)
     if (path === soloPath) {
+      soloBundle=await p.locator('script[type="module"][src]').getAttribute('src')
       const help = await guide.innerText()
       assert.match(help,/Invisibility · 5 s/)
       assert.match(help,/Diamond Rush · 8 s/)
@@ -192,9 +213,8 @@ test('hub entries stay independent, legacy invitations and errors route correctl
     assert.equal((await fetch(origin+path)).status,404)
   }
   assert.equal((await fetch(origin+'/api/rooms',{method:'POST',headers:{Origin:'https://example.org'}})).status,403)
-  const solo = await (await fetch(origin+soloPath)).text()
-  const bundle = solo.match(/<script[^>]*src="([^"]+)"/)[1]
-  for(const path of ['/',roomPath,cutPath,movePath]) assert(!(await (await fetch(origin+path)).text()).includes(bundle))
+  assert(soloBundle)
+  for(const path of ['/',roomPath,cutPath,movePath]) assert(!(await (await fetch(origin+path)).text()).includes(soloBundle))
   await p.close()
 })
 
@@ -330,7 +350,7 @@ test('solo movement, pause, loss, replay, sharing, retry and storage work offlin
 })
 
 test('touch input works in landscape and a cancelled gesture returns to neutral',async()=>{
-  const p=await browser.newPage({baseURL:origin, viewport:{width:740,height:360},hasTouch:true,isMobile:true})
+  const p=await page(740,360,{hasTouch:true,isMobile:true})
   p.setDefaultTimeout(6000)
   await p.goto(soloPath+'?v=4&seed=12345')
   await p.waitForSelector('canvas')
@@ -532,9 +552,8 @@ test('Perfect Cut handles misses, retries, a seeded five and sharing offline',as
 })
 
 test('Perfect Cut touch cancellation, portrait and landscape aim, practice controls and reset',async()=>{
-  const p=await browser.newPage({baseURL:origin,viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+  const p=await page(390,844,{hasTouch:true,isMobile:true})
   p.setDefaultTimeout(6500)
-  p.on('pageerror',e=>errors.push(e.message))
   await p.goto(cutPath)
   await p.waitForSelector('canvas')
   await capture(p,'cut-phone')
@@ -583,10 +602,8 @@ test('Perfect Cut touch cancellation, portrait and landscape aim, practice contr
 })
 
 test('One Move supports touch cancellation, a single offline launch, retry and a shared challenge',async()=>{
-  const p=await browser.newPage({baseURL:origin,viewport:{width:390,height:844},hasTouch:true,isMobile:true})
-  p.setDefaultTimeout(8000)
+  const p=await page(390,844,{hasTouch:true,isMobile:true})
   const requests=[]
-  p.on('pageerror',e=>errors.push(e.message))
   p.on('request',r=>{if(r.url().includes('/api/')) requests.push(r.url())})
   p.on('websocket',()=>requests.push('socket'))
   await p.addInitScript(()=>Object.defineProperty(navigator,'share',{value:async data=>{window.shared=data.url}}))

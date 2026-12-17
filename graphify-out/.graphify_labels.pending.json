@@ -7,7 +7,7 @@
   "5": "Fake Expert — Game Design & Development Guide",
   "6": "Codex — Token Optimization Without Sacrificing Code Quality",
   "7": "Fake Expert — Essential Improvements & Simplified MVP",
-  "8": "escape-your-past.test.mjs",
+  "8": "simulation.ts",
   "9": "gsap.min.js",
   "10": "compilerOptions",
   "11": "Tween",
@@ -53,7 +53,7 @@
   "51": "12. Viral and retention strategy",
   "52": "10. Shared system design",
   "53": "vite-env.d.ts",
-  "54": "one-move/index.tsx",
+  "54": "one-move.test.mjs",
   "55": ".createOscillator",
   "56": "Pickers.tsx",
   "57": "Round",
@@ -75,7 +75,5 @@
   "73": "scripts",
   "74": "README.md",
   "75": "Hub.tsx",
-  "76": "3. Revised gameplay loop",
-  "77": "ref_node_assert",
-  "78": "6. Onboarding and match-end experience"
+  "76": "safeDiamond"
 }

@@ -11,7 +11,21 @@ function playRoomPages(standalone:boolean):Plugin {
     name:'playroom-pages',
     transformIndexHtml(html,ctx) {
       const path=standalone ? '/games/fake-expert/' : ctx.path.replace(/index\.html$/,'')
-      return renderPage(html,path,noindex,process.env.GOOGLE_SITE_VERIFICATION)
+      return {
+        html:renderPage(html,path,noindex,process.env.GOOGLE_SITE_VERIFICATION),
+        tags:[
+          {
+            tag:'script',injectTo:'head-prepend',
+            attrs:{async:true,src:'https://www.googletagmanager.com/gtm.js?id=GTM-NJ894ZQ5'},
+          },
+          {
+            tag:'script',injectTo:'head-prepend',
+            children:`window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());`,
+          },
+        ],
+      }
     },
     generateBundle() {
       if(standalone) return
