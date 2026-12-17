@@ -9,6 +9,8 @@ Pick a game at `/` or open a game link directly. **Surprise me** shuffles the ca
 | Perfect Cut | 1 | `/games/perfect-cut/` |
 | One Move | 1 | `/games/one-move/` |
 
+See the [PlayRoom search guide](docs/seo.md) for the SEO audit, Google Search Console verification and the steps for adding a game to the sitemap.
+
 The [hub Worker](worker/hub/index.ts) serves Vite's static pages and forwards room API requests and WebSocket upgrades to the existing Fake Expert Worker through `FAKE_EXPERT`. The room Worker still owns `PrivateRoom`, storage and alarms. The [architecture plan](game_hub_architecture.md) covers deployment and migration.
 
 ## Escape Your Past

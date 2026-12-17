@@ -201,3 +201,16 @@ body:has(dialog[open]) {overflow:hidden}
   nav .shuffle {white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){* {transition:none!important;animation:none!important}}
+
+h1 {margin-bottom:12px}
+.tagline {margin:0 auto clamp(24px,4vh,42px);text-align:center;max-width:38em;text-wrap:balance}
+.guide {max-width:760px;margin:clamp(52px,8vh,92px) auto 0}
+.guide h2 {font-size:clamp(1.42rem,3.5vw,2rem);margin-bottom:20px;text-wrap:balance}
+.guide details {border-top:2px solid #e4d8c2}
+.guide summary {display:flex;justify-content:space-between;align-items:center;gap:18px;list-style:none;cursor:pointer;font-weight:900;padding:16px 0;font-size:1.05rem}
+.guide summary::-webkit-details-marker {display:none}
+.guide summary::after {content:'+';font-size:1.4rem}
+.guide details[open] summary::after {content:'−'}
+.guide p {font-size:1rem;margin-bottom:16px}
+.guide a {font-weight:900;color:var(--ink);text-underline-offset:3px}
+@media(max-width:760px){.tagline {font-size:1rem}}

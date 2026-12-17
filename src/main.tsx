@@ -1,3 +1,4 @@
+import {Instructions} from './games/fake-expert/guide.tsx'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Lenis from 'lenis'
@@ -51,14 +52,7 @@ function App() {
   return <><header><div className="brand"><img className="brand-logo" src="/logo.webp" width="52" height="52" alt=""/> Fake Expert</div><div className="preferences">
     {import.meta.env.MODE !== 'standalone' && !privateMode && <a className="all-games" href="/">← All games</a>}
       <GameDialog title="How to play" trigger="How to play" triggerClass="guide-trigger">
-        <p><strong>Find the Fake Expert.</strong> Each round, the Real Experts get the same secret topic. The Fake Expert gets a similar one. If you’re the fake, try to blend in.</p>
-        <ol>
-          <li><strong>Join a room.</strong> Gather 4–8 players and select <em>Ready up</em>. The host chooses the clue mode and number of rounds, then starts the game.</li>
-          <li><strong>Give a clue.</strong> On your turn, you have 60 seconds to write a clue, answer a question, or draw. Keep the topic’s name secret. For example, if your topic is “umbrella,” you might say “I keep one by the door.”</li>
-          <li><strong>Discuss and vote.</strong> Whose clue sounded different? Once everyone has had a turn, talk it over and lock in one vote for another player. Your vote is final.</li>
-          <li><strong>Check the result.</strong> Once all active players have voted, the player with the most votes is out. If there’s a tie, everyone in the room, including eliminated players, votes for one of the tied players. A second tie is settled by a random draw.</li>
-        </ol>
-        <p><strong>Who wins?</strong> Catch the fake and everyone who voted for them on that ballot earns 100 points. If the fake survives the last round or reaches the final two, the fake alone earns 100 points.</p>
+        <Instructions/>
       </GameDialog>
     <label><span className="sr-only">Caption language</span><select value={en?'en':'hi'} onChange={e=>{const english=e.target.value==='en'; setEnglish(english); remember('captions-english',english)}}><option value="hi">Hinglish</option><option value="en">English</option></select></label>
     <button type="button" className="sound-switch" role="switch" aria-label="Sound" aria-checked={sound}

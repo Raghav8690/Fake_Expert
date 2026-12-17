@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "wrangler dev --local -c wrangler.hub.jsonc -c wrangler.jsonc",
     "build": "tsc --noEmit && vite build && vite build --mode standalone",
+    "seo:check": "node --experimental-strip-types scripts/check-seo.mjs",
+    "seo:cards": "node --experimental-strip-types scripts/render-game-cards.mjs",
     "preview": "wrangler dev --local -c wrangler.hub.jsonc -c wrangler.jsonc",
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
     "predev": "npm run build",
