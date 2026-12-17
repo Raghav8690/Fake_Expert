@@ -7,7 +7,7 @@
   "5": "Fake Expert — Game Design & Development Guide",
   "6": "Codex — Token Optimization Without Sacrificing Code Quality",
   "7": "Fake Expert — Essential Improvements & Simplified MVP",
-  "8": "simulation.ts",
+  "8": "escape-your-past.test.mjs",
   "9": "gsap.min.js",
   "10": "compilerOptions",
   "11": "Tween",
@@ -64,7 +64,18 @@
   "62": "Perfect Cut",
   "63": "Repository Guidelines",
   "64": "round.ts",
+  "65": ".step",
+  "66": "escape-your-past/index.tsx",
   "67": "integration/hub.test.mjs",
   "68": "One Move",
-  "71": "Props"
+  "69": "search.tsx",
+  "70": "simulation.ts",
+  "71": "Props",
+  "72": "react-dom",
+  "73": "scripts",
+  "74": "README.md",
+  "75": "Hub.tsx",
+  "76": "3. Revised gameplay loop",
+  "77": "ref_node_assert",
+  "78": "6. Onboarding and match-end experience"
 }

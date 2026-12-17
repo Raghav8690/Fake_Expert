@@ -1,0 +1,48 @@
+# PlayRoom search guide
+
+PlayRoom’s public address is [playroom.gamingworld.workers.dev](https://playroom.gamingworld.workers.dev/). The hub and each game have a dedicated URL that works without a room code or challenge seed.
+
+## What the audit found
+
+Claude SEO 3.0.0 checked the raw HTML captured from the live site on 16 December 2026 and the rebuilt pages on 17 December. All five live pages returned HTTP 200. Their HTML depended on JavaScript for headings and links. The live sitemap returned HTTP 404. The rebuilt site includes the catalogue, rules and links in HTML, with the same React components used during play.
+
+| Page | Findings on the saved live HTML | Findings on the new build | Search intent |
+| --- | ---: | ---: | --- |
+| PlayRoom | 5 | 0 | Free online games, fun browser games, web games for phones and computers |
+| Escape Your Past | 4 | 0 | Arcade survival game, dodge your own ghosts |
+| Fake Expert | 4 | 0 | Online party game for 4–8 friends, private bluffing game |
+| Perfect Cut | 4 | 0 | Free shape puzzles, daily 50/50 cutting challenge |
+| One Move | 4 | 0 | Domino chain reaction game, online physics puzzles |
+
+These are automated on-page findings. Google indexing, keyword positions, real-user performance and traffic need separate measurement. The hub answers a comparison question about Poki and identifies PlayRoom as an independent site. Keep the PlayRoom name and each game’s own terms in page titles.
+
+## Publish and verify with Google
+
+1. In [Google Search Console](https://search.google.com/search-console), add or open the [URL-prefix property](https://support.google.com/webmasters/answer/34592?hl=en) for `https://playroom.gamingworld.workers.dev/`. Use the production address including HTTPS.
+2. Choose [HTML file verification](https://support.google.com/webmasters/answer/9008080?hl=en). Keep the [original Google file](../google9a0ef45dcfb4f0a1.html) in the repository root, including after verification. The hub build publishes it unchanged. This method needs no GitHub variable or manual Cloudflare upload.
+3. Push the changes, including the Google file, to `develop` for testing. Merge the release into `main` to deploy to production. The development pages and standalone Fake Expert build are marked `noindex`.
+4. After production deployment, open the [verification URL](https://playroom.gamingworld.workers.dev/google9a0ef45dcfb4f0a1.html) in a private window. Check that it shows only `google-site-verification: google9a0ef45dcfb4f0a1.html`. Click **Verify** in Search Console, then [submit the sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) under **Sitemaps** using [sitemap.xml](https://playroom.gamingworld.workers.dev/sitemap.xml).
+5. Use **URL inspection** to test the live homepage and one game. Check the rendered content and canonical URL, then request indexing. Under **Performance → Search results**, compare clicks, impressions and click-through rate by page and query. Review PlayRoom searches separately from searches for individual game types.
+
+The optional **HTML tag** method uses the GitHub Actions repository variable `GOOGLE_SITE_VERIFICATION`. Only set it when using that separate method. Its value is the tag’s `content` value without quotes.
+
+## Check changes locally
+
+Run `npm run build` followed by `npm run seo:check`. The optional command runs the installed [Claude SEO plugin](https://github.com/AgriciDaniel/claude-seo) on the built HTML without sending data to a keyword provider. It reports findings and fails for high or critical issues. The local command omits HTTP response checks. Use `npm run test:integration` after the build to test actual HTTP responses, the sitemap, social images and navigation with JavaScript disabled.
+
+The plugin and its browser run separately from PlayRoom. A fresh Codex installation can use the following commands from the plugin repository’s installation guide. Set `CLAUDE_PLUGIN_ROOT` to the installed plugin folder if it differs from the standard Codex cache.
+
+```sh
+codex plugin marketplace add AgriciDaniel/claude-seo
+codex plugin add claude-seo@agricidaniel-claude-seo
+export CLAUDE_PLUGIN_ROOT="$HOME/.codex/plugins/cache/agricidaniel-claude-seo/claude-seo/3.0.0"
+"$CLAUDE_PLUGIN_ROOT/scripts/claude-seo" setup
+"$CLAUDE_PLUGIN_ROOT/scripts/claude-seo" doctor --json
+```
+
+## Add a game
+
+- Give the new entry a distinct title, description, hook, instructions and cover illustration in [the catalogue](../src/hub/catalogue.ts). Follow an existing game’s HTML template. Keep the two page placeholders for Vite.
+- Link the game’s instructions in [the page renderer](../src/hub/search.tsx) so the game and initial HTML use the same rules. Check the player count and play mode in its structured data.
+- Run `npm run seo:cards` with a local Chromium installation and commit the resulting preview in `public/share/`. The generator uses local artwork and fonts. Set `CHROMIUM_PATH` if Chromium is outside Playwright’s cache and the Brave Snap path.
+- The build generates the sitemap and game list from the catalogue. A game’s canonical link always points to the clean game URL. Never include invites, session data, scores or private room state in the sitemap.

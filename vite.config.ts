@@ -1,14 +1,43 @@
-import { defineConfig } from 'vite'
-import { games } from './src/hub/catalogue'
+import {readFileSync} from 'node:fs'
+import {defineConfig, type Plugin} from 'vite'
+import {games} from './src/hub/catalogue'
+import {renderPage,robots,sitemap} from './src/hub/search'
 
-export default defineConfig(({mode}) => mode === 'standalone' ? {
-  root: 'games/fake-expert',
-  publicDir: '../../public',
-  build: {outDir: '../../dist-legacy', emptyOutDir: true},
-} : {
-  build: {
-    rollupOptions: {
-      input: ['index.html', ...games.map(game => game.href.slice(1)+'index.html')],
+const verificationFile='google9a0ef45dcfb4f0a1.html'
+
+function playRoomPages(standalone:boolean):Plugin {
+  const noindex=standalone || process.env.GITHUB_REF_NAME==='develop'
+  return {
+    name:'playroom-pages',
+    transformIndexHtml(html,ctx) {
+      const path=standalone ? '/games/fake-expert/' : ctx.path.replace(/index\.html$/,'')
+      return renderPage(html,path,noindex,process.env.GOOGLE_SITE_VERIFICATION)
     },
-  },
+    generateBundle() {
+      if(standalone) return
+      this.emitFile({type:'asset',fileName:'robots.txt',source:robots})
+      this.emitFile({type:'asset',fileName:'sitemap.xml',source:sitemap})
+      this.emitFile({type:'asset',fileName:verificationFile,source:readFileSync(verificationFile)})
+      // Internally rewrite Google's exact URL before Cloudflare redirects .html to the clean URL.
+      this.emitFile({type:'asset',fileName:'_redirects',source:`/${verificationFile} /${verificationFile.replace(/\.html$/,'')} 200\n`})
+    },
+  }
+}
+
+export default defineConfig(({mode}) => {
+  const standalone=mode==='standalone'
+  return {
+    plugins:[playRoomPages(standalone)],
+    ...(standalone ? {
+      root:'games/fake-expert',
+      publicDir:'../../public',
+      build:{outDir:'../../dist-legacy',emptyOutDir:true},
+    } : {
+      build:{
+        rollupOptions:{
+          input:['index.html',...games.map(game=>game.href.slice(1)+'index.html')],
+        },
+      },
+    }),
+  }
 })

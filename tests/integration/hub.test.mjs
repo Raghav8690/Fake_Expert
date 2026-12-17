@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test, before, after} from 'node:test'
 import {spawn} from 'node:child_process'
-import {existsSync, mkdtempSync} from 'node:fs'
+import {existsSync, mkdtempSync, readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
@@ -53,6 +53,86 @@ async function capture(p,name) {
   await p.evaluate(()=>document.fonts.ready)
   await p.screenshot({path:join(process.env.HUB_SCREENSHOTS,name+'.png'),fullPage:true})
 }
+
+test('Google Search Console can fetch the original verification file without a redirect',async()=>{
+  const file='google9a0ef45dcfb4f0a1.html'
+  const original=readFileSync(file)
+  assert.equal(original.toString(),'google-site-verification: '+file)
+  const response=await fetch(origin+'/'+file,{redirect:'manual'})
+  assert.equal(response.status,200)
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()),original)
+  assert(!existsSync('dist-legacy/'+file))
+})
+
+test('the public HTML and sitemap expose the same playable games without JavaScript',async()=>{
+  const site='https://playroom.gamingworld.workers.dev'
+  const p=await browser.newPage({baseURL:origin,javaScriptEnabled:false,viewport:{width:375,height:740}})
+  const robots=await fetch(origin+'/robots.txt')
+  assert.equal(robots.status,200)
+  assert.match(await robots.text(),/Sitemap: https:\/\/playroom\.gamingworld\.workers\.dev\/sitemap\.xml/)
+  const sitemap=await fetch(origin+'/sitemap.xml')
+  assert.equal(sitemap.status,200)
+  assert.match(sitemap.headers.get('content-type'),/xml/)
+  const xml=await sitemap.text()
+  const locations=await p.evaluate(text=>{
+    const doc=new DOMParser().parseFromString(text,'application/xml')
+    if(doc.querySelector('parsererror')) return []
+    return [...doc.querySelectorAll('urlset > url > loc')].map(el=>el.textContent)
+  },xml)
+  await p.goto('/')
+  const paths=await p.locator('.shelf a.game').evaluateAll(cards=>cards.map(card=>card.getAttribute('href')))
+  assert(paths.length>=4)
+  assert.deepEqual(locations,['/',...paths].map(path=>site+path))
+  assert.equal(new Set(locations).size,locations.length)
+  const titles=new Set(),descriptions=new Set(),images=new Set()
+  for(const path of ['/',...paths]){
+    const response=await p.goto(path+'?room=ABCD23&score=42&seed=5')
+    assert.equal(response.status(),200)
+    assert.equal(await p.locator('h1').count(),1)
+    assert.equal(await p.locator('title').count(),1)
+    const title=await p.title()
+    titles.add(title)
+    const meta=selector=>p.locator(selector).getAttribute('content')
+    const description=await meta('meta[name=description]')
+    assert(description?.length>0)
+    descriptions.add(description)
+    assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),site+path)
+    assert.equal(await meta('meta[property="og:url"]'),site+path)
+    assert.equal(await meta('meta[property="og:title"]'),title)
+    assert.equal(await meta('meta[property="og:description"]'),description)
+    assert.equal((await meta('meta[name=robots]')).includes('noindex'),process.env.GITHUB_REF_NAME==='develop')
+    const image=await meta('meta[property="og:image"]')
+    assert.equal(new URL(image).origin,site)
+    assert.equal(await meta('meta[name="twitter:image"]'),image)
+    images.add(image)
+    const preview=await fetch(origin+new URL(image).pathname)
+    assert.equal(preview.status,200)
+    assert.match(preview.headers.get('content-type'),/image\/png/)
+    const data=Buffer.from(await preview.arrayBuffer())
+    assert.equal(data.readUInt32BE(16),1200)
+    assert.equal(data.readUInt32BE(20),630)
+    const json=JSON.parse(await p.locator('script[type="application/ld+json"]').textContent())
+    assert.equal(json['@context'],'https://schema.org')
+    const item=type=>json['@graph'].find(o=>o['@type']===type)
+    if(path==='/'){
+      assert.equal(item('WebSite').name,'PlayRoom')
+      assert.deepEqual(item('CollectionPage').mainEntity.itemListElement.map(entry=>entry.url),locations.slice(1))
+    } else {
+      const game=item('VideoGame')
+      assert.equal(game.url,site+path)
+      assert.equal(game.name,await p.locator('h1').innerText())
+      assert.equal(game.isAccessibleForFree,true)
+      assert.equal(item('BreadcrumbList').itemListElement.at(-1).item,site+path)
+      assert((await p.locator('article ol li').count())>=2)
+      assert.equal(await p.locator('article a').first().getAttribute('href'),'/')
+    }
+  }
+  for(const set of [titles,descriptions,images]) assert.equal(set.size,locations.length)
+  const legacy=readFileSync('dist-legacy/index.html','utf8')
+  assert.match(legacy,/name="robots" content="noindex, follow"/)
+  assert(legacy.includes('rel="canonical" href="'+site+roomPath+'"'))
+  await p.close()
+})
 
 test('hub entries stay independent, legacy invitations and errors route correctly',async()=>{
   const p = await page()
