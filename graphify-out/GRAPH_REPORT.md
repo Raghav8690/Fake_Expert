@@ -1,7 +1,7 @@
 # Graph Report - PlayRoom  (2026-12-17)
 
 ## Corpus Check
-- 114 files · ~151,126 words
+- 114 files · ~151,150 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 2, .zip 2, .jsonc 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b95dc797`
+- Built from commit: `8907dd89`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -403,16 +403,16 @@ Nodes (6): safeDiamond(), clear(), paths(), reachable(), hits(), move()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `PrivateRoom.tsx` to `round.ts`, `private-match.ts`, `escape-your-past/index.tsx`, `package.json`, `perfect-cut/index.tsx`, `react-dom`, `Hub.tsx`, `Pickers.tsx`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `App()` (e.g. with `finish()` and `retry()`) actually correct?**
   _`App()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `PrivateRoom.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07192982456140351 - nodes in this community are weakly interconnected._
 - **Why does `GameDialog()` connect `PrivateRoom.tsx` to `Pickers.tsx`, `escape-your-past/index.tsx`, `Hub.tsx`, `perfect-cut/index.tsx`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Should `private-match.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06930379746835443 - nodes in this community are weakly interconnected._
 - **Why does `Viral Solo Web Games — Indie Development Guide` connect `Viral Solo Web Games — Indie Development Guide` to `game_hub_architecture.md`, `2. Escape Your Past`, `3. The Game Is Lying`, `4. One Move`, `5. Perfect Cut`, `6. Something Has Changed`, `7. Escape the Algorithm`, `8. One Second`, `9. The Floor Is Disappearing`, `12. Viral and retention strategy`, `10. Shared system design`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Should `release-pr` be split into smaller, more focused modules?**
   _Cohesion score 0.05668016194331984 - nodes in this community are weakly interconnected._
