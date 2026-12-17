@@ -24,6 +24,14 @@ function playRoomPages(standalone:boolean):Plugin {
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());`,
           },
+          {
+            tag:'script',injectTo:'body',
+            attrs:{
+              type:'module',
+              src:'https://static.cloudflareinsights.com/beacon.min.js',
+              'data-cf-beacon':JSON.stringify({token:'90e134e7b53e4efb8ed909e2bc972cc4'}),
+            },
+          },
         ],
       }
     },
