@@ -858,9 +858,9 @@
     "semantic_hash": ""
   },
   "src/hub/catalogue.ts": {
-    "mtime": 1797479884.8518486,
-    "seen": 1797480386.223304,
-    "ast_hash": "85088b9186b1d47f91eee50091b763f7",
+    "mtime": 1797486554.1999445,
+    "seen": 1797486563.2154653,
+    "ast_hash": "965fb42394b88b3485b41c7e78346074",
     "semantic_hash": ""
   },
   "src/hub/hub.css": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "tests/integration/hub.test.mjs": {
-    "mtime": 1797483189.092247,
-    "seen": 1797483226.2036462,
-    "ast_hash": "f2fb94e56be4d4d5ad9decfadee8a57e",
+    "mtime": 1797486554.2979443,
+    "seen": 1797486563.2154832,
+    "ast_hash": "96e310b4b6d34b240bf8a07b75c411c2",
     "semantic_hash": ""
   },
   "tests/unit/escape-your-past.test.mjs": {
