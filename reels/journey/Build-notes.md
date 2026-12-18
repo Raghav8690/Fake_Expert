@@ -34,7 +34,9 @@ Files still have to reach the browser. Only Fake Expert currently needs a room A
 | 54.2 | Cold Open Demo | Watch me unplug 3 games. | After the files load |
 | 45.0 | Permission | You can build a game without renting a server. | Start with a browser |
 
-103 words · 13 spoken beats · 37.5s estimated · 6 text cues · ready caption
+The [rendered episode](01-four-games.mp4) uses a real Perfect Cut example. A 60/40 split scores 80 because the two shares differ by 20 percentage points. The four fictional seats vote A → B, B → C, C → D and D → A. Each gets one vote, so the room starts a runoff. The four local winners are a hypothetical mistake.
+
+136 spoken words · 19 takes · 44.2s final · 42 subtitle groups · [caption](01-four-games-caption.txt)
 
 <a id="evidence-2"></a>
 

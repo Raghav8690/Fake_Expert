@@ -1,14 +1,14 @@
 # Building PlayRoom from the inside
 
-**14 short engineering stories · English voiceover · Review draft**
+**14 short engineering stories · English voiceover · Episode 01 rendered · Episodes 02–14 in review**
 
 [Reel 02 scene plan](Reel-02-scene.md) · [Technical notes and hook tests](Build-notes.md) · [PlayRoom](https://playroom.gamingworld.workers.dev/)
 
-The original “After exams” Reel is intact. It can introduce the series. Episode 01 below is an alternative script if that opener is recut. Episode 02 works after either opening. Only 02 has a new detailed scene plan. No new animation or voice track has been generated.
+The [new first episode](01-four-games.mp4) follows a slice of pizza and four votes through PlayRoom. The [original “After exams” introduction](01-after-exams.mp4) is also available. Episode 02 picks up with the four friends creating a room.
 
 Keep the anonymous student from India and the same young adult voice. Use relaxed English. Let the presenter point, then move aside for a diagram. Read digits naturally. The text cues are separate from verbatim subtitles. Estimates use 165 words per minute before performance pauses.
 
-- [01 · Who needs a server?](#part-1) · 37.5s
+- [01 · Who needs a server?](#part-1) · 44.2s
 - [02 · One code, two groups](#part-2) · 37.8s
 - [03 · Why Cloudflare?](#part-3) · 38.5s
 - [04 · How typing travels](#part-4) · 39.3s
@@ -29,36 +29,50 @@ Keep the anonymous student from India and the same young adult voice. Use relaxe
 
 ## 01 · Who needs a server?
 
-**37.5s estimated** · Decide where a game runs by asking who has to agree on a move.
+**44.2s final** · Decide where a game runs by asking who has to agree on a move.
+
+[Video](01-four-games.mp4) · [Cover](01-four-games-cover.png) · [Instagram caption](01-four-games-caption.txt) · [English subtitles](01-four-games.srt) · [Editable source](01-four-games-source.zip)
 
 ### Voiceover
 
 ```text
-Do 4 free games need 4 backends?
+Do four free games need four backends?
 That was my plan for PlayRoom.
-I'm from India, learning to build a gaming site.
-Free to play, no ads. That was the easy sentence.
-Do I need my server for every move?
-When I slice a pizza in Perfect Cut,
-who needs to agree on the score?
-Just my browser. It can do the maths.
-But in Fake Expert, 4 friends vote.
-If each phone counted only its own vote,
-we could have four winners. Very diplomatic. Useless.
-Only Fake Expert needs a server to settle those votes.
-Would a shared leaderboard need 4 backends?
+A backend is the code that runs on a server.
+I'm from India, and I'm learning to build a gaming site.
+Free to play. No ads!
+That was the easy sentence.
+But do I need my server for every move?
+When I slice a pizza in Perfect Cut, who needs to agree on the score?
+Just my browser.
+It can do the maths.
+But in Fake Expert, four friends vote.
+If each phone counted only its own vote, we could have four different winners.
+Very diplomatic.
+Useless.
+So I send all four votes to one room on Cloudflare.
+One vote each?
+It's a tie. Everybody votes again.
+Four games. Only one needs a shared room.
+Now, would a shared leaderboard need four backends?
 ```
 
 ### On-screen text
 
-- **0.0s**  Four games. Four backends?
-- **11.6s**  Who checks this slice?
-- **20.0s**  Perfect Cut · browser
-- **22.9s**  Fake Expert · four phones
-- **31.3s**  One room counts the votes
-- **34.9s**  Friends’ high scores go where?
+- **0.0s**  4 games. 4 backends?
+- **4.1s**  Backend · Code on a server
+- **13.1s**  Every move?
+- **15.6s**  Perfect Cut · Who scores it?
+- **19.6s**  Browser only · 60% and 40% · 80 points
+- **22.1s**  Fake Expert · Four phones
+- **24.5s**  What if each phone decides?
+- **30.3s**  Scrap that
+- **31.3s**  One shared room · Cloudflare
+- **35.6s**  It’s a tie · Vote again
+- **37.9s**  Where it runs
+- **40.5s**  1 leaderboard · How many backends?
 
-**Visual direction.** Open on a pizza splitting into four little phones. Let the vote tallies disagree only in the imagined version. Close on one shared result.
+**Visual direction.** Open on a pizza splitting into four little phones. Let the vote tallies disagree only in the imagined version. Show the shared outcome, then ask viewers where they would keep a leaderboard.
 
 **Example to show**
 
