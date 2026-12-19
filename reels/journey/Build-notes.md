@@ -63,11 +63,11 @@ A new room picked CAKE42. A second create rolled CAKE42, got a conflict, retried
 
 | Score | Approach | Spoken opening | First screen |
 | ---: | --- | --- | --- |
-| 62.6 | The Verbatim Question | 2 groups. Same code. Wrong room? | One code. Two groups. |
+| 62.6 | The Verbatim Question | 2 groups. Same code. Wrong room? | 2 groups. Same code. |
 | 50.6 | Cold Open Demo | Watch PlayRoom pick the same code twice. | CAKE42 twice. Now what? |
 | 47.0 | The Objection | It's random. How could 2 codes match? | Random can repeat |
 
-104 words · 15 spoken beats · 37.8s estimated · 10 text cues · ready caption
+[Rendered episode](02-same-code.mp4) · 114 spoken words · 21 takes · 41.83s final · 42 subtitle groups · [caption](02-same-code-caption.txt)
 
 <a id="evidence-3"></a>
 
